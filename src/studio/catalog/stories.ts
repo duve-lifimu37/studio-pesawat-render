@@ -308,17 +308,17 @@ help|pabrik|Tawanan dibebaskan|h|Ikuti saya, kalian aman.
 arrest|pabrik|Pemimpin penyerang menyerah|v|Aku menyerah.
 praise|T|Parade kemenangan damai|c|Selamat datang, pahlawan!
 ending|H|Perdamaian adalah kemenangan sejati|h|Aku sudah pulang.` },
-  { title: "Hantu Penjaga Warung", job: "Satpam", vehicle: "sepeda", beats: `establish|T|{hero} menjaga warung teh semalam|c|Bimo, jaga warungnya ya!
-talk|ruko|Bunyi aneh dari dapur warung|h|Suara apa itu... jangan-jangan hantu!
+  { title: "Hantu Penjaga Warung", job: "Satpam", vehicle: "sepeda", beats: `talk|ruko|Bunyi aneh dari dapur warung|h|Suara apa itu... jangan-jangan hantu!
+talk|T|{friend} menitipkan warung teh|f|Bimo, malam ini jaga warung ya!
+teach|ruko|Rencana menjaga warung semalam|f|Kalau ada bunyi, jangan panik dulu.
 discover|ruko|Gagal 1: lari kesandung kursi|h|Aduh! Kursinya yang nakal!
-help|T|Warga datang menenangkan|c|Tenang Bimo, kami temani.
 repair|ruko|Gagal 2: senter jatuh dan mati|h|Yah... senternya jatuh!
-help|T|{villain} memberi senter cadangan|v|Ini senter saya, pakai saja.
-confront|ruko|Gagal 3: pintu terkunci dari luar|h|Tolong... pintunya terkunci!
+confront|ruko|Gagal 3: pintu terkunci, warga membantu|v|Tenang Bimo, kami temani.
+investigate|ruko|Memeriksa dapur langkah demi langkah|h|Aku periksa pelan-pelan...
 sad|T|{hero} hampir menyerah di depan warung|h|Aku sudah tidak kuat lagi...
 teach|ruko|{friend} menulis 3 langkah di papan warung|f|Dengarkan, nyalakan lampu, buka pelan.
 celebrate|ruko|Ternyata kucing menjatuhkan panci!|c|Hahaha, hantunya kucing warung!
-ending|T|Terima kasih, warga lorong!|h|Terima kasih, warga lorong!` },
+ending|T|Terima kasih, warga lorong!|h|Terima kasih, warga lorong! Jangan lupa subscribe!` },
 ];
 
 export const plotForJob = (name: string) => PLOTS.findIndex((p) => p.job === name);
@@ -395,3 +395,4 @@ export function buildBeats(idea: Idea, names: Names, styleOverride?: number, veh
     };
   });
 }
+
