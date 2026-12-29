@@ -1,0 +1,69 @@
+// Headless render harness: exposes the Studio Pesawat film engine to Puppeteer.
+// Bundled with esbuild in GitHub Actions; runs only inside the CI browser.
+import { createFilm, DEFAULT_FILM, type FilmSpec } from "../src/studio/engine/film";
+import { renderScore } from "../src/studio/engine/score";
+import { FILM_SECONDS } from "../src/studio/catalog/stories";
+import { createRenderer } from "../src/components/gl";
+
+const params = new URLSearchParams(location.search);
+const idea = Number(params.get("idea") || DEFAULT_FILM.idea);
+const W = 720;
+const H = 1280;
+
+const host = document.getElementById("stage")!;
+host.style.width = `${W}px`;
+host.style.height = `${H}px`;
+const gl = createRenderer(host);
+const spec: FilmSpec = { ...DEFAULT_FILM, idea };
+const film = createFilm(gl.renderer, spec);
+film.setSize(W, H);
+
+const ui = document.createElement("canvas");
+ui.width = W;
+ui.height = H;
+const overlay = ui.getContext("2d")!;
+const out = document.createElement("canvas");
+out.width = W;
+out.height = H;
+const ctx = out.getContext("2d")!;
+
+let score: AudioBuffer | null = null;
+
+(window as any).__film = {
+  idea: film.idea,
+  title: film.idea.title,
+  beats: film.beats.map((b) => ({ caption: b.caption, speaker: b.speaker, line: b.line, action: b.action })),
+  duration: FILM_SECONDS,
+  /** Render one frame at time t (seconds) and return a JPEG data URL payload. */
+  frame(t: number): string {
+    film.render(t);
+    film.overlay(overlay, t);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(gl.canvas, 0, 0, W, H);
+    ctx.drawImage(ui, 0, 0, W, H);
+    return out.toDataURL("image/jpeg", 0.87).split(",")[1];
+  },
+  /** Synthesise the original soundtrack; returns metadata, samples via scoreChunk. */
+  async makeScore() {
+    score = await renderScore(film.beats, spec.idea);
+    return { rate: score.sampleRate, length: score.length, channels: score.numberOfChannels, duration: score.duration };
+  },
+  /** Interleaved stereo float32 samples [offset, offset+count) as base64. */
+  scoreChunk(offset: number, count: number): string {
+    if (!score) throw new Error("score not rendered yet");
+    const n = Math.min(count, score.length - offset);
+    const buf = new Float32Array(n * 2);
+    const L = score.getChannelData(0);
+    const R = score.numberOfChannels > 1 ? score.getChannelData(1) : L;
+    for (let i = 0; i < n; i++) {
+      buf[i * 2] = L[offset + i];
+      buf[i * 2 + 1] = R[offset + i];
+    }
+    const bytes = new Uint8Array(buf.buffer);
+    let s = "";
+    for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
+    return btoa(s);
+  },
+};
+(window as any).__ready = true;

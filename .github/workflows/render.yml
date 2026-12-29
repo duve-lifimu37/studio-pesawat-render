@@ -1,0 +1,90 @@
+name: Render Studio Pesawat (5 job paralel)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      idea:
+        description: "Nomor ide Film 88 Detik (kosong = ide bawaan studio)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  shard:
+    name: Render shard ${{ matrix.shard }} dari 5
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4]
+    env:
+      SHARD: ${{ matrix.shard }}
+      SHARDS: "5"
+      FPS: "30"
+      IDEA: ${{ inputs.idea }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Info runner
+        run: |
+          echo "CPU runner ini: $(nproc)"
+          google-chrome --version || chromium --version || true
+          ffmpeg -version | head -1
+      - name: Pasang dependensi
+        run: npm install --no-audit --no-fund
+      - name: Bundle harness render
+        run: npm run bundle
+      - name: Render potongan film ini
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+        run: node render/render-shard.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: out/
+          retention-days: 7
+
+  merge:
+    name: Gabung jadi MP4 final + suara dialog
+    needs: shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: dl
+          merge-multiple: false
+      - name: Kumpulkan segmen
+        run: |
+          mkdir -p merge
+          find dl -name 'segment-*.mp4' -exec cp {} merge/ \;
+          cp dl/shard-0/beats.json dl/shard-0/score.f32 dl/shard-0/score.json merge/
+          ls -la merge
+      - name: Pasang edge-tts untuk suara dialog
+        run: pip install --quiet edge-tts
+      - name: Gabung video + musik + suara
+        run: bash render/merge.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-pesawat-mp4
+          path: final/*.mp4
+          retention-days: 30
+      - name: Terbitkan MP4 sebagai release (bisa diunduh publik)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="render-${{ github.run_number }}"
+          gh release create "$TAG" "$FINAL_FILE" \
+            --title "Studio Pesawat render #$GITHUB_RUN_NUMBER" \
+            --notes "Film 88 Detik vertikal 720x1280 30fps, dirender paralel 5 job GitHub Actions. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            || gh release upload "$TAG" "$FINAL_FILE" --clobber
+          echo "Release: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG"

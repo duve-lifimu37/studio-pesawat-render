@@ -1,0 +1,9 @@
+node_modules/
+frames/
+out/
+dl/
+merge/
+voices/
+final/
+render/harness.js
+*.f32

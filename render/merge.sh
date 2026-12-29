@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Gabungkan 5 segmen video + musik + suara dialog jadi satu MP4 final.
+set -euo pipefail
+mkdir -p final
+ls -la merge
+
+# 1) Gabung segmen video (codec sama, tanpa encode ulang)
+printf "file '%s'\n" "$PWD"/merge/segment-*.mp4 > concat.txt
+sort -t- -k2 -n concat.txt -o concat.txt
+cat concat.txt
+ffmpeg -y -f concat -safe 0 -i concat.txt -c copy final/video.mp4
+
+# 2) Musik soundtrack dari score.f32 (stereo float32)
+RATE=$(python3 -c "import json;print(json.load(open('merge/score.json'))['rate'])")
+ffmpeg -y -f f32le -ar "$RATE" -ac 2 -i merge/score.f32 -c:a pcm_s16le final/music.wav
+
+# 3) Suara dialog neural per beat, ditempatkan pada waktunya, musik dikecilkan
+python3 render/make-voices.py
+python3 - <<'PY'
+import json, subprocess
+timing = [t for t in json.load(open("voices/timing.json")) if t["text"]]
+inputs = ["-i", "final/music.wav"]
+for t in timing:
+    inputs += ["-i", t["file"]]
+filters = ["[0:a]volume=0.32[music]"]
+labels = ["[music]"]
+for n, t in enumerate(timing, start=1):
+    ms = int(t["start"] * 1000)
+    # batasi tiap suara maks 6,2 detik supaya tidak menabrak beat berikutnya
+    filters.append(f"[{n}:a]atrim=0:6.2,adelay={ms}|{ms}[v{n}]")
+    labels.append(f"[v{n}]")
+filters.append("".join(labels) + f"amix=inputs={len(labels)}:duration=first:normalize=0,alimiter=limit=0.95[aout]")
+cmd = ["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filters),
+       "-map", "[aout]", "-t", "88", "-c:a", "pcm_s16le", "final/audio.wav"]
+print(" ".join(cmd))
+subprocess.run(cmd, check=True)
+PY
+
+# 4) Mux video + audio jadi MP4 final
+IDEA=$(python3 -c "import json;print(json.load(open('merge/beats.json'))['idea'])")
+OUT="final/studio-pesawat-ide-${IDEA}-vertikal-30fps.mp4"
+ffmpeg -y -i final/video.mp4 -i final/audio.wav \
+  -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -ar 48000 -ac 2 \
+  -movflags +faststart -t 88 "$OUT"
+ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,channels \
+  -of default=noprint_wrappers=1 "$OUT"
+ls -la final
+echo "FINAL_FILE=$OUT" >> "$GITHUB_ENV"
