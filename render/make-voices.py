@@ -7,7 +7,7 @@ Jeda nyata 0,4 detik di "…", padding akhir clip, angka jadi kata penuh.
 Pemeran: Bimo=Ardi, Mbak Tini=Gadis, Pak RT=Osman, warga=Dimas,
 narator=Yasmin. Gender tidak tertukar, konsisten sepanjang film.
 """
-import asyncio, json, os, re, subprocess
+import asyncio, json, os, re, subprocess, urllib.request
 
 import edge_tts
 
@@ -50,8 +50,34 @@ def rate_for(beat: dict, index: int, total: int) -> str:
         return "+15%"          # CTA penutup energik
     return "+10%"              # semangat YouTuber
 
+def _bytts(text: str, voice: str, rate: str, path: str) -> None:
+    # Endpoint neural Edge publik yang sama dengan modul suara Space;
+    # koneksi edge-tts langsung ditolak dari IP runner GitHub.
+    body = json.dumps({"text": text, "voice": voice,
+                       "rate": int(rate.rstrip("%")), "pitch": 0,
+                       "preview": False}).encode()
+    req = urllib.request.Request("https://bytts.pages.dev/api/tts", data=body,
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        audio = resp.read()
+    if len(audio) < 1000:
+        raise RuntimeError(f"audio terlalu kecil: {len(audio)}B")
+    open(path, "wb").write(audio)
+
 async def synth_part(text: str, voice: str, rate: str, path: str) -> None:
-    await edge_tts.Communicate(text, voice, rate=rate).save(path)
+    last = None
+    for attempt in range(4):
+        try:
+            await asyncio.to_thread(_bytts, text, voice, rate, path)
+            return
+        except Exception as e:  # coba lagi, jaringan/provider bisa sesaat gagal
+            last = e
+            await asyncio.sleep(2 * (attempt + 1))
+    # cadangan terakhir: edge-tts langsung
+    try:
+        await edge_tts.Communicate(text, voice, rate=rate).save(path)
+    except Exception:
+        raise last
 
 async def synth(text: str, voice: str, rate: str, path: str) -> None:
     parts = [p.strip() for p in re.split(r"…|\.\.\.", text) if p.strip()]
