@@ -11,9 +11,7 @@ langsung di GitHub Actions, bukan di komputer lokal.
    (WebGL SwiftShader) memakai mesin film asli Studio Pesawat di `src/studio`,
    lalu meng-encode segmen MP4 dengan ffmpeg.
 3. Job terakhir menggabungkan 5 segmen, menambahkan musik soundtrack asli
-   studio, dan suara dialog neural Indonesia per adegan
-   (hero pria = Ardi, teman wanita = Gadis, penjahat pria = Osman,
-   narator = Yasmin), lalu menerbitkan MP4 final sebagai artifact dan
+   studio, dan suara dialog standar Muse per adegan (klip di render/voices-muse), lalu menerbitkan MP4 final sebagai artifact dan
    GitHub Release yang bisa diunduh siapa saja.
 
 ## Soal CPU (jujur)
@@ -47,14 +45,21 @@ dialog, close-up reaksi, insert benda penting).
 
 ## Spesifikasi suara
 
-Pria Indonesia muda energik crisp ekspresif gaya YouTuber generik
-(bukan kloning suara asli), pitch natural tidak diturunkan, tanpa
-pitch-shift. Rate per beat: sedih lebih lambat, klimaks lebih
-cepat/tegang, sisanya semangat. Jeda nyata 0,4 detik di tanda "…",
-akhir kalimat diberi padding supaya tidak terpotong, angka diucapkan
-kata penuh Bahasa Indonesia. Mixing kering tanpa echo/reverb, musik
-pelan di bawah suara, loudness -14 LUFS true peak -1 dB
-(ffmpeg loudnorm). Suara beda tiap pemeran dan konsisten: Bimo=Ardi
-(remaja polos takut), Mbak Tini=Gadis (cewek muda ceria mentor),
-Pak RT=Osman (dewasa tegas melunak), warga=Dimas (sigap),
-narator=Yasmin. Gender tidak tertukar.
+Suara dialog memakai suara standar Muse yang disetujui user
+(3 cowok + 3 cewek Indonesia), bukan Edge TTS. Bimo remaja polos
+takut, Mbak Tini cewek muda ceria, Pak RT dewasa tegas melunak,
+warga sigap hangat, penutup energik. Pitch natural tidak
+diturunkan, sedih lebih lambat, klimaks semangat, jeda 0,4 detik
+di "...", angka kata penuh, mixing kering tanpa echo/reverb.
+Musik latar film lembut (pad piano hangat + ambience malam),
+bukan suara latar video game, pelan dengan ducking di bawah
+dialog, loudness -14 LUFS true peak -1 dB.
+
+## Aturan visual
+
+Tanpa latar cuaca merah/kuning menyakitkan mata. Latar hanya
+terang siang cerah atau malam biru lembut berlampu hangat
+secukupnya, enak ditonton, tokoh jelas, subtitle terbaca.
+Gerakan tokoh alami dan halus seperti film: bernapas, bergoyang,
+kepala menoleh, jalan luwes, gestur bicara berlapis, tidak ada
+pose membeku, kamera mengalir sinematik.

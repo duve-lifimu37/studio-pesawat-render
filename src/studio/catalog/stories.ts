@@ -379,8 +379,11 @@ export function buildBeats(idea: Idea, names: Names, styleOverride?: number, veh
     const openAir: PlaceType[] = ["kota", "pasar", "pantai", "sawah", "hutan", "pelabuhan", "bandara", "stadion"];
     const inside = action !== "establish" && action !== "drive" && action !== "arrive" && inner.includes(action as Action) && !openAir.includes(type);
     const classroom = type === "sekolah" && ["study", "teach", "accuse", "sad", "help", "apologize", "praise", "confront"].includes(action);
-    let mood = i < 3 ? 0 : i < 6 ? 1 : i < 9 ? 2 : 0;
-    if (spooky) mood = i === 10 ? 1 : i % 3 === 0 ? 2 : 3;
+    // Aturan visual: tanpa latar cuaca merah/kuning menyakitkan mata.
+    // Hanya terang siang cerah (0) atau malam biru lembut berlampu (2).
+    let mood = i < 3 ? 0 : i < 9 ? 2 : 0;
+    if (spooky) mood = 2;
+    if (idea.plot === 25) mood = 2; // Hantu Penjaga Warung: semalam, lorong malam biru lembut
     if (type === "angker") mood = spooky ? 3 : 2;
     return {
       action: action as Action,

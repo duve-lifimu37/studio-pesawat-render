@@ -16,10 +16,10 @@ export interface Stage {
 
 // wall, trim, roof, accent
 const PALETTES: [string, string, string, string][][] = [
-  [["#e8eef4", "#2e3a4e", "#46546a", "#2a8ad0"], ["#d8e4e8", "#1e4a5a", "#2a5a6a", "#e8802a"]],
-  [["#efe0c0", "#8a6a48", "#8a4a38", "#7a1e2a"], ["#e4cfae", "#6a5238", "#5a6a78", "#2a4a7a"]],
-  [["#f8f4ea", "#d0a840", "#8a1e2a", "#e0b848"], ["#f4ecdc", "#c89830", "#1e3a5a", "#e0b848"]],
-  [["#c8784a", "#5a3218", "#a83a22", "#e0a83a"], ["#e8d4a8", "#6a3a1a", "#7a2a1a", "#2a7a4a"]],
+  [["#e8eef4", "#2e3a4e", "#46546a", "#2a8ad0"], ["#d8e4e8", "#1e4a5a", "#2a5a6a", "#7a9ab0"]],
+  [["#efe0c0", "#8a6a48", "#6e5a4c", "#546a7a"], ["#e4cfae", "#6a5238", "#5a6a78", "#2a4a7a"]],
+  [["#f8f4ea", "#7d94a8", "#4a5a72", "#8aa4b8"], ["#f4ecdc", "#7d94a8", "#1e3a5a", "#8aa4b8"]],
+  [["#b8a58e", "#5a3218", "#6a5a4e", "#8aa48a"], ["#e8d4a8", "#6a3a1a", "#5e5248", "#2a7a4a"]],
   [["#d8d6d0", "#3a3a3e", "#5a5a60", "#c8884a"], ["#f0eee8", "#54585e", "#2e3034", "#6a9a7a"]],
 ];
 
@@ -76,7 +76,7 @@ const speckle = (bg: string, cols: string[], repeat: number) =>
 
 function windowMat(c: Ctx) {
   return c.night || c.spooky
-    ? mat("#ffd890", 0.4, c.spooky ? "#7aa030" : "#ffa840", c.spooky ? 0.6 : 0.9)
+    ? mat("#ffd890", 0.4, "#ffb060", c.spooky ? 0.6 : 0.9)
     : mat("#8ac4ec", 0.1, "#1a4a70", 0.35, 0.4);
 }
 
@@ -125,8 +125,8 @@ function building(c: Ctx, x: number, z: number, w: number, floors: number, sign 
       t.rotation.x = -Math.PI / 2;
       t.scale.set(w * 0.4, 1, 1);
     } else {
-      sph(Math.min(1.6, w * 0.2), mat("#e0b848", 0.25, "#6a4a00", 0.25, 0.8), 0, h + 0.3, 0, g, 24);
-      cyl(0.05, 0.05, 1.2, mat("#e0b848", 0.3), 0, h + 0.3 + Math.min(1.6, w * 0.2) + 0.4, 0, g, 8);
+      sph(Math.min(1.6, w * 0.2), mat("#8aa4b8", 0.25, "#6a4a00", 0.25, 0.8), 0, h + 0.3, 0, g, 24);
+      cyl(0.05, 0.05, 1.2, mat("#8aa4b8", 0.3), 0, h + 0.3 + Math.min(1.6, w * 0.2) + 0.4, 0, g, 8);
     }
   } else if (st === 3) {
     // tiered Nusantara roof
@@ -272,7 +272,7 @@ function exterior(c: Ctx, type: PlaceType) {
     case "istana":
       floorMesh(c, tiles("#d8ccb0", "#c8b898", 80, true));
       building(c, 0, -13, 14, 3, ""); [-9.5, 9.5].forEach((x) => { cyl(1.6, 1.8, 9, mat(c.wall), x, 4.5, -12, s, 20); mesh(new THREE.ConeGeometry(2.1, 2.8, 20), mat(c.roof), x, 10.4, -12, s); });
-      floorMesh(c, "#a81e2a", 2.6, 14, 0, -3, 0.015); [-3, 3].forEach((x) => [-7, -3].forEach((z) => { cyl(0.07, 0.07, 3, mat("#e0b848", 0.3), x, 1.5, z, s, 8); box(0.7, 1.2, 0.04, mat(c.accent), x + 0.4, 2.3, z, s); }));
+      floorMesh(c, "#a81e2a", 2.6, 14, 0, -3, 0.015); [-3, 3].forEach((x) => [-7, -3].forEach((z) => { cyl(0.07, 0.07, 3, mat("#8aa4b8", 0.3), x, 1.5, z, s, 8); box(0.7, 1.2, 0.04, mat(c.accent), x + 0.4, 2.3, z, s); }));
       mountains(c, -55);
       break;
     case "pabrik":
@@ -372,7 +372,7 @@ function interior(c: Ctx, type: PlaceType) {
   if (st === 1 || st === 2) [-7.6, -4.2, 4.2, 7.6].forEach((x) => { cyl(0.2, 0.24, 5.2, mat(st === 2 ? "#e0c068" : "#f0e4cc", 0.4), x, 2.6, -7.6, s, 14); box(0.6, 0.18, 0.6, trim, x, 5.2, -7.6, s); });
   if (st === 3) for (let x = -7; x <= 7; x += 2) box(0.14, 5.2, 0.12, mat("#5a3218"), x, 2.6, -7.9, s);
   const homely: PlaceType[] = ["rumah", "rumahMewah", "istana", "bank", "restoran", "gedung", "kepsek", "kota", "ruko"];
-  if (luxe && homely.includes(type)) { P.chandelier(s, -3.4, 4.4, -3); P.chandelier(s, 3.4, 4.4, -3); floorMesh(c, "#8a1e2a", 4, 7, 0, -2.5, 0.01); }
+  if (luxe && homely.includes(type)) { P.chandelier(s, -3.4, 4.4, -3); P.chandelier(s, 3.4, 4.4, -3); floorMesh(c, "#4a5a72", 4, 7, 0, -2.5, 0.01); }
   const windows = (xs: number[], y = 2.8) => xs.forEach((x) => {
     const sky_ = c.night || c.spooky ? mat("#1a2a5a", 0.3, "#0a1440", 0.8) : mat("#a8dcff", 0.3, "#60b0f0", 0.6);
     box(2.0, 2.0, 0.08, trim, x, y, -7.94, s); box(1.8, 1.8, 0.09, sky_, x, y, -7.93, s);
@@ -380,7 +380,7 @@ function interior(c: Ctx, type: PlaceType) {
     [-1.2, 1.2].forEach((d) => box(0.35, 2.4, 0.14, mat(c.accent, 0.9), x + d, y, -7.85, s));
   });
   const sign = (t: string, y = 4.4) => P.label(s, t, 5, 0.6, 0, y, -7.9, "#fff6d8", c.accent);
-  const painting = (x: number, y = 2.9) => { box(1.3, 1, 0.08, mat("#e0b848", 0.3), x, y, -7.9, s); box(1.1, 0.8, 0.09, mat("#4a90c0"), x, y, -7.89, s); mesh(new THREE.ConeGeometry(0.35, 0.45, 4), mat("#3a7a4a"), x - 0.15, y - 0.17, -7.84, s); sph(0.1, mat("#f8d040"), x + 0.3, y + 0.18, -7.84, s, 8); };
+  const painting = (x: number, y = 2.9) => { box(1.3, 1, 0.08, mat("#8aa4b8", 0.3), x, y, -7.9, s); box(1.1, 0.8, 0.09, mat("#4a90c0"), x, y, -7.89, s); mesh(new THREE.ConeGeometry(0.35, 0.45, 4), mat("#3a7a4a"), x - 0.15, y - 0.17, -7.84, s); sph(0.1, mat("#f8d040"), x + 0.3, y + 0.18, -7.84, s, 8); };
   c.work = [2.6, -1.4];
 
   switch (type) {
@@ -454,7 +454,7 @@ function interior(c: Ctx, type: PlaceType) {
     case "kota": case "bank":
       windows([-5.4, 5.4], 2.6); sign(type === "bank" ? "BANK NUSANTARA" : "LOBI UTAMA");
       P.counter(s, 0, -5.6, 6, type === "bank" ? "#1e4a7a" : c.accent, type === "bank" ? "TELLER" : "RESEPSIONIS"); [-1.8, 0, 1.8].forEach((x) => P.computer(s, x, 1.14, -5.6, Math.PI));
-      if (type === "bank") { cyl(1.1, 1.1, 0.3, mat("#8a92a0", 0.25, undefined, 1, 0.8), -6, 2.2, -7.8, s, 28).rotation.x = Math.PI / 2; mesh(new THREE.TorusGeometry(0.55, 0.07, 8, 24), mat("#e0b848", 0.3), -6, 2.2, -7.6, s); for (let i = 0; i < 18; i++) box(0.3, 0.14, 0.18, mat("#f0c438", 0.25, "#6a4a00", 0.3, 0.8), 5.6 + (i % 4) * 0.34, 0.07 + Math.floor(i / 4) * 0.15, -6.6, s); }
+      if (type === "bank") { cyl(1.1, 1.1, 0.3, mat("#8a92a0", 0.25, undefined, 1, 0.8), -6, 2.2, -7.8, s, 28).rotation.x = Math.PI / 2; mesh(new THREE.TorusGeometry(0.55, 0.07, 8, 24), mat("#8aa4b8", 0.3), -6, 2.2, -7.6, s); for (let i = 0; i < 18; i++) box(0.3, 0.14, 0.18, mat("#f0c438", 0.25, "#6a4a00", 0.3, 0.8), 5.6 + (i % 4) * 0.34, 0.07 + Math.floor(i / 4) * 0.15, -6.6, s); }
       else { P.sofa(s, -5.4, -3.2, c.accent, Math.PI / 2); P.plant(s, 6.8, -6, 1.6); }
       break;
     case "restoran":
@@ -463,10 +463,10 @@ function interior(c: Ctx, type: PlaceType) {
       [-5.2, 5.2].forEach((x) => [-3.6, -0.6].forEach((z) => { P.table(s, x, z, 1.3, 1.3, 0.9, mat("#f4f0e8")); P.chair(s, x - 1.05, z, Math.PI / 2); P.chair(s, x + 1.05, z, -Math.PI / 2); cyl(0.22, 0.14, 0.14, mat("#fff"), x, 1.0, z, s); }));
       break;
     case "istana":
-      [-5.4, -3, 3, 5.4].forEach((x) => { box(1.1, 3, 0.08, mat(c.accent), x, 3, -7.85, s); sph(0.22, mat("#e0b848", 0.3), x, 3.2, -7.8, s, 10); });
+      [-5.4, -3, 3, 5.4].forEach((x) => { box(1.1, 3, 0.08, mat(c.accent), x, 3, -7.85, s); sph(0.22, mat("#8aa4b8", 0.3), x, 3.2, -7.8, s, 10); });
       floorMesh(c, "#a81e2a", 2.4, 12, 0, -1.5, 0.02);
       for (let i = 0; i < 3; i++) box(5 - i * 0.9, 0.24, 2.6 - i * 0.5, mat("#d8ccb0"), 0, 0.12 + i * 0.24, -6.6 - i * 0.2, s);
-      { const gold = mat("#e0b848", 0.25, "#6a4a00", 0.25, 0.8); box(1.2, 0.3, 0.9, gold, 0, 1.05, -7, s); box(1.3, 2.2, 0.25, gold, 0, 2.1, -7.45, s); box(0.9, 1.5, 0.05, mat("#a81e2a"), 0, 2.2, -7.3, s); sph(0.2, gold, 0, 3.35, -7.45, s); [-1, 1].forEach((k) => box(0.2, 0.55, 0.9, gold, k * 0.68, 1.35, -7, s)); }
+      { const gold = mat("#8aa4b8", 0.25, "#6a4a00", 0.25, 0.8); box(1.2, 0.3, 0.9, gold, 0, 1.05, -7, s); box(1.3, 2.2, 0.25, gold, 0, 2.1, -7.45, s); box(0.9, 1.5, 0.05, mat("#a81e2a"), 0, 2.2, -7.3, s); sph(0.2, gold, 0, 3.35, -7.45, s); [-1, 1].forEach((k) => box(0.2, 0.55, 0.9, gold, k * 0.68, 1.35, -7, s)); }
       c.work = [2.8, -3];
       break;
     case "pabrik":
@@ -522,9 +522,9 @@ export function buildPlace(spec: PlaceSpec): Stage {
   const pal = PALETTES[spec.style][Math.floor((n - 1) / 40) % 2];
   const L = [
     { sun: "#fff2dc", si: 2.1, hs: "#bcd8ff", hg: "#7a6a52", hi: 1.15, sky: ["#2a6ac8", "#7ab4f0", "#d8ecff", "#ffffffcc"], stars: 0 },
-    { sun: "#ff9a4a", si: 2.2, hs: "#e8a8a0", hg: "#4a3450", hi: 0.95, sky: ["#3a3a7a", "#e8706a", "#ffc878", "#ffd0a8cc"], stars: 0 },
+    { sun: "#dfeaff", si: 1.9, hs: "#bcd4f5", hg: "#5a6a72", hi: 1.1, sky: ["#33548f", "#7fa8d8", "#d6e6f5", "#eef4facc"], stars: 120 },
     { sun: "#b8ccff", si: 1.4, hs: "#8a9ce8", hg: "#4a3a58", hi: 1.35, sky: ["#050a22", "#14204a", "#34407a", "#3a4a80aa"], stars: 900 },
-    { sun: "#9ab8a8", si: 1.1, hs: "#8aaaa0", hg: "#2a2830", hi: 1.0, sky: ["#0a100e", "#243430", "#50645a", "#7a8a80aa"], stars: 120 },
+    { sun: "#b8ccff", si: 1.5, hs: "#8a9ce8", hg: "#3a4258", hi: 1.3, sky: ["#0a1430", "#1c2c54", "#3a4e7e", "#46587eaa"], stars: 700 },
   ][mood];
   const indoorBoost = inside && (night || spooky) ? 1.35 : 1;
   scene.add(new THREE.HemisphereLight(L.hs, L.hg, L.hi * indoorBoost));
@@ -538,12 +538,12 @@ export function buildPlace(spec: PlaceSpec): Stage {
   Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 0.5, far: 60 });
   scene.add(sun);
   if (inside && (night || spooky)) {
-    const lamp = new THREE.PointLight(spooky ? "#80ffb0" : "#ffcc80", 28, 22);
+    const lamp = new THREE.PointLight("#ffdcb0", 28, 22);
     lamp.position.set(0, 4.5, -2);
     scene.add(lamp);
   }
   scene.add(sky(L.sky[0], L.sky[1], L.sky[2], L.sky[3], spooky ? 110 : 55, L.stars, (n % 17) + 1));
-  if (spooky) scene.fog = new THREE.Fog("#3a4a42", inside ? 14 : 12, inside ? 40 : 46);
+  if (spooky) scene.fog = new THREE.Fog("#2c3e5e", inside ? 14 : 12, inside ? 40 : 46);
 
   const s = new THREE.Group();
   scene.add(s);
@@ -559,7 +559,7 @@ export function buildPlace(spec: PlaceSpec): Stage {
 
   if (spooky) {
     const wisps = Array.from({ length: 16 }, (_, i) => {
-      const g = glow(i % 2 ? "#80ffc0" : "#c0d8ff", 0.45 + r() * 0.5, 0.55);
+      const g = glow(i % 2 ? "#bcd4ff" : "#ffe2b8", 0.45 + r() * 0.5, 0.55);
       scene.add(g);
       return [g, (r() - 0.5) * 14, 0.4 + r() * 3, -2 - r() * 5] as const;
     });

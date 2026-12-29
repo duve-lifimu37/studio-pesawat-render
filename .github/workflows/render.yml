@@ -73,8 +73,6 @@ jobs:
           ls -la merge
       - name: Pasang ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - name: Pasang edge-tts untuk suara dialog
-        run: pip install --quiet edge-tts
       - name: Gabung video + musik + suara
         run: bash render/merge.sh
       - uses: actions/upload-artifact@v4

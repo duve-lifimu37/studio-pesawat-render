@@ -10,11 +10,10 @@ sort -t- -k2 -n concat.txt -o concat.txt
 cat concat.txt
 ffmpeg -y -f concat -safe 0 -i concat.txt -c copy final/video.mp4
 
-# 2) Musik soundtrack dari score.f32 (stereo float32)
-RATE=$(python3 -c "import json;print(json.load(open('merge/score.json'))['rate'])")
-ffmpeg -y -f f32le -ar "$RATE" -ac 2 -i merge/score.f32 -c:a pcm_s16le final/music.wav
+# 2) Musik latar film lembut (bukan suara latar video game)
+python3 render/make-music.py
 
-# 3) Suara dialog neural per beat, ditempatkan pada waktunya, musik dikecilkan
+# 3) Suara dialog standar Muse per beat, musik ducking di bawah dialog
 python3 render/make-voices.py
 python3 - <<'PY'
 import json, subprocess
@@ -22,14 +21,17 @@ timing = [t for t in json.load(open("voices/timing.json")) if t["text"]]
 inputs = ["-i", "final/music.wav"]
 for t in timing:
     inputs += ["-i", t["file"]]
-filters = ["[0:a]volume=0.22[music]"]
-labels = ["[music]"]
+filters = []
+labels = []
 for n, t in enumerate(timing, start=1):
     ms = int(t["start"] * 1000)
     # batasi tiap suara maks 6,2 detik supaya tidak menabrak beat berikutnya
     filters.append(f"[{n}:a]apad=pad_dur=0.3,atrim=0:6.2,adelay={ms}|{ms}[v{n}]")
     labels.append(f"[v{n}]")
-filters.append("".join(labels) + f"amix=inputs={len(labels)}:duration=first:normalize=0,loudnorm=I=-14:TP=-1:LRA=11[aout]")
+filters.append("".join(labels) + f"amix=inputs={len(labels)}:duration=longest:normalize=0,asplit=2[voice][sc]")
+filters.append("[0:a]volume=0.5[musicraw]")
+filters.append("[musicraw][sc]sidechaincompress=threshold=0.02:ratio=8:attack=80:release=600[ducked]")
+filters.append("[ducked][voice]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1:LRA=11[aout]")
 cmd = ["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filters),
        "-map", "[aout]", "-t", "88", "-c:a", "pcm_s16le", "final/audio.wav"]
 print(" ".join(cmd))

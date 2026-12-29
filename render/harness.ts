@@ -25,7 +25,7 @@ const spec: FilmSpec = {
   idea,
   hero: { ...DEFAULT_HERO, name: "Bimo", outfit: "seragam", top: "#2e9a62", bottom: "#26304a", hat: "none", tool: "senter" },
   friend: { ...DEFAULT_FRIEND, name: "Mbak Tini" },
-  villain: { ...DEFAULT_VILLAIN, name: "Pak RT", outfit: "kemeja", top: "#e6a12c", bottom: "#4a4f66", hat: "none", tool: "none", glasses: true, mustache: true },
+  villain: { ...DEFAULT_VILLAIN, name: "Pak RT", outfit: "kemeja", top: "#3e7d8c", bottom: "#4a4f66", hat: "none", tool: "none", glasses: true, mustache: true },
 };
 const film = createFilm(gl.renderer, spec);
 film.setSize(W, H);

@@ -332,14 +332,14 @@ export function makeVehicle(kind: VehicleKind, paint?: string): Vehicle {
 const skyFor = (mood: number) =>
   [
     sky("#2a6ac8", "#7ab4f0", "#d8ecff", "#ffffffcc", 90, 0, 7),
-    sky("#3a3a7a", "#e8706a", "#ffc878", "#ffd0a8cc", 80, 0, 8),
+    sky("#33548f", "#7fa8d8", "#d6e6f5", "#eef4facc", 80, 120, 8),
     sky("#050a22", "#14204a", "#34407a", "#3a4a80aa", 50, 900, 9),
-    sky("#0a100e", "#243430", "#50645a", "#7a8a80aa", 110, 100, 10),
+    sky("#0a1430", "#1c2c54", "#3a4e7e", "#46587eaa", 90, 700, 10),
   ][mood];
 
 function lights(scene: THREE.Scene, mood: number) {
   scene.add(new THREE.HemisphereLight(["#bcd8ff", "#e8a8a0", "#6a80d0", "#6a8a80"][mood], ["#6a5a4a", "#4a3450", "#2a2040", "#1a1820"][mood], [1.2, 1.1, 1.7, 1.7][mood]));
-  const sun = new THREE.DirectionalLight(["#fff2dc", "#ff9a4a", "#a8c0ff", "#9ab8a8"][mood], [2.1, 2.2, 1.8, 1.6][mood]);
+  const sun = new THREE.DirectionalLight(["#fff2dc", "#dfeaff", "#a8c0ff", "#b8ccff"][mood], [2.1, 2.2, 1.8, 1.6][mood]);
   sun.position.set(6, 12, 10);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);

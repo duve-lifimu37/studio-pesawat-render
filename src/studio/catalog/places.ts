@@ -13,7 +13,7 @@ export const PLACE_TYPES = [
 export type PlaceType = (typeof PLACE_TYPES)[number][0];
 
 export const ARCH_STYLES = ["Modern", "Klasik Eropa", "Mewah Emas", "Nusantara", "Minimalis"] as const;
-export const MOODS = ["Pagi Cerah", "Senja Emas", "Malam Berlampu", "Seram Berkabut"] as const;
+export const MOODS = ["Pagi Cerah", "Sore Biru Lembut", "Malam Berlampu", "Malam Biru Lembut"] as const;
 
 export interface PlaceSpec {
   type: PlaceType;

@@ -33,29 +33,41 @@ export function place(a: StudioActor, x: number, z: number, ry = 0, y = 0, s = 1
   return a;
 }
 export function rest(a: StudioActor, t: number, i = 0) {
+  // Gerakan alami film: bernapas, bergoyang halus, kepala menoleh natural.
   a.root.visible = false;
-  a.body.position.set(0, Math.sin(t * 2.6 + i) * 0.012, 0);
-  a.body.rotation.set(0, 0, 0);
-  a.head.rotation.set(0, Math.sin(t * 0.9 + i * 2) * 0.08, Math.sin(t * 1.4 + i) * 0.03);
-  a.arms.forEach((m, k) => m.rotation.set(0, 0, (k ? 1 : -1) * 0.08 + Math.sin(t * 2 + i + k) * 0.025));
-  a.elbows.forEach((m, k) => m.rotation.set(k === 1 && a.look.tool !== "none" ? -0.7 : -0.1, 0, 0));
-  a.legs.forEach((m) => m.rotation.set(0, 0, 0));
-  a.knees.forEach((m) => m.rotation.set(0, 0, 0));
+  const br = Math.sin(t * 1.9 + i * 1.7);
+  a.body.position.set(Math.sin(t * 0.8 + i) * 0.015, br * 0.022, 0);
+  a.body.rotation.set(br * 0.012, Math.sin(t * 0.6 + i * 2) * 0.04, Math.sin(t * 0.9 + i) * 0.025);
+  a.head.rotation.set(Math.sin(t * 1.1 + i) * 0.045, Math.sin(t * 0.55 + i * 2.3) * 0.16, Math.sin(t * 1.3 + i) * 0.04);
+  a.arms.forEach((m, k) => m.rotation.set(Math.sin(t * 1.9 + i + k * 2.1) * 0.06, 0, (k ? 1 : -1) * 0.1 + Math.sin(t * 1.6 + i + k) * 0.045));
+  a.elbows.forEach((m, k) => m.rotation.set((k === 1 && a.look.tool !== "none" ? -0.7 : -0.16) + Math.sin(t * 1.9 + i + k) * 0.05, 0, 0));
+  a.legs.forEach((m, k) => m.rotation.set(Math.sin(t * 0.8 + i + k * Math.PI) * 0.02, 0, (k ? 1 : -1) * 0.02));
+  a.knees.forEach((m) => m.rotation.set(0.03 + Math.max(0, br) * 0.02, 0, 0));
   a.face((t * 0.31 + i * 0.37) % 1 > 0.965 ? "happy" : "normal");
 }
 export function walk(a: StudioActor, t: number, speed = 7, amp = 0.5) {
+  // Jalan luwes: tekukan lutut halus, ayunan lengan berlawanan,
+  // goyangan pinggul, anggukan kepala, easing sinusoidal lembut.
   const p = t * speed;
   a.legs.forEach((l, i) => (l.rotation.x = Math.sin(p + i * Math.PI) * amp));
-  a.knees.forEach((l, i) => (l.rotation.x = Math.max(0, -Math.cos(p + i * Math.PI)) * amp * 1.5));
-  a.arms.forEach((m, i) => (m.rotation.x = -Math.sin(p + i * Math.PI) * amp * 0.9));
-  a.body.position.y += Math.abs(Math.cos(p)) * 0.05 * amp * 2;
+  a.knees.forEach((l, i) => (l.rotation.x = Math.pow(Math.max(0, -Math.cos(p + i * Math.PI)), 1.4) * amp * 1.6));
+  a.arms.forEach((m, i) => { m.rotation.x = -Math.sin(p + i * Math.PI) * amp * 0.85; m.rotation.z = (i ? 1 : -1) * 0.08; });
+  a.elbows.forEach((m, i) => (m.rotation.x = -0.35 - Math.max(0, Math.sin(p + i * Math.PI)) * 0.35));
+  a.body.position.y += Math.abs(Math.cos(p)) * 0.055 * amp * 2;
+  a.body.position.x = Math.sin(p) * 0.03;
+  a.body.rotation.set(0.04 + Math.sin(p * 2) * 0.015, Math.sin(p) * 0.07, Math.sin(p) * 0.05);
+  a.head.rotation.set(Math.sin(p * 2) * 0.03, Math.sin(p * 0.5) * 0.06, Math.sin(p) * 0.03);
 }
-export function sit(a: StudioActor, drop = 0.36) {
-  a.body.position.y = -drop;
-  a.legs.forEach((l, i) => l.rotation.set(-1.5, (i ? 1 : -1) * 0.08, 0));
-  a.knees.forEach((l) => (l.rotation.x = 1.5));
-  a.arms.forEach((m) => (m.rotation.x = -0.55));
-  a.elbows.forEach((m) => (m.rotation.x = -0.7));
+export function sit(a: StudioActor, drop = 0.36, t = 0) {
+  // Duduk tetap hidup: bernapas, bergoyang, kepala bergerak, kaki mengetuk.
+  const br = Math.sin(t * 1.9);
+  a.body.position.y = -drop + br * 0.018;
+  a.body.rotation.set(br * 0.015, Math.sin(t * 0.7) * 0.05, Math.sin(t * 1.1) * 0.03);
+  a.head.rotation.set(Math.sin(t * 1.2) * 0.05, Math.sin(t * 0.6) * 0.18, Math.sin(t * 1.4) * 0.04);
+  a.legs.forEach((l, i) => l.rotation.set(-1.5 + Math.sin(t * 2.2 + i * Math.PI) * 0.04, (i ? 1 : -1) * 0.08, 0));
+  a.knees.forEach((l, i) => (l.rotation.x = 1.5 + Math.max(0, Math.sin(t * 3.1 + i * Math.PI)) * 0.12));
+  a.arms.forEach((m, i) => m.rotation.set(-0.55 + Math.sin(t * 2.4 + i * 2) * 0.12, 0, (i ? 1 : -1) * 0.12));
+  a.elbows.forEach((m, i) => (m.rotation.x = -0.7 + Math.sin(t * 2.8 + i * 1.6) * 0.14));
 }
 export function cheer(a: StudioActor, t: number, phase = 0) {
   a.arms[0].rotation.set(0, 0, -2.5 - Math.sin(t * 8 + phase) * 0.25);
@@ -74,13 +86,18 @@ export function point(a: StudioActor, t: number) {
   a.elbows[1].rotation.x = 0;
 }
 export function talk(a: StudioActor, t: number) {
-  a.face(Math.sin(t * 15) > 0 ? "talk" : "normal");
-  a.arms[0].rotation.x = -0.5 - Math.sin(t * 3) * 0.3;
-  a.elbows[0].rotation.x = -0.9 - Math.sin(t * 4.2) * 0.3;
-  a.head.rotation.x = Math.sin(t * 5) * 0.05;
+  // Gestur bicara dua tangan berlapis seperti presenter, kepala hidup.
+  a.face(Math.sin(t * 11) + Math.sin(t * 5.3) > 0.2 ? "talk" : "normal");
+  a.arms[0].rotation.set(-0.55 - Math.sin(t * 2.7) * 0.32, 0, -0.18 - Math.sin(t * 1.9) * 0.1);
+  a.elbows[0].rotation.x = -0.85 - Math.sin(t * 3.9) * 0.3;
+  a.arms[1].rotation.set(-0.45 - Math.sin(t * 2.7 + 2.4) * 0.28, 0, 0.18 + Math.cos(t * 2.2) * 0.1);
+  a.elbows[1].rotation.x = -0.8 - Math.cos(t * 3.4) * 0.28;
+  a.head.rotation.set(Math.sin(t * 3.1) * 0.05, Math.sin(t * 1.7) * 0.12, Math.sin(t * 2.3) * 0.04);
+  a.body.position.y += Math.sin(t * 3.4) * 0.012;
+  a.body.rotation.z = Math.sin(t * 1.8) * 0.03;
 }
 export function mourn(a: StudioActor, t: number) {
-  a.head.rotation.x = 0.42;
+  a.head.rotation.x = 0.42 + Math.sin(t * 1.6) * 0.04; a.body.position.y += Math.sin(t * 1.6) * 0.015; a.arms.forEach((m,i)=>m.rotation.x=-0.25+Math.sin(t*1.6+i)*0.05);
   a.head.rotation.z = Math.sin(t * 1.5) * 0.06;
   a.face("squint");
 }
@@ -198,11 +215,18 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
   // ---------- camera ----------
   let portrait = false;
   /** frame a w x h area around `c`, independent of the output aspect ratio */
+  let camT = 0;
   const frame = (c: V3, w: number, h: number, az = 0, el = 0.12, fov = 36) => {
+    az += Math.sin(camT * 0.35) * 0.035; el += Math.sin(camT * 0.27 + 1) * 0.012; // kamera mengalir sinematik
     camera.fov = fov;
     const tan = Math.tan(THREE.MathUtils.degToRad(fov / 2));
     const ww = portrait ? w * 0.66 : w;
-    const d = Math.max(h / (2 * tan), ww / (2 * tan * camera.aspect));
+    let d = Math.max(h / (2 * tan), ww / (2 * tan * camera.aspect));
+    // Pola kamera referensi: push-in pelan 12% per beat dialog/emosi,
+    // pull-back di beat pembuka dan penutup, orbit halus 15-30 derajat.
+    const beatT = (camT % 8) / 8, ease = beatT * beatT * (3 - 2 * beatT);
+    if (camT < 8 || camT >= 80) d *= 0.88 + ease * 0.24;
+    else d *= 1.06 - ease * 0.12;
     camera.position.set(c[0] + Math.sin(az) * Math.cos(el) * d, Math.max(0.35, c[1] + Math.sin(el) * d), c[2] + Math.cos(az) * Math.cos(el) * d);
     camera.lookAt(...c);
     camera.updateProjectionMatrix();
@@ -225,6 +249,7 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
     const k = smooth(u / SCENE_SECONDS);
     const cut = u >= 4.2; // second camera angle
     const kc = smooth((u - 4.2) / 3.8);
+    camT = t;
     const talking = u > 1.6 && u < 6.8;
     portrait = camera.aspect < 1;
 
@@ -270,7 +295,7 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
         riders.slice(0, seats.length).forEach((a, n) => {
           const s = seats[n];
           place(a, x + s.p[0], s.p[2], s.ry, tr!.baseY + bob + s.p[1], s.s);
-          if (s.sit) sit(a, 0.36);
+          if (s.sit) sit(a, 0.36, t);
           if (n > 0 && !s.sit && b.vehicle.startsWith("kapal")) a.arms[1].rotation.z = 2.3 + Math.sin(t * 5 + n) * 0.3;
         });
         speaker();
@@ -289,7 +314,7 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
         riders.slice(0, cb.seats.length).forEach((a, n) => {
           const s = cb!.seats[n];
           place(a, s.p[0], s.p[2], s.ry, s.p[1], s.s);
-          if (s.sit) sit(a, 0.36);
+          if (s.sit) sit(a, 0.36, t);
           a.head.rotation.y += Math.sin(t * 0.8 + n) * 0.25;
         });
         speaker();
@@ -323,7 +348,7 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
         const s = free[n];
         if (!s) return;
         place(p, s[0][0], s[0][1] + 0.12, Math.PI);
-        sit(p, 0.3);
+        sit(p, 0.3, t);
         p.head.rotation.y = Math.sin(t * 0.8 + n * 2) * 0.2;
         if (n % 4 === 1 && Math.sin(t * 0.9 + n) > 0.6) p.arms[1].rotation.set(0, 0, 2.7);
       });
@@ -430,7 +455,7 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
           [hero, friend, villain].forEach((a, n) => {
             const s = stage.seats[spots[n]];
             place(a, s[0], s[1] + 0.12, Math.PI);
-            sit(a, 0.3);
+            sit(a, 0.3, t);
           });
           sitPupils(spots);
           hero.arms[1].rotation.set(0, 0, u > 3 ? 2.7 : 0.1);
@@ -473,7 +498,7 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
         showProp(bike.root, 0.2, 0, 0.2, 0.15);
         bike.update(t, false);
         place(hero, -0.3, -0.7, 0.3);
-        sit(hero, 0.45);
+        sit(hero, 0.45, t);
         hammer(hero, t);
         hero.head.rotation.x = 0.3;
         place(friend, 2.4, 0.4, -1.1);
@@ -517,7 +542,7 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
         const z = classroom ? -4.6 : 0.5;
         showProp(stool, 0, 0, z - 0.15);
         place(hero, 0, z, 0.2);
-        sit(hero, 0.3);
+        sit(hero, 0.3, t);
         mourn(hero, t);
         hero.arms.forEach((m, n) => m.rotation.set(-0.9, 0, (n ? -1 : 1) * 0.15));
         if (!stage.spec.inside) fall(rain, t, 8, false);
