@@ -37,6 +37,8 @@ jobs:
           echo "CPU runner ini: $(nproc)"
           google-chrome --version || chromium --version || true
           ffmpeg -version | head -1
+      - name: Pasang ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Pasang dependensi
         run: npm install --no-audit --no-fund
       - name: Bundle harness render
@@ -69,6 +71,8 @@ jobs:
           find dl -name 'segment-*.mp4' -exec cp {} merge/ \;
           cp dl/shard-0/beats.json dl/shard-0/score.f32 dl/shard-0/score.json merge/
           ls -la merge
+      - name: Pasang ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Pasang edge-tts untuk suara dialog
         run: pip install --quiet edge-tts
       - name: Gabung video + musik + suara
