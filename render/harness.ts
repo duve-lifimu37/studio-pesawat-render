@@ -9,8 +9,8 @@ import { FILM_SECONDS } from "../src/studio/catalog/stories";
 import { createRenderer } from "../src/components/gl";
 
 const params = new URLSearchParams(location.search);
-// Ide bawaan render ini: "Lampu Lorong Terakhir" (plot terakhir katalog,
-// horor komedi lorong desa pola Shorts). Tokoh: Raka, Mbak Tini, Pak RT.
+// Ide bawaan render ini: "Hantu Penjaga Warung" (plot terakhir katalog,
+// horor komedi lorong desa pola Shorts). Tokoh: Bimo, Mbak Tini, Pak RT.
 const LORONG_IDEA = ideaNumber(25, professionByName("Satpam").id, 0);
 const idea = Number(params.get("idea") || LORONG_IDEA);
 const W = 720;
@@ -23,7 +23,7 @@ const gl = createRenderer(host);
 const spec: FilmSpec = {
   ...DEFAULT_FILM,
   idea,
-  hero: { ...DEFAULT_HERO, name: "Raka", outfit: "seragam", top: "#2e9a62", bottom: "#26304a", hat: "none", tool: "senter" },
+  hero: { ...DEFAULT_HERO, name: "Bimo", outfit: "seragam", top: "#2e9a62", bottom: "#26304a", hat: "none", tool: "senter" },
   friend: { ...DEFAULT_FRIEND, name: "Mbak Tini" },
   villain: { ...DEFAULT_VILLAIN, name: "Pak RT", outfit: "kemeja", top: "#e6a12c", bottom: "#4a4f66", hat: "none", tool: "none", glasses: true, mustache: true },
 };

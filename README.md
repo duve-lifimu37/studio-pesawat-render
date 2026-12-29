@@ -32,15 +32,29 @@ dicetak di log langkah "Info runner" supaya bisa dicek.
 
 Hasil MP4 ada di artifact `studio-pesawat-mp4` dan di tab **Releases**.
 
-## Ide cerita render ini: Lampu Lorong Terakhir
+## Ide cerita render ini: Hantu Penjaga Warung (ide 4)
 
-Horor komedi lorong desa pola Shorts. Tokoh: Raka (penjaga pos ronda
-pemula), Mbak Tini (pemilik warung teh, mentor), Pak RT. Lampu lorong
-padam, Raka gagal 3 kali (lampu meletup, kesetrum kecil, senter mati
-kena gerimis) dan tiap gagal dibalas kebaikan warga, hampir menyerah,
-lalu Mbak Tini mengajarkan 3 langkah di papan warung: cek saklar,
-ganti bohlam, nyalakan pelan. Lampu menyala, warga sorak, penutup
-"Terima kasih, warga lorong!". Alur ini ditambahkan sebagai plot
-katalog Studio Pesawat; latar/kamera/subtitle mengikuti mesin studio
-(wide pembuka/penutup, medium dialog, close-up reaksi, insert benda
-penting sejauh didukung mesin).
+Horor komedi lorong desa pola Shorts. Bimo disuruh menjaga warung teh
+semalam, ada bunyi aneh dari dapur dikira hantu. Gagal 1: lari
+kesandung kursi. Gagal 2: senter jatuh. Gagal 3: pintu terkunci dari
+luar. Tiap gagal warga datang menenangkan/membantu. Bimo hampir
+menyerah, lalu mentor Mbak Tini menunjukkan 3 langkah di papan warung:
+dengarkan, nyalakan lampu, buka pelan. Ternyata kucing warung
+menjatuhkan panci, semua tertawa, penutup terima kasih. Pak RT tokoh
+pendukung. Alur ini plot katalog Studio Pesawat; latar/kamera/subtitle
+mengikuti mesin studio sejauh didukung (wide pembuka/penutup, medium
+dialog, close-up reaksi, insert benda penting).
+
+## Spesifikasi suara
+
+Pria Indonesia muda energik crisp ekspresif gaya YouTuber generik
+(bukan kloning suara asli), pitch natural tidak diturunkan, tanpa
+pitch-shift. Rate per beat: sedih lebih lambat, klimaks lebih
+cepat/tegang, sisanya semangat. Jeda nyata 0,4 detik di tanda "…",
+akhir kalimat diberi padding supaya tidak terpotong, angka diucapkan
+kata penuh Bahasa Indonesia. Mixing kering tanpa echo/reverb, musik
+pelan di bawah suara, loudness -14 LUFS true peak -1 dB
+(ffmpeg loudnorm). Suara beda tiap pemeran dan konsisten: Bimo=Ardi
+(remaja polos takut), Mbak Tini=Gadis (cewek muda ceria mentor),
+Pak RT=Osman (dewasa tegas melunak), warga=Dimas (sigap),
+narator=Yasmin. Gender tidak tertukar.

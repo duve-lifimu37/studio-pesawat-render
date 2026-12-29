@@ -22,14 +22,14 @@ timing = [t for t in json.load(open("voices/timing.json")) if t["text"]]
 inputs = ["-i", "final/music.wav"]
 for t in timing:
     inputs += ["-i", t["file"]]
-filters = ["[0:a]volume=0.32[music]"]
+filters = ["[0:a]volume=0.22[music]"]
 labels = ["[music]"]
 for n, t in enumerate(timing, start=1):
     ms = int(t["start"] * 1000)
     # batasi tiap suara maks 6,2 detik supaya tidak menabrak beat berikutnya
-    filters.append(f"[{n}:a]atrim=0:6.2,adelay={ms}|{ms}[v{n}]")
+    filters.append(f"[{n}:a]apad=pad_dur=0.3,atrim=0:6.2,adelay={ms}|{ms}[v{n}]")
     labels.append(f"[v{n}]")
-filters.append("".join(labels) + f"amix=inputs={len(labels)}:duration=first:normalize=0,alimiter=limit=0.95[aout]")
+filters.append("".join(labels) + f"amix=inputs={len(labels)}:duration=first:normalize=0,loudnorm=I=-14:TP=-1:LRA=11[aout]")
 cmd = ["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filters),
        "-map", "[aout]", "-t", "88", "-c:a", "pcm_s16le", "final/audio.wav"]
 print(" ".join(cmd))
