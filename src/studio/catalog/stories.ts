@@ -308,6 +308,17 @@ help|pabrik|Tawanan dibebaskan|h|Ikuti saya, kalian aman.
 arrest|pabrik|Pemimpin penyerang menyerah|v|Aku menyerah.
 praise|T|Parade kemenangan damai|c|Selamat datang, pahlawan!
 ending|H|Perdamaian adalah kemenangan sejati|h|Aku sudah pulang.` },
+  { title: "Lampu Lorong Terakhir", job: "Satpam", vehicle: "sepeda", beats: `establish|T|Lampu lorong padam! Warga mulai panik|c|Raka, tolong nyalakan lampunya!
+talk|T|{villain} memberi tugas pada {hero}|v|Raka, nyalakan sebelum warga panik ya!
+repair|T|Gagal 1: naik tangga, lampu meletup!|h|Aduh! Kok meletup lucu begini!
+help|T|Warga membalas dengan senter|c|Pakai senter kami dulu, Raka!
+repair|T|Gagal 2: kabel kusut, kesetrum kecil|h|Bzzzt! Rambutku sampai berdiri!
+help|T|Warga memberi tangga yang kokoh|c|Pakai tangga ini, lebih kokoh!
+discover|T|Gagal 3: hujan gerimis, senter mati|h|Yah, senternya ikut mati...
+sad|H|{hero} hampir menyerah di pos ronda|h|Mungkin aku memang tidak bisa...
+teach|ruko|{friend} menulis 3 langkah di papan warung|f|Cek saklar, ganti bohlam, nyalakan pelan.
+celebrate|T|Lampu menyala! Lorong terang hangat|c|Hore! Lorong kita terang lagi!
+ending|T|Terima kasih, warga lorong!|h|Terima kasih, warga lorong!` },
 ];
 
 export const plotForJob = (name: string) => PLOTS.findIndex((p) => p.job === name);

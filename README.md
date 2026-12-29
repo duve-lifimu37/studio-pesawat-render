@@ -31,3 +31,16 @@ dicetak di log langkah "Info runner" supaya bisa dicek.
   (boleh isi nomor ide, kosong = ide bawaan studio).
 
 Hasil MP4 ada di artifact `studio-pesawat-mp4` dan di tab **Releases**.
+
+## Ide cerita render ini: Lampu Lorong Terakhir
+
+Horor komedi lorong desa pola Shorts. Tokoh: Raka (penjaga pos ronda
+pemula), Mbak Tini (pemilik warung teh, mentor), Pak RT. Lampu lorong
+padam, Raka gagal 3 kali (lampu meletup, kesetrum kecil, senter mati
+kena gerimis) dan tiap gagal dibalas kebaikan warga, hampir menyerah,
+lalu Mbak Tini mengajarkan 3 langkah di papan warung: cek saklar,
+ganti bohlam, nyalakan pelan. Lampu menyala, warga sorak, penutup
+"Terima kasih, warga lorong!". Alur ini ditambahkan sebagai plot
+katalog Studio Pesawat; latar/kamera/subtitle mengikuti mesin studio
+(wide pembuka/penutup, medium dialog, close-up reaksi, insert benda
+penting sejauh didukung mesin).

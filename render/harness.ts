@@ -1,12 +1,18 @@
 // Headless render harness: exposes the Studio Pesawat film engine to Puppeteer.
 // Bundled with esbuild in GitHub Actions; runs only inside the CI browser.
 import { createFilm, DEFAULT_FILM, type FilmSpec } from "../src/studio/engine/film";
+import { DEFAULT_FRIEND, DEFAULT_HERO, DEFAULT_VILLAIN } from "../src/studio/catalog/looks";
+import { professionByName } from "../src/studio/catalog/professions";
+import { ideaNumber } from "../src/studio/catalog/stories";
 import { renderScore } from "../src/studio/engine/score";
 import { FILM_SECONDS } from "../src/studio/catalog/stories";
 import { createRenderer } from "../src/components/gl";
 
 const params = new URLSearchParams(location.search);
-const idea = Number(params.get("idea") || DEFAULT_FILM.idea);
+// Ide bawaan render ini: "Lampu Lorong Terakhir" (plot terakhir katalog,
+// horor komedi lorong desa pola Shorts). Tokoh: Raka, Mbak Tini, Pak RT.
+const LORONG_IDEA = ideaNumber(25, professionByName("Satpam").id, 0);
+const idea = Number(params.get("idea") || LORONG_IDEA);
 const W = 720;
 const H = 1280;
 
@@ -14,7 +20,13 @@ const host = document.getElementById("stage")!;
 host.style.width = `${W}px`;
 host.style.height = `${H}px`;
 const gl = createRenderer(host);
-const spec: FilmSpec = { ...DEFAULT_FILM, idea };
+const spec: FilmSpec = {
+  ...DEFAULT_FILM,
+  idea,
+  hero: { ...DEFAULT_HERO, name: "Raka", outfit: "seragam", top: "#2e9a62", bottom: "#26304a", hat: "none", tool: "senter" },
+  friend: { ...DEFAULT_FRIEND, name: "Mbak Tini" },
+  villain: { ...DEFAULT_VILLAIN, name: "Pak RT", outfit: "kemeja", top: "#e6a12c", bottom: "#4a4f66", hat: "none", tool: "none", glasses: true, mustache: true },
+};
 const film = createFilm(gl.renderer, spec);
 film.setSize(W, H);
 
