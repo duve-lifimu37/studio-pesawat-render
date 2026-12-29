@@ -31,11 +31,21 @@ for n, t in enumerate(timing, start=1):
 filters.append("".join(labels) + f"amix=inputs={len(labels)}:duration=longest:normalize=0,asplit=2[voice][sc]")
 filters.append("[0:a]volume=0.5[musicraw]")
 filters.append("[musicraw][sc]sidechaincompress=threshold=0.02:ratio=8:attack=80:release=600[ducked]")
-filters.append("[ducked][voice]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1:LRA=11[aout]")
+filters.append("[ducked][voice]amix=inputs=2:duration=first:normalize=0[aout]")
 cmd = ["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filters),
-       "-map", "[aout]", "-t", "88", "-c:a", "pcm_s16le", "final/audio.wav"]
-print(" ".join(cmd))
+       "-map", "[aout]", "-t", "88", "-c:a", "pcm_s16le", "final/premix.wav"]
 subprocess.run(cmd, check=True)
+# loudnorm dua pass terukur: -14 LUFS, true peak -1 dB
+import re
+meas = subprocess.run(["ffmpeg","-i","final/premix.wav","-af","loudnorm=I=-14:TP=-1:LRA=11:print_format=json","-f","null","-"],
+                      capture_output=True, text=True).stderr
+m = json.loads(re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", meas, re.S).group(0))
+ln = (f"loudnorm=I=-14:TP=-1:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}"
+      f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}"
+      f":offset={m['target_offset']}:linear=true,alimiter=limit=0.891")
+subprocess.run(["ffmpeg","-y","-i","final/premix.wav","-af",ln,"-ar","48000","-t","88",
+                "-c:a","pcm_s16le","final/audio.wav"], check=True)
+print("loudnorm measured", m)
 PY
 
 # 4) Mux video + audio jadi MP4 final
