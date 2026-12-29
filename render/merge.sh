@@ -37,12 +37,12 @@ cmd = ["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filters),
 subprocess.run(cmd, check=True)
 # loudnorm dua pass terukur: -14 LUFS, true peak -1 dB
 import re
-meas = subprocess.run(["ffmpeg","-i","final/premix.wav","-af","loudnorm=I=-14:TP=-3:LRA=11:print_format=json","-f","null","-"],
+meas = subprocess.run(["ffmpeg","-i","final/premix.wav","-af","loudnorm=I=-12:TP=-3:LRA=11:print_format=json","-f","null","-"],
                       capture_output=True, text=True).stderr
 m = json.loads(re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", meas, re.S).group(0))
-ln = (f"loudnorm=I=-14:TP=-3:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}"
+ln = (f"loudnorm=I=-12:TP=-3:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}"
       f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}"
-      f":offset={m['target_offset']}:linear=true,alimiter=limit=0.7")
+      f":offset={m['target_offset']}:linear=true,aresample=48000,volume=-2dB,alimiter=limit=0.8")
 subprocess.run(["ffmpeg","-y","-i","final/premix.wav","-af",ln,"-ar","48000","-t","88",
                 "-c:a","pcm_s16le","final/audio.wav"], check=True)
 print("loudnorm measured", m)
