@@ -9,9 +9,9 @@ import { FILM_SECONDS } from "../src/studio/catalog/stories";
 import { createRenderer } from "../src/components/gl";
 
 const params = new URLSearchParams(location.search);
-// Ide bawaan render ini: "Hantu Penjaga Warung" (plot terakhir katalog,
-// horor komedi lorong desa pola Shorts). Tokoh: Bimo, Mbak Tini, Pak RT.
-const LORONG_IDEA = ideaNumber(25, professionByName("Satpam").id, 0);
+// Ide bawaan render ini: "Satpam Patroli dan Kunci yang Hilang"
+// (plot 26, pola referensi kedua). Tokoh: Dodi, Bu Sari, Pak RT.
+const LORONG_IDEA = ideaNumber(26, professionByName("Satpam").id, 0);
 const idea = Number(params.get("idea") || LORONG_IDEA);
 const W = 720;
 const H = 1280;
@@ -23,8 +23,8 @@ const gl = createRenderer(host);
 const spec: FilmSpec = {
   ...DEFAULT_FILM,
   idea,
-  hero: { ...DEFAULT_HERO, name: "Bimo", outfit: "seragam", top: "#2e9a62", bottom: "#26304a", hat: "none", tool: "senter" },
-  friend: { ...DEFAULT_FRIEND, name: "Mbak Tini" },
+  hero: { ...DEFAULT_HERO, name: "Dodi", outfit: "seragam", top: "#2e5a9a", bottom: "#26304a", hat: "none", tool: "senter" },
+  friend: { ...DEFAULT_FRIEND, name: "Bu Sari" },
   villain: { ...DEFAULT_VILLAIN, name: "Pak RT", outfit: "kemeja", top: "#3e7d8c", bottom: "#4a4f66", hat: "none", tool: "none", glasses: true, mustache: true },
 };
 const film = createFilm(gl.renderer, spec);

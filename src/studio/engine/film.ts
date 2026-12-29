@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { box, clamp, glow, lerp, mat, smooth, sph } from "../original/util";
+import { box, canvasTex, clamp, glow, lerp, mat, smooth, sph, texMat } from "../original/util";
 import { DEFAULT_FRIEND, DEFAULT_HERO, DEFAULT_VILLAIN, randomLook, type Look } from "../catalog/looks";
 import { placeNumber } from "../catalog/places";
 import { PROFESSIONS, professionByName, professionLook, wear } from "../catalog/professions";
@@ -57,6 +57,26 @@ export function walk(a: StudioActor, t: number, speed = 7, amp = 0.5) {
   a.body.position.x = Math.sin(p) * 0.03;
   a.body.rotation.set(0.04 + Math.sin(p * 2) * 0.015, Math.sin(p) * 0.07, Math.sin(p) * 0.05);
   a.head.rotation.set(Math.sin(p * 2) * 0.03, Math.sin(p * 0.5) * 0.06, Math.sin(p) * 0.03);
+}
+
+export function sidestep(a: StudioActor, t: number, dir = 1) {
+  // Melangkah menyamping realistis seperti satpam patroli: kaki bergantian
+  // melangkah ke samping, lutut menekuk, badan mengikuti langkah,
+  // kepala menoleh memeriksa. Bukan badan diseret/sliding.
+  const p = t * 5.2;
+  const step = Math.sin(p);
+  a.legs[0].rotation.set(0.04, 0, -0.12 - Math.max(0, step) * 0.5 * dir);
+  a.legs[1].rotation.set(-0.04, 0, 0.12 + Math.max(0, -step) * 0.5 * dir);
+  a.knees[0].rotation.x = 0.08 + Math.max(0, step) * 0.55;
+  a.knees[1].rotation.x = 0.08 + Math.max(0, -step) * 0.55;
+  a.body.position.y += Math.abs(Math.cos(p)) * 0.045;
+  a.body.position.x = step * 0.05 * dir;
+  a.body.rotation.set(0.03, Math.sin(p * 0.5) * 0.08, step * 0.06 * dir);
+  a.head.rotation.set(0.05, Math.sin(t * 1.4) * 0.55, Math.sin(p) * 0.03);
+  a.arms[0].rotation.set(-0.35 + Math.sin(p) * 0.18, 0, -0.28);
+  a.arms[1].rotation.set(-0.95, 0, 0.22); // tangan senter menyapu pagar
+  a.elbows[0].rotation.x = -0.5;
+  a.elbows[1].rotation.x = -0.25;
 }
 export function sit(a: StudioActor, drop = 0.36, t = 0) {
   // Duduk tetap hidup: bernapas, bergoyang, kepala bergerak, kaki mengetuk.
@@ -173,6 +193,62 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
     return g;
   });
 
+
+  // ----- properti Satpam Patroli (plot 26) -----
+  const gate = new THREE.Group();
+  props.add(gate);
+  const gateMat = mat("#3a5a7a", 0.5, undefined, 1, 0.6);
+  box(0.14, 2.6, 0.14, gateMat, -1.7, 1.3, 0, gate);
+  box(0.14, 2.6, 0.14, gateMat, 1.7, 1.3, 0, gate);
+  const gateLeaf = new THREE.Group();
+  gateLeaf.position.set(-1.7, 0, 0);
+  gate.add(gateLeaf);
+  for (let n = 0; n < 7; n++) box(0.07, 2.2, 0.07, gateMat, 0.3 + n * 0.48, 1.15, 0, gateLeaf);
+  box(3.4, 0.1, 0.09, gateMat, 1.7, 2.25, 0, gateLeaf);
+  box(3.4, 0.1, 0.09, gateMat, 1.7, 0.25, 0, gateLeaf);
+  box(3.4, 0.08, 0.08, gateMat, 1.7, 1.25, 0, gateLeaf);
+  const lampGlow = glow("#ffe9b0", 2.6, 0.75);
+  lampGlow.position.set(0, 3.1, 0.3);
+  gate.add(lampGlow);
+  box(0.09, 3.1, 0.09, gateMat, 0, 1.55, 0.3, gate);
+  sph(0.16, mat("#fff2c8", 0.3, "#ffdf8a", 2.2), 0, 3.15, 0.3, gate, 12);
+  const flash = new THREE.Group();
+  props.add(flash);
+  const flashBody = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.42, 12), mat("#c8a028", 0.4, undefined, 1, 0.7));
+  flashBody.rotation.z = Math.PI / 2;
+  flash.add(flashBody);
+  const flashGlow = glow("#fff0b8", 1.5, 0.85);
+  flashGlow.position.set(0.35, 0, 0);
+  flash.add(flashGlow);
+  const boardTex = canvasTex(512, 640, (c, W, H) => {
+    c.fillStyle = "#f4ecd8"; c.fillRect(0, 0, W, H);
+    c.strokeStyle = "#6a4a2a"; c.lineWidth = 18; c.strokeRect(9, 9, W - 18, H - 18);
+    c.fillStyle = "#24304a"; c.textAlign = "center";
+    c.font = "900 64px Arial, sans-serif";
+    c.fillText("3 LANGKAH", W / 2, 110);
+    c.font = "800 72px Arial, sans-serif";
+    c.fillText("1. PERIKSA", W / 2, 250);
+    c.fillText("2. KUNCI", W / 2, 380);
+    c.fillText("3. CATAT", W / 2, 510);
+  });
+  const board = new THREE.Group();
+  props.add(board);
+  const boardFace = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.9), texMat(boardTex));
+  boardFace.position.y = 1.55;
+  board.add(boardFace);
+  box(1.6, 2.0, 0.08, mat("#6a4a2a"), 0, 1.55, -0.05, board);
+  box(0.1, 0.7, 0.1, mat("#6a4a2a"), -0.6, 0.3, -0.05, board);
+  box(0.1, 0.7, 0.1, mat("#6a4a2a"), 0.6, 0.3, -0.05, board);
+  const plane = new THREE.Group();
+  props.add(plane);
+  const wing = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.62, 4), mat("#ffffff", 0.9));
+  wing.rotation.x = Math.PI / 2; wing.scale.set(1.6, 1, 0.35);
+  plane.add(wing);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.035, 10, 48),
+    new THREE.MeshBasicMaterial({ color: "#ffe9a8", transparent: true, opacity: 0.8 }));
+  ring.rotation.x = Math.PI / 2;
+  props.add(ring);
+
   // confetti / rain / sparks
   const N = 260;
   const base = Array.from({ length: N * 3 }, (_, i) => (Math.sin(i * 127.1 + 311.7) * 43758.5453) % 1).map(Math.abs);
@@ -247,8 +323,8 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
     const b = beats[i];
     const u = t - i * SCENE_SECONDS;
     const k = smooth(u / SCENE_SECONDS);
-    const cut = u >= 4.2; // second camera angle
-    const kc = smooth((u - 4.2) / 3.8);
+    const cut = u >= 3.2; // shot kedua: potongan keras tiap ~3,2 detik
+    const kc = smooth((u - 3.2) / 3.6);
     camT = t;
     const talking = u > 1.6 && u < 6.8;
     portrait = camera.aspect < 1;
@@ -359,6 +435,174 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
         place(c, x, z - (n % 2) * 0.8, ry(x, z, 0, 0.5));
         return c;
       });
+
+
+    // ----- Satpam Patroli (plot 26): staging khusus per beat -----
+    if (idea.plot === 26) {
+      const gz = -2.2;
+      showProp(gate, 0, 0, gz);
+      gateLeaf.rotation.x = 0;
+      (lampGlow.material as THREE.SpriteMaterial).opacity = 0.75;
+      const patrol = (from: number, to: number) => {
+        const x = lerp(from, to, smooth(u / 7));
+        place(hero, x, 0.4, 0.25);
+        sidestep(hero, t, Math.sign(to - from) || 1);
+        showProp(flash, x + 0.55, 1.15, 0.75);
+        flash.rotation.set(0, Math.sin(t * 1.4) * 0.5, 0);
+        (flashGlow.material as THREE.SpriteMaterial).opacity = 0.85;
+      };
+      const warga = (count: number) => onlookers(count, -0.6, 1.5);
+      switch (i) {
+        case 0: { // hook: gerbang roboh, senter menggelinding, debu
+          const fallK = smooth(u / 1.1);
+          gateLeaf.rotation.x = -fallK * 1.25 + Math.sin(Math.max(0, u - 1.1) * 9) * Math.exp(-Math.max(0, u - 1.1) * 2.2) * 0.08;
+          place(hero, -0.6, 0.6, 0.3);
+          hero.face("wow");
+          hero.body.position.y += Math.exp(-u * 3) * 0.22; // terlonjak kaget
+          hero.arms.forEach((m, n) => (m.rotation.z = (n ? 1 : -1) * (0.9 + Math.sin(t * 10) * 0.15)));
+          const roll = smooth(u / 3);
+          showProp(flash, lerp(-0.1, 1.9, roll), 0.12, 1.1);
+          flash.rotation.set(0, 0, -roll * 9);
+          (flashGlow.material as THREE.SpriteMaterial).opacity = 0.9;
+          sparks.forEach((sp, n) => { // debu beterbangan
+            const q = clamp(u / 2.2);
+            sp.visible = u < 2.6;
+            sp.scale.setScalar(2.2 + q * 3);
+            sp.position.set(Math.cos(n * 2.4) * (0.5 + q * 1.8), 0.25 + q * 0.8, gz + 0.6 + Math.sin(n * 2.4) * q);
+          });
+          target = u < 3 ? [-0.6, 1.7, 0.6] : [0, 1.6, -0.6];
+          wide = u < 3 ? [3.2, 2.4] : [10, 5.2];
+          az = lerp(-0.15, 0.25, k); el = lerp(0.05, 0.24, k);
+          break;
+        }
+        case 1: { // Bu Sari bawa teh
+          gateLeaf.rotation.x = -1.25;
+          place(hero, -1.1, 0.4, 0.9); hero.face("wow");
+          const x = lerp(4.5, 1.1, smooth(u / 3));
+          place(friend, x, 0.4, u < 3 ? -Math.PI / 2 : -0.9);
+          if (u < 3) walk(friend, t); else friend.face("happy");
+          showProp(gift, x - 0.45, 1.25, 0.75);
+          target = [0, 1.5, 0.2]; wide = [6, 3.6]; az = lerp(-0.3, 0.2, k);
+          break;
+        }
+        case 2: { // Pak RT rencana patroli
+          gateLeaf.rotation.x = -1.25;
+          place(villain, 1.3, 0.2, -0.9); point(villain, t);
+          patrol(-2.4, 0.2);
+          place(friend, -3.2, -0.4, 0.7);
+          target = [0, 1.5, -0.2]; wide = [8, 4.2]; az = lerp(0.35, -0.2, k);
+          break;
+        }
+        case 3: { // kunci hilang, patroli menyamping
+          gateLeaf.rotation.x = -1.25;
+          patrol(-2.6, 1.8);
+          hero.face(u > 4 ? "wow" : "normal");
+          hero.head.rotation.x = 0.35; // menunduk mencari kunci
+          warga(3);
+          target = [0, 1.4, -0.4]; wide = [8.5, 4.4]; az = lerp(-0.4, 0.3, k);
+          break;
+        }
+        case 4: { // pagar terkunci, warga beri tangga
+          gateLeaf.rotation.x = -0.15 + Math.sin(t * 14) * 0.02 * (u < 2 ? 1 : 0); // pagar bergetar
+          patrol(1.8, -1.4);
+          place(crowd[0], 2.8, 0.6, -0.8); point(crowd[0], t);
+          place(friend, 3.6, -0.3, -0.6);
+          showProp(stool, 2.1, 0, 0.9, 0.4);
+          target = [0.4, 1.45, -0.2]; wide = [8.5, 4.4]; az = lerp(0.3, -0.3, k);
+          break;
+        }
+        case 5: { // senter berkedip lalu mati
+          gateLeaf.rotation.x = -0.15;
+          patrol(-1.8, 1.6);
+          const flick = u < 3 ? (Math.sin(t * 22) > 0 ? 0.9 : 0.08) : 0.03;
+          (flashGlow.material as THREE.SpriteMaterial).opacity = flick;
+          hero.face(u > 3.2 ? "wow" : "normal");
+          warga(3);
+          target = [0, 1.4, -0.4]; wide = [8.5, 4.4]; az = lerp(-0.35, 0.35, k);
+          break;
+        }
+        case 6: { // proses kerja: engsel, baut, rantai
+          gateLeaf.rotation.x = lerp(-0.9, -0.05, smooth(u / 6));
+          place(hero, -1.9, -1.2, 0.5);
+          hammer(hero, t);
+          hero.head.rotation.x = 0.25;
+          place(friend, 1.8, -0.6, -0.7);
+          place(villain, 2.9, -1.1, -0.9);
+          sparks.slice(0, 6).forEach((sp, n) => {
+            const q = (t * 1.8 + n / 6) % 1;
+            sp.visible = true; sp.scale.setScalar(1);
+            sp.position.set(-1.7 + Math.cos(n * 2.3) * q * 0.5, 1.1 + q * 0.5 - q * q, gz + 0.35);
+          });
+          target = [-0.7, 1.35, -1.2]; wide = [6.5, 3.8]; az = lerp(0.45, -0.1, k); el = 0.2;
+          break;
+        }
+        case 7: { // titik sedih, hening
+          gateLeaf.rotation.x = -0.05;
+          (lampGlow.material as THREE.SpriteMaterial).opacity = 0.4;
+          showProp(stool, 0, 0, 0.35);
+          place(hero, 0, 0.5, 0.15);
+          sit(hero, 0.3, t); mourn(hero, t);
+          target = [0, 1.3, 0.2]; wide = [lerp(6.5, 3.8, k), 3.2]; az = lerp(0.45, -0.1, k);
+          break;
+        }
+        case 8: { // mentor papan 3 langkah (insert)
+          showProp(board, -1.6, 0, -1.4, 0.25);
+          place(villain, 0.2, -0.9, -0.4); point(villain, t);
+          place(hero, 1.7, 0.1, -0.8);
+          hero.head.rotation.x = Math.sin(t * 2.2) * 0.12; // mengangguk paham
+          target = u < 3.2 ? [-1.2, 1.6, -1.2] : [0, 1.5, -0.6];
+          wide = u < 3.2 ? [3.4, 2.8] : [7.5, 4.2];
+          az = lerp(0.2, -0.25, k);
+          focus = villain;
+          break;
+        }
+        case 9: { // berhasil: kunci klik, gerbang kokoh, sorak
+          gateLeaf.rotation.x = 0;
+          (lampGlow.material as THREE.SpriteMaterial).opacity = 1;
+          place(hero, 0, 0.5, 0); hero.face("happy");
+          if (u > 2) cheer(hero, t);
+          showProp(flash, 0.55, 1.3, 0.85);
+          (flashGlow.material as THREE.SpriteMaterial).opacity = 1;
+          [friend, villain].forEach((a, n) => { place(a, n ? 1.8 : -1.8, 0.2, n ? -0.5 : 0.5); clap(a, t, n); });
+          crowd.slice(0, 5).forEach((c, n) => {
+            place(c, -3.4 + n * 1.7, -0.9 - (n % 2) * 0.5, Math.sin(n) * 0.25);
+            if (n % 2) cheer(c, t, n); else clap(c, t, n);
+          });
+          fall(confetti, t, 1.2, true);
+          target = [0, 1.6, -0.4]; wide = [lerp(7, 10, k), 4.6]; az = lerp(-0.35, 0.3, k); el = 0.18;
+          break;
+        }
+        default: { // penutup hangat, cincin cahaya, pesawat kertas
+          const line = [hero, friend, villain, crowd[0], crowd[1], crowd[2]];
+          const xs = [0, -1.3, 1.3, -2.6, 2.6, -3.9];
+          line.forEach((a, n) => {
+            place(a, xs[n], 0.3 - Math.abs(xs[n]) * 0.18, -xs[n] * 0.05);
+            a.face("happy");
+            if (u > 2) a.arms[n % 2].rotation.set(0, 0, (n % 2 ? 1 : -1) * (2.4 + Math.sin(t * 7 + n) * 0.3));
+          });
+          const rq = (u % 4) / 4;
+          showProp(ring, 0, 0.25, 0.2);
+          ring.scale.setScalar(0.6 + rq * 3.4);
+          (ring.material as THREE.MeshBasicMaterial).opacity = 0.75 * (1 - rq);
+          const px = lerp(-5, 5.5, smooth(u / 7));
+          showProp(plane, px, 3.1 + Math.sin(u * 1.8) * 0.35, -0.8);
+          plane.rotation.set(Math.sin(u * 2) * 0.25, Math.PI / 2, Math.sin(u * 2.6) * 0.4);
+          fall(confetti, t, 0.7, true);
+          target = [0, 1.55 + k * 0.5, -0.3];
+          wide = [lerp(5.5, 11.5, smooth((u - 2) / 5)), lerp(3.6, 6.2, smooth((u - 2) / 5))];
+          az = lerp(0.15, 0, k); el = lerp(0.06, 0.24, k);
+          break;
+        }
+      }
+      speaker();
+      let dist: number;
+      const closeCut = cut && u < 6.8 && ![0, 8, 9, 10].includes(i) && focus.root.visible;
+      if (closeCut) dist = closeUp(focus, clamp(-focus.root.rotation.y * -0.45, -0.55, 0.55) + lerp(-0.08, 0.08, kc));
+      else dist = frame(target, wide[0], wide[1], az, el);
+      if (scene.fog) Object.assign(scene.fog, { near: dist + 1, far: dist + 34 });
+      renderer.render(scene, camera);
+      return;
+    }
 
     switch (b.action) {
       case "establish": {
@@ -814,6 +1058,9 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
   }
 
   function overlay(c: CanvasRenderingContext2D, time: number) {
+    // Full film tepi ke tepi: TANPA bar hitam, TANPA judul pembuka,
+    // TANPA tulisan keterangan adegan. Satu-satunya teks overlay adalah
+    // subtitle dialog karaoke (kata aktif kuning).
     const t = clamp(time, 0, FILM_SECONDS);
     const { width: W, height: H } = c.canvas;
     const i = beatIndex(Math.min(t, FILM_SECONDS - 0.001));
@@ -821,82 +1068,43 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
     const u = t - i * SCENE_SECONDS;
     const S = Math.min(W, H) / 720;
     c.clearRect(0, 0, W, H);
-    const bar = Math.round(H * (W > H ? 0.085 : 0.07));
-    c.fillStyle = "#000";
-    c.fillRect(0, 0, W, bar);
-    c.fillRect(0, H - bar, W, bar);
-    c.textAlign = "center";
+    if (!b.line || u < 1.6 || u > 7.4) return;
+    const words = b.line.split(" ");
+    const size = 40;
+    const font = `800 ${Math.round(size * S)}px Arial, sans-serif`;
+    c.font = font;
+    c.textAlign = "left";
     c.textBaseline = "middle";
-
-    const wrap = (text: string, font: string, maxW: number) => {
-      c.font = font;
-      const lines: string[] = [];
-      let line = "";
-      for (const w of text.split(" ")) {
-        const next = line ? `${line} ${w}` : w;
-        if (c.measureText(next).width > maxW && line) {
-          lines.push(line);
-          line = w;
-        } else line = next;
-      }
-      if (line) lines.push(line);
-      return lines;
-    };
-    const paragraph = (text: string, y: number, size: number, color: string, weight = "700", family = "Arial, sans-serif") => {
-      const font = `${weight} ${Math.round(size * S)}px ${family}`;
-      const lines = wrap(text, font, W * 0.88);
-      lines.forEach((l, n) => {
-        const yy = y + n * size * S * 1.25;
-        c.lineWidth = 6 * S;
+    // bungkus kata ke baris
+    const maxW = W * 0.88;
+    const lines: string[][] = [[]];
+    let lineW = 0;
+    const spaceW = c.measureText(" ").width;
+    for (const w of words) {
+      const ww = c.measureText(w).width;
+      if (lineW + ww > maxW && lines[lines.length - 1].length) { lines.push([]); lineW = 0; }
+      lines[lines.length - 1].push(w);
+      lineW += ww + spaceW;
+    }
+    const active = Math.floor(clamp((u - 1.6) / 4.6) * words.length);
+    const y0 = H - (lines.length * size * 1.3 + 54) * S;
+    let idx = 0;
+    lines.forEach((line, li) => {
+      const totalW = line.reduce((a, w) => a + c.measureText(w).width, 0) + spaceW * (line.length - 1);
+      let x = (W - totalW) / 2;
+      const y = y0 + li * size * 1.3 * S;
+      for (const w of line) {
+        const ww = c.measureText(w).width;
+        c.lineWidth = 8 * S;
         c.lineJoin = "round";
-        c.strokeStyle = "rgba(0,0,0,.85)";
-        c.strokeText(l, W / 2, yy);
-        c.fillStyle = color;
-        c.fillText(l, W / 2, yy);
-      });
-      return lines.length;
-    };
-
-    const titleShowing = i === 0 && u < 3.6;
-    if (titleShowing) {
-      c.globalAlpha = clamp((3.6 - u) / 0.6);
-      c.fillStyle = "rgba(0,0,0,.35)";
-      c.fillRect(0, bar, W, H - bar * 2);
-      paragraph("SEBUAH FILM ANIMASI 3D", H * 0.34, 24, "#ffd870");
-      paragraph(idea.title.split(" — ")[0].toUpperCase(), H * 0.43, 62, "#ffffff", "900", "Georgia, serif");
-      paragraph(`${names.hero} · ${job.name}`, H * 0.62, 30, "#d8e8ff", "600");
-      c.globalAlpha = 1;
-    } else {
-      c.globalAlpha = clamp(u / 0.3) * clamp((4 - u) / 0.4);
-      if (c.globalAlpha > 0) paragraph(b.caption, bar + 42 * S, 28, "#fff4c8");
-      c.globalAlpha = 1;
-    }
-    if (b.line && u > 1.6 && u < 7.2) {
-      const who = b.speaker === "h" ? names.hero : b.speaker === "f" ? names.friend : b.speaker === "v" ? names.villain : "Warga";
-      const typed = b.line.slice(0, Math.floor((u - 1.6) * 32));
-      const size = 32;
-      const font = `700 ${Math.round(size * S)}px Arial, sans-serif`;
-      const total = wrap(b.line, font, W * 0.88).length;
-      const y = H - bar - (total * size * 1.25 + 14) * S;
-      paragraph(who.toUpperCase(), y - 32 * S, 22, b.speaker === "v" ? "#ff8a8a" : "#8ad8ff", "900");
-      paragraph(typed, y + 6 * S, size, "#ffffff");
-    }
-    if (t > FILM_SECONDS - 2.8) {
-      c.globalAlpha = clamp((t - (FILM_SECONDS - 2.8)) / 1);
-      c.fillStyle = "rgba(0,0,0,.45)";
-      c.fillRect(0, bar, W, H * 0.4 - bar);
-      paragraph("TAMAT", H * 0.3, 90, "#ffd870", "900", "Georgia, serif");
-      c.globalAlpha = 1;
-    }
-    // quick dip to black between scenes
-    const fade = Math.max(i === 0 ? 0 : clamp(1 - u / 0.25), i === beats.length - 1 ? 0 : clamp((u - (SCENE_SECONDS - 0.2)) / 0.2));
-    if (fade > 0) {
-      c.fillStyle = `rgba(0,0,0,${fade})`;
-      c.fillRect(0, bar, W, H - bar * 2);
-    }
-    c.font = `600 ${Math.round(16 * S)}px Arial, sans-serif`;
-    c.fillStyle = "rgba(255,255,255,.65)";
-    c.fillText(`Adegan ${i + 1}/11`, W / 2, H - bar / 2);
+        c.strokeStyle = "rgba(0,0,0,.88)";
+        c.strokeText(w, x, y);
+        c.fillStyle = idx === active ? "#ffd83d" : "#ffffff";
+        c.fillText(w, x, y);
+        x += ww + spaceW;
+        idx++;
+      }
+    });
   }
 
   const setSize = (w: number, h: number) => {

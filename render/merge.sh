@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Gabungkan 5 segmen video + musik + suara dialog jadi satu MP4 final.
+# Gabungkan 5 segmen video + efek bunyi per adegan + suara dialog.
+# TANPA musik latar sama sekali (aturan user).
 set -euo pipefail
 mkdir -p final
 ls -la merge
@@ -10,15 +11,15 @@ sort -t- -k2 -n concat.txt -o concat.txt
 cat concat.txt
 ffmpeg -y -f concat -safe 0 -i concat.txt -c copy final/video.mp4
 
-# 2) Musik latar film lembut (bukan suara latar video game)
-python3 render/make-music.py
+# 2) Efek bunyi aksi di dalam video, disesuaikan adegan per beat
+python3 render/make-sfx.py
 
-# 3) Suara dialog standar Muse per beat, musik ducking di bawah dialog
+# 3) Suara dialog standar Muse per beat, dialog jelas di depan
 python3 render/make-voices.py
 python3 - <<'PY'
 import json, subprocess
 timing = [t for t in json.load(open("voices/timing.json")) if t["text"]]
-inputs = ["-i", "final/music.wav"]
+inputs = ["-i", "final/sfx.wav"]
 for t in timing:
     inputs += ["-i", t["file"]]
 filters = []
@@ -29,8 +30,8 @@ for n, t in enumerate(timing, start=1):
     filters.append(f"[{n}:a]apad=pad_dur=0.3,atrim=0:6.2,adelay={ms}|{ms}[v{n}]")
     labels.append(f"[v{n}]")
 filters.append("".join(labels) + f"amix=inputs={len(labels)}:duration=longest:normalize=0,asplit=2[voice][sc]")
-filters.append("[0:a]volume=0.5[musicraw]")
-filters.append("[musicraw][sc]sidechaincompress=threshold=0.02:ratio=8:attack=80:release=600[ducked]")
+filters.append("[0:a]volume=0.62[sfxraw]")
+filters.append("[sfxraw][sc]sidechaincompress=threshold=0.02:ratio=6:attack=60:release=500[ducked]")
 filters.append("[ducked][voice]amix=inputs=2:duration=first:normalize=0[aout]")
 cmd = ["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filters),
        "-map", "[aout]", "-t", "88", "-c:a", "pcm_s16le", "final/premix.wav"]

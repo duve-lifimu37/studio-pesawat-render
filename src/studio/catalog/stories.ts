@@ -319,6 +319,17 @@ sad|T|{hero} hampir menyerah di depan warung|h|Aku sudah tidak kuat lagi...
 teach|ruko|{friend} menulis 3 langkah di papan warung|f|Dengarkan, nyalakan lampu, buka pelan.
 celebrate|ruko|Ternyata kucing menjatuhkan panci!|c|Hahaha, hantunya kucing warung!
 ending|T|Terima kasih, warga lorong!|h|Terima kasih, warga lorong! Jangan lupa subscribe!` },
+  { title: "Satpam Patroli dan Kunci yang Hilang", job: "Satpam", vehicle: "sepeda", beats: `discover|kota|Gerbang pos roboh sendiri tengah malam|h|Astaga! Gerbangnya roboh sendiri!
+talk|kota|{friend} datang membawa teh|f|Dodi, minum teh dulu, jangan panik!
+teach|kota|{villain} memberi rencana patroli|v|Patroli semua gerbang, periksa satu-satu!
+investigate|kota|Gagal 1: kunci pos hilang|h|Aduh... kuncinya hilang ke mana?
+help|kota|Gagal 2: pagar terkunci, warga memberi tangga|c|Pakai tangga ini, Dodi, pelan-pelan!
+repair|kota|Gagal 3: senter mati saat patroli|h|Yah... senternya mati lagi!
+work|kota|Memperbaiki engsel dan rantai gerbang|h|Engsel kukencangkan, rantai kupasang.
+sad|kota|{hero} merasa gagal menjaga kampung|h|Aku gagal menjaga kampung ini...
+teach|kota|{villain} menulis 3 langkah di papan pos|v|Periksa, kunci, lalu catat. Ingat ya!
+celebrate|kota|Kunci ketemu di kantong jaket sendiri|c|Hahaha! Kuncinya di kantongmu sendiri!
+ending|kota|Terima kasih, warga kampung!|h|Terima kasih semuanya! Jangan lupa subscribe!` },
 ];
 
 export const plotForJob = (name: string) => PLOTS.findIndex((p) => p.job === name);
@@ -384,6 +395,7 @@ export function buildBeats(idea: Idea, names: Names, styleOverride?: number, veh
     let mood = i < 3 ? 0 : i < 9 ? 2 : 0;
     if (spooky) mood = 2;
     if (idea.plot === 25) mood = 2; // Hantu Penjaga Warung: semalam, lorong malam biru lembut
+    if (idea.plot === 26) mood = 2; // Satpam Patroli: malam biru lembut enak ditonton
     if (type === "angker") mood = spooky ? 3 : 2;
     return {
       action: action as Action,

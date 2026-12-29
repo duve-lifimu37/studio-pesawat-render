@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Suara dialog film ini: klip suara standar Muse yang sudah disetujui user
 (3 cowok + 3 cewek Indonesia), BUKAN Edge TTS / suara AI lama.
-Bimo=vg_id_m22 crisp energik, Mbak Tini=vg_id_f31 ceria,
-Pak RT=vg_id_m41 tegas melunak, warga=vg_id_m31 sigap.
+Dodi=vg_id_m22 cowok muda sigap, Bu Sari=vg_id_f31 cewek muda ceria,
+Pak RT=vg_id_m41 dewasa tegas melunak, warga=vg_id_m31 sigap.
 Klip ada di render/voices-muse/, jeda 0,4 dtk di "..." sudah menyatu,
 rate sedih lambat, klimaks semangat, pitch natural tanpa pitch-shift.
 """

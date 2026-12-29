@@ -5,10 +5,10 @@
     "file": "voices/voice-0.mp3",
     "speaker": "h",
     "voice": "avocado_v2:vg_id_m22",
-    "label": "Bimo hook emosi kuat",
-    "speed": 114,
-    "text": "Suara apa itu... jangan-jangan hantu!",
-    "duration": 2.956
+    "label": "Dodi hook kaget",
+    "speed": 118,
+    "text": "Astaga! Gerbangnya roboh sendiri!",
+    "duration": 2.558
   },
   {
     "index": 1,
@@ -16,21 +16,21 @@
     "file": "voices/voice-1.mp3",
     "speaker": "f",
     "voice": "avocado_v2:vg_id_f31",
-    "label": "Mbak Tini mentor masuk",
+    "label": "Bu Sari ceria bawa teh",
     "speed": 110,
-    "text": "Bimo, malam ini jaga warung ya!",
-    "duration": 2.341
+    "text": "Dodi, minum teh dulu, jangan panik!",
+    "duration": 2.795
   },
   {
     "index": 2,
     "start": 17.6,
     "file": "voices/voice-2.mp3",
-    "speaker": "f",
-    "voice": "avocado_v2:vg_id_f31",
-    "label": "Mbak Tini rencana",
-    "speed": 104,
-    "text": "Kalau ada bunyi, jangan panik dulu.",
-    "duration": 2.859
+    "speaker": "v",
+    "voice": "avocado_v2:vg_id_m41",
+    "label": "Pak RT tegas rencana patroli",
+    "speed": 106,
+    "text": "Patroli semua gerbang, periksa satu-satu!",
+    "duration": 3.04
   },
   {
     "index": 3,
@@ -38,32 +38,32 @@
     "file": "voices/voice-3.mp3",
     "speaker": "h",
     "voice": "avocado_v2:vg_id_m22",
-    "label": "Bimo klimaks",
-    "speed": 118,
-    "text": "Aduh! Kursinya yang nakal!",
-    "duration": 2.049
+    "label": "Dodi kunci hilang",
+    "speed": 112,
+    "text": "Aduh... kuncinya hilang ke mana?",
+    "duration": 3.357
   },
   {
     "index": 4,
     "start": 33.6,
     "file": "voices/voice-4.mp3",
-    "speaker": "h",
-    "voice": "avocado_v2:vg_id_m22",
-    "label": "Bimo kecewa",
-    "speed": 100,
-    "text": "Yah... senternya jatuh!",
-    "duration": 2.08
+    "speaker": "c",
+    "voice": "avocado_v2:vg_id_m31",
+    "label": "Warga beri tangga",
+    "speed": 108,
+    "text": "Pakai tangga ini, Dodi, pelan-pelan!",
+    "duration": 2.73
   },
   {
     "index": 5,
     "start": 41.6,
     "file": "voices/voice-5.mp3",
-    "speaker": "v",
-    "voice": "avocado_v2:vg_id_m41",
-    "label": "Pak RT kebaikan warga",
-    "speed": 104,
-    "text": "Tenang Bimo, kami temani.",
-    "duration": 2.051
+    "speaker": "h",
+    "voice": "avocado_v2:vg_id_m22",
+    "label": "Dodi senter mati",
+    "speed": 110,
+    "text": "Yah... senternya mati lagi!",
+    "duration": 2.933
   },
   {
     "index": 6,
@@ -71,10 +71,10 @@
     "file": "voices/voice-6.mp3",
     "speaker": "h",
     "voice": "avocado_v2:vg_id_m22",
-    "label": "Bimo proses kerja",
-    "speed": 100,
-    "text": "Aku periksa pelan-pelan...",
-    "duration": 1.92
+    "label": "Dodi proses kerja",
+    "speed": 104,
+    "text": "Engsel kukencangkan, rantai kupasang.",
+    "duration": 2.862
   },
   {
     "index": 7,
@@ -82,21 +82,21 @@
     "file": "voices/voice-7.mp3",
     "speaker": "h",
     "voice": "avocado_v2:vg_id_m22",
-    "label": "Bimo sedih lambat",
+    "label": "Dodi sedih lambat",
     "speed": 90,
-    "text": "Aku sudah tidak kuat lagi...",
-    "duration": 2.276
+    "text": "Aku gagal menjaga kampung ini...",
+    "duration": 2.903
   },
   {
     "index": 8,
     "start": 65.6,
     "file": "voices/voice-8.mp3",
-    "speaker": "f",
-    "voice": "avocado_v2:vg_id_f31",
-    "label": "Mbak Tini cewek muda ceria mentor",
+    "speaker": "v",
+    "voice": "avocado_v2:vg_id_m41",
+    "label": "Pak RT mentor tiga langkah",
     "speed": 106,
-    "text": "Dengarkan, nyalakan lampu, buka pelan.",
-    "duration": 2.617
+    "text": "Periksa, kunci, lalu catat. Ingat ya!",
+    "duration": 3.002
   },
   {
     "index": 9,
@@ -104,10 +104,10 @@
     "file": "voices/voice-9.mp3",
     "speaker": "c",
     "voice": "avocado_v2:vg_id_m31",
-    "label": "warga tertawa klimaks",
+    "label": "Warga tertawa berhasil",
     "speed": 116,
-    "text": "Hahaha, hantunya kucing warung!",
-    "duration": 2.463
+    "text": "Hahaha! Kuncinya di kantongmu sendiri!",
+    "duration": 3.08
   },
   {
     "index": 10,
@@ -115,9 +115,9 @@
     "file": "voices/voice-10.mp3",
     "speaker": "h",
     "voice": "avocado_v2:vg_id_m22",
-    "label": "Bimo CTA energik",
-    "speed": 114,
-    "text": "Terima kasih, warga lorong! Jangan lupa subscribe!",
-    "duration": 2.787
+    "label": "Dodi CTA energik",
+    "speed": 116,
+    "text": "Terima kasih semuanya! Jangan lupa subscribe!",
+    "duration": 2.908
   }
 ]

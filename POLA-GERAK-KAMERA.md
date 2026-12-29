@@ -7,16 +7,32 @@ orisinal; jangan salin aset, tokoh, atau dialog persis.
 Aturan user yang mengikat di atas pola ini:
 - Tanpa latar/cuaca/langit/kabut merah atau kuning jenuh (sakit mata).
   Latar hanya terang siang cerah atau malam biru lembut, enak ditonton.
-- Tanpa suara latar/musik gaya video game; musik film lembut pelan di bawah dialog.
+- **Tanpa musik latar sama sekali** (user 2026-12-29, menggantikan aturan
+  musik film lembut sebelumnya). Sebagai gantinya tambahkan efek di dalam
+  video: efek visual fungsional + efek bunyi aksi mengikuti adegan. Tanpa
+  suara latar gaya video game.
 - Gerakan alami seperti film, bukan video game; tidak ada pose membeku.
+- **Langkah realistis**: bergerak ke samping harus melangkah ke samping
+  dengan kaki bergantian seperti satpam patroli, bukan badan diseret
+  geser menyamping (sliding dilarang).
 - Suara dialog sesuai spesifikasi user (beda tiap pemeran, -14 LUFS, kering).
+- **Full film, tanpa tulisan keterangan adegan** di bawah video (atau di mana
+  pun): tidak ada caption beat/deskripsi adegan/label shot overlay. Satu-satunya
+  teks di layar adalah subtitle dialog; tulisan pada properti dalam adegan
+  (papan GAGAL, papan 3 langkah, papan terima kasih) boleh.
+- **Hook pembuka = situasi adegan nyata yang membuat kaget di detik pertama**,
+  bukan tulisan pembuka: dilarang title card/tulisan judul/teks hook dan
+  dilarang pembuka tenang bertele-tele. Langsung kejadian mengejutkan terlihat
+  di layar + close-up ekspresi kaget, konteks menyusul sesudahnya.
 
 ## Shot per beat (film 88 detik, 11 beat × 8 detik)
 
 Tiap beat 8 detik dibagi 2–3 shot, potongan keras tiap ±2–4 detik:
 
-1. Beat pembuka (hook): close-up/medium tokoh utama emosi kuat 0–3 dtk,
-   lalu pull-back naik ke wide lokasi 3–8 dtk.
+1. Beat pembuka (hook situasi mengejutkan, bukan tulisan pembuka):
+   frame pertama langsung kejadian yang membuat kaget terlihat di layar,
+   close-up/medium tokoh utama terlonjak/emosi kuat 0–3 dtk,
+   lalu pull-back naik ke wide lokasi 3–8 dtk. Tanpa title card.
 2. Beat dialog: medium dua tokoh sejajar mata, push-in pelan;
    sisipkan close-up reaksi lawan bicara di akhir kalimat penting.
 3. Beat aksi/gagal: tracking menyamping mengikuti tokoh berjalan/beraksi,
@@ -49,6 +65,10 @@ Tiap beat 8 detik dibagi 2–3 shot, potongan keras tiap ±2–4 detik:
 - Jalan: langkah pendek, bobbing badan naik-turun halus (±2–3% tinggi tokoh),
   ayunan lengan berlawanan arah kaki, tekukan lutut, goyangan pinggul kecil,
   kepala miring/bergoyang mengikuti langkah; mulai dan berhenti dengan easing.
+- Jalan menyamping (sidestep): kaki melangkah ke samping bergantian seperti
+  satpam patroli memeriksa pagar, badan bergeser mengikuti langkah, lutut
+  menekuk, kepala menoleh memeriksa. Dilarang badan diseret/sliding tanpa
+  langkah.
 - Idle: bernapas (dada/bahu naik-turun pelan), bergoyang kecil, kepala
   menoleh ke lawan bicara, kedip dan ekspresi berubah mengikuti emosi.
 - Bicara: gestur tangan berlapis (menunjuk, telapak terbuka, memegang benda,
@@ -67,8 +87,14 @@ Tiap beat 8 detik dibagi 2–3 shot, potongan keras tiap ±2–4 detik:
   ganti lokasi = potongan keras ke wide baru lalu medium/close-up.
 - Siang biru terang awan putih bersih atau malam biru lembut lampu hangat
   secukupnya; warna bersih enak ditonton, tanpa wash merah/kuning.
-- Efek sederhana fungsional: lampu berkedip/menyala, hujan malam lembut,
-  benda jatuh/terbang kecil, papan penanda progres.
-- Subtitle besar tebal putih outline hitam, karaoke kata aktif kuning.
-- Musik film lembut pelan di bawah dialog (ducking), bukan video game;
-  loudness -14 LUFS, true peak sekitar -1 dB.
+- Efek di dalam video (pengganti musik latar): efek visual fungsional —
+  lampu berkedip/padam-menyala, benda jatuh/terbang (pesawat kertas, panci,
+  senter menggelinding), percikan cahaya, debu beterbangan, cincin cahaya
+  perayaan, papan penanda progres.
+- Subtitle dialog besar tebal putih outline hitam, karaoke kata aktif kuning;
+  ini satu-satunya teks overlay, tanpa tulisan keterangan adegan.
+- **Tanpa musik latar sama sekali.** Efek bunyi aksi mengikuti adegan:
+  gerbang roboh/berderit, senter menggelinding, langkah kaki, engsel
+  berderit, kunci berdenting, pintu diketuk, tepuk tangan, sorak warga.
+  Dialog jelas di depan, kering tanpa reverb; loudness -14 LUFS, true peak
+  sekitar -1 dB. Bukan suara latar video game.
