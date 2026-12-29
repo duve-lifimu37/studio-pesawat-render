@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { box, canvasTex, clamp, glow, lerp, mat, smooth, sph, texMat } from "../original/util";
+import { box, canvasTex, clamp, cyl, glow, lerp, mat, smooth, sph, texMat } from "../original/util";
 import { DEFAULT_FRIEND, DEFAULT_HERO, DEFAULT_VILLAIN, randomLook, type Look } from "../catalog/looks";
-import { placeNumber } from "../catalog/places";
+import { placeNumber, type PlaceType } from "../catalog/places";
 import { PROFESSIONS, professionByName, professionLook, wear } from "../catalog/professions";
 import { buildBeats, FILM_SECONDS, heroProfession, ideaFromNumber, ideaNumber, SCENE_SECONDS, type Beat } from "../catalog/stories";
 import type { VehicleKind } from "../catalog/vehicles";
@@ -59,25 +59,6 @@ export function walk(a: StudioActor, t: number, speed = 7, amp = 0.5) {
   a.head.rotation.set(Math.sin(p * 2) * 0.03, Math.sin(p * 0.5) * 0.06, Math.sin(p) * 0.03);
 }
 
-export function sidestep(a: StudioActor, t: number, dir = 1) {
-  // Melangkah menyamping realistis seperti satpam patroli: kaki bergantian
-  // melangkah ke samping, lutut menekuk, badan mengikuti langkah,
-  // kepala menoleh memeriksa. Bukan badan diseret/sliding.
-  const p = t * 5.2;
-  const step = Math.sin(p);
-  a.legs[0].rotation.set(0.04, 0, -0.12 - Math.max(0, step) * 0.5 * dir);
-  a.legs[1].rotation.set(-0.04, 0, 0.12 + Math.max(0, -step) * 0.5 * dir);
-  a.knees[0].rotation.x = 0.08 + Math.max(0, step) * 0.55;
-  a.knees[1].rotation.x = 0.08 + Math.max(0, -step) * 0.55;
-  a.body.position.y += Math.abs(Math.cos(p)) * 0.045;
-  a.body.position.x = step * 0.05 * dir;
-  a.body.rotation.set(0.03, Math.sin(p * 0.5) * 0.08, step * 0.06 * dir);
-  a.head.rotation.set(0.05, Math.sin(t * 1.4) * 0.55, Math.sin(p) * 0.03);
-  a.arms[0].rotation.set(-0.35 + Math.sin(p) * 0.18, 0, -0.28);
-  a.arms[1].rotation.set(-0.95, 0, 0.22); // tangan senter menyapu pagar
-  a.elbows[0].rotation.x = -0.5;
-  a.elbows[1].rotation.x = -0.25;
-}
 export function sit(a: StudioActor, drop = 0.36, t = 0) {
   // Duduk tetap hidup: bernapas, bergoyang, kepala bergerak, kaki mengetuk.
   const br = Math.sin(t * 1.9);
@@ -136,6 +117,25 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
   const job = heroProfession(idea);
   const names = { hero: spec.hero.name, friend: spec.friend.name, villain: spec.villain.name };
   const beats: Beat[] = buildBeats(idea, names, spec.style, spec.vehicle);
+  if (idea.plot === 26) {
+    // Latar GANTI-GANTI banyak tempat (aturan user): tiap beat potongan kamera
+    // langsung menangkap momen baru yang sudah terjadi di tempat lain,
+    // BUKAN tokoh berjalan menuju tempat lain.
+    const places: [PlaceType, number, boolean][] = [
+      ["kota", 0, false],    // 1 pos satpam / gerbang roboh
+      ["ruko", 3, true],     // 2 interior warung Bu Sari
+      ["rumah", 3, false],   // 3 lorong rumah warga
+      ["sawah", 3, false],   // 4 taman/sawah kecil kampung, kunci hilang
+      ["rumah", 0, false],   // 5 pagar rumah Pak RT, warga beri tangga
+      ["hutan", 3, false],   // 6 taman pepohonan kampung, senter mati
+      ["bengkel", 4, false], // 7 bengkel kecil, perbaiki engsel/rantai
+      ["rumah", 1, true],    // 8 interior pos/rumah, titik sedih
+      ["gedung", 1, false],  // 9 balai warga, papan 3 langkah
+      ["kota", 2, false],    // 10 kembali gerbang pos, berhasil
+      ["stadion", 0, false], // 11 lapangan kecil, penutup kelompok
+    ];
+    beats.forEach((b, i) => { const [type, style, inside] = places[i]; b.place = { type, style, mood: 2, inside }; });
+  }
   const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 900);
   renderer.shadowMap.enabled = true;
 
@@ -249,6 +249,64 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
   ring.rotation.x = Math.PI / 2;
   props.add(ring);
 
+  // ----- barang dipegang PAS di tangan (aturan user: dilarang melayang) -----
+  // Semua prop tangan menempel di genggaman (elbow->tangan) dan mengikuti
+  // gerakan tangan aktornya; tidak ada prop terpisah mengambang di samping.
+  const handProp = (a: StudioActor, side: number, build: (g: THREE.Group) => void) => {
+    const g = new THREE.Group();
+    build(g);
+    g.position.set(0, -0.38, 0.05); // persis di bola tangan
+    g.visible = false;
+    a.elbows[side].add(g);
+    return g;
+  };
+  const makeCup = (g: THREE.Group) => {
+    cyl(0.09, 0.07, 0.13, mat("#f4f4f0", 0.35), 0, 0.02, 0.06, g);
+    cyl(0.082, 0.082, 0.015, mat("#7a3a1a", 0.25), 0, 0.085, 0.06, g); // permukaan teh
+    const h = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.014, 8, 18), mat("#d83a4a", 0.4));
+    h.position.set(0.1, 0.02, 0.06); g.add(h);
+    cyl(0.12, 0.09, 0.02, mat("#d83a4a", 0.4), 0, -0.05, 0.06, g); // tatakan di telapak
+  };
+  const friendCup = handProp(friend, 1, makeCup);
+  const heroCup = handProp(hero, 0, makeCup);
+  const keyProp = handProp(hero, 0, (g) => {
+    const gold = mat("#e8b840", 0.3, "#7a5a00", 0.4, 0.8);
+    const ringK = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.02, 8, 20), gold);
+    ringK.position.set(0, 0.1, 0.06); g.add(ringK);
+    box(0.035, 0.22, 0.03, gold, 0, -0.06, 0.06, g);
+    box(0.09, 0.035, 0.03, gold, 0.04, -0.15, 0.06, g);
+  });
+  const wrenchProp = handProp(hero, 1, (g) => {
+    const metal = mat("#b8c0cc", 0.3, undefined, 1, 0.7);
+    cyl(0.025, 0.03, 0.42, metal, 0, 0.08, 0.05, g);
+    const headW = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.03, 8, 18, 4.4), metal);
+    headW.position.set(0, 0.33, 0.05); headW.rotation.z = 0.8; g.add(headW);
+  });
+  // cahaya senter menempel di ujung senter yang dipegang tangan Dodi
+  const handGlow = glow("#fff0b8", 1.35, 0.85);
+  handGlow.position.set(0, 0, 0.34);
+  hero.parts.tool?.add(handGlow);
+  // tangga bersandar di pagar (kaki di tanah, ujung menyandar), bukan melayang
+  const ladder = new THREE.Group();
+  props.add(ladder);
+  [-0.26, 0.26].forEach((x) => box(0.07, 2.7, 0.07, mat("#9a6a36", 0.8), x, 1.35, 0, ladder));
+  for (let n = 0; n < 6; n++) cyl(0.03, 0.03, 0.52, mat("#b8843e", 0.8), 0, 0.35 + n * 0.42, 0, ladder).rotation.z = Math.PI / 2;
+  // rantai pengaman terpasang melingkari daun gerbang
+  const chain = new THREE.Group();
+  gateLeaf.add(chain);
+  for (let n = 0; n < 9; n++) {
+    const link = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.02, 6, 14), mat("#8a94a4", 0.35, undefined, 1, 0.7));
+    link.position.set(2.75 + Math.cos(n / 8 * Math.PI * 2) * 0.34, 1.15 + Math.sin(n / 8 * Math.PI * 2) * 0.3, 0.1);
+    link.rotation.y = n * 0.7;
+    chain.add(link);
+  }
+  chain.visible = false;
+  // kotak alat di tanah bengkel
+  const toolbox = new THREE.Group();
+  props.add(toolbox);
+  box(0.62, 0.3, 0.34, mat("#c83a2a", 0.5), 0, 0.15, 0, toolbox);
+  box(0.4, 0.06, 0.08, mat("#7a2018", 0.5), 0, 0.36, 0, toolbox);
+
   // confetti / rain / sparks
   const N = 260;
   const base = Array.from({ length: N * 3 }, (_, i) => (Math.sin(i * 127.1 + 311.7) * 43758.5453) % 1).map(Math.abs);
@@ -342,7 +400,7 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
     const speakerActor = b.speaker === "f" ? friend : b.speaker === "v" ? villain : hero;
     const closeUp = (a: StudioActor, az: number) => {
       const p = a.root.position;
-      return frame([p.x, p.y + 1.85 * a.root.scale.y, p.z], 2.8, 1.9, az, 0.06);
+      return frame([p.x, p.y + 1.85 * a.root.scale.y, p.z], 2.35, 1.65, az, 0.06); // close-up rapat ala dracin
     };
 
     // ----- vehicle shots -----
@@ -437,149 +495,205 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
       });
 
 
-    // ----- Satpam Patroli (plot 26): staging khusus per beat -----
+    // ----- Satpam Patroli (plot 26): staging per beat -----
+    // Latar ganti-ganti banyak tempat gaya DRACIN: potongan cepat, tiap beat
+    // langsung momen baru di tempat lain (bukan jalan kaki antar tempat),
+    // framing vertikal rapat, close-up reaksi, push-in dialog penting.
+    // Aktor fokus berganti-ganti; semua barang dipegang pas di tangan;
+    // jalan manusia normal searah arah jalan.
     if (idea.plot === 26) {
       const gz = -2.2;
-      showProp(gate, 0, 0, gz);
+      const gateBeats = [0, 2, 4, 6, 9];
+      if (gateBeats.includes(i)) showProp(gate, 0, 0, gz);
       gateLeaf.rotation.x = 0;
-      (lampGlow.material as THREE.SpriteMaterial).opacity = 0.75;
-      const patrol = (from: number, to: number) => {
+      (lampGlow.material as THREE.SpriteMaterial).opacity = 0.8;
+      chain.visible = i >= 6 && gateBeats.includes(i);
+      [friendCup, heroCup, keyProp, wrenchProp].forEach((g) => (g.visible = false));
+      if (hero.parts.tool) hero.parts.tool.visible = true; // senter di genggaman tangan
+      (handGlow.material as THREE.SpriteMaterial).opacity = 0.85;
+      // Patroli jalan NORMAL manusia: kepala, badan, kaki searah arah jalan,
+      // tiap kaki melangkah ke depan bergantian, lutut menekuk, lengan
+      // berlawanan. DILARANG hadap depan kaki menyamping kiri/kanan.
+      const patrol = (from: number, to: number, z = 0.4) => {
         const x = lerp(from, to, smooth(u / 7));
-        place(hero, x, 0.4, 0.25);
-        sidestep(hero, t, Math.sign(to - from) || 1);
-        showProp(flash, x + 0.55, 1.15, 0.75);
-        flash.rotation.set(0, Math.sin(t * 1.4) * 0.5, 0);
-        (flashGlow.material as THREE.SpriteMaterial).opacity = 0.85;
+        const dir = Math.sign(to - from) || 1;
+        place(hero, x, z, dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+        walk(hero, t, 6.8, 0.5);
+        hero.arms[1].rotation.set(-0.95 + Math.sin(t * 2.1) * 0.1, 0, 0.12); // tangan senter ke depan, senter menempel di genggaman
+        hero.elbows[1].rotation.x = -0.35;
+        hero.head.rotation.y = Math.sin(t * 0.9) * 0.3; // menoleh memeriksa, badan tetap searah jalan
+        return x;
       };
-      const warga = (count: number) => onlookers(count, -0.6, 1.5);
+      const warga = (count: number, z = -0.6) => onlookers(count, z, 1.5);
+      // aktor reaksi untuk close-up bergantian (aktor ganti-ganti tiap shot)
+      const reactors: StudioActor[] = [friend, hero, friend, friend, villain, friend, villain, friend, hero, hero, friend];
       switch (i) {
-        case 0: { // hook: gerbang roboh, senter menggelinding, debu
+        case 0: { // POS SATPAM: hook gerbang roboh, senter jatuh menggelinding, debu
           const fallK = smooth(u / 1.1);
           gateLeaf.rotation.x = -fallK * 1.25 + Math.sin(Math.max(0, u - 1.1) * 9) * Math.exp(-Math.max(0, u - 1.1) * 2.2) * 0.08;
           place(hero, -0.6, 0.6, 0.3);
           hero.face("wow");
-          hero.body.position.y += Math.exp(-u * 3) * 0.22; // terlonjak kaget
+          hero.body.position.y += Math.exp(-u * 3) * 0.22;
           hero.arms.forEach((m, n) => (m.rotation.z = (n ? 1 : -1) * (0.9 + Math.sin(t * 10) * 0.15)));
+          if (hero.parts.tool) hero.parts.tool.visible = false; // senter terlepas saat kaget (momen jatuh)
           const roll = smooth(u / 3);
-          showProp(flash, lerp(-0.1, 1.9, roll), 0.12, 1.1);
+          showProp(flash, lerp(-0.1, 0.85, roll), 0.12, 1.1);
           flash.rotation.set(0, 0, -roll * 9);
           (flashGlow.material as THREE.SpriteMaterial).opacity = 0.9;
-          sparks.forEach((sp, n) => { // debu beterbangan
+          sparks.forEach((sp, n) => {
             const q = clamp(u / 2.2);
             sp.visible = u < 2.6;
             sp.scale.setScalar(2.2 + q * 3);
             sp.position.set(Math.cos(n * 2.4) * (0.5 + q * 1.8), 0.25 + q * 0.8, gz + 0.6 + Math.sin(n * 2.4) * q);
           });
           target = u < 3 ? [-0.6, 1.7, 0.6] : [0, 1.6, -0.6];
-          wide = u < 3 ? [3.2, 2.4] : [10, 5.2];
+          wide = u < 3 ? [3.0, 2.3] : [8.5, 4.6];
           az = lerp(-0.15, 0.25, k); el = lerp(0.05, 0.24, k);
+          focus = hero;
           break;
         }
-        case 1: { // Bu Sari bawa teh
-          gateLeaf.rotation.x = -1.25;
-          place(hero, -1.1, 0.4, 0.9); hero.face("wow");
-          const x = lerp(4.5, 1.1, smooth(u / 3));
-          place(friend, x, 0.4, u < 3 ? -Math.PI / 2 : -0.9);
-          if (u < 3) walk(friend, t); else friend.face("happy");
-          showProp(gift, x - 0.45, 1.25, 0.75);
-          target = [0, 1.5, 0.2]; wide = [6, 3.6]; az = lerp(-0.3, 0.2, k);
+        case 1: { // INTERIOR WARUNG Bu Sari: teh dipegang pas di tangan, lalu diserahkan
+          showProp(stool, -1.2, 0, 0.35);
+          place(hero, -1.2, 0.5, 0.7);
+          sit(hero, 0.3, t);
+          if (u < 1.4) { // Dodi memungut senternya lagi, sesudah itu di genggaman
+            if (hero.parts.tool) hero.parts.tool.visible = false;
+            showProp(flash, -0.55, 0.12, 1.05);
+            flash.rotation.set(0, 0.6, 0);
+            hero.body.rotation.x = 0.45 * Math.sin(clamp(u / 1.4) * Math.PI);
+            hero.arms[1].rotation.set(-1.15, 0, 0.1);
+          }
+          const x = lerp(4.2, 0.9, smooth(u / 3));
+          place(friend, x, 0.5, u < 3 ? -Math.PI / 2 : -0.85);
+          if (u < 3) walk(friend, t); // jalan normal hadap arah jalan
+          friend.arms[1].rotation.set(-0.85, 0, 0.15); // tangan memegang cangkir pas
+          friend.elbows[1].rotation.x = -0.55;
+          if (u < 4.6) friendCup.visible = true;
+          else { heroCup.visible = true; hero.arms[0].rotation.set(-0.85, 0, -0.15); hero.elbows[0].rotation.x = -0.6; hero.face("happy"); }
+          place(crowd[1], 2.9, -0.7, -0.5); clap(crowd[1], t, 1);
+          target = [0, 1.45, 0.2]; wide = [5.4, 3.3]; az = lerp(-0.3, 0.2, k);
+          focus = friend;
           break;
         }
-        case 2: { // Pak RT rencana patroli
+        case 2: { // LORONG RUMAH WARGA: Pak RT rencana, Dodi patroli jalan normal
           gateLeaf.rotation.x = -1.25;
-          place(villain, 1.3, 0.2, -0.9); point(villain, t);
-          patrol(-2.4, 0.2);
-          place(friend, -3.2, -0.4, 0.7);
-          target = [0, 1.5, -0.2]; wide = [8, 4.2]; az = lerp(0.35, -0.2, k);
+          place(villain, 1.6, 0.3, -0.85); point(villain, t);
+          patrol(-3.0, -0.1, -0.7);
+          place(friend, -3.4, 0.5, 0.8);
+          place(crowd[2], 3.3, -0.5, -0.6);
+          target = [0, 1.5, -0.2]; wide = [7.2, 4.0]; az = lerp(0.35, -0.2, k);
+          focus = villain;
           break;
         }
-        case 3: { // kunci hilang, patroli menyamping
-          gateLeaf.rotation.x = -1.25;
-          patrol(-2.6, 1.8);
+        case 3: { // TAMAN/SAWAH KAMPUNG: kunci hilang, patroli menyusuri jalan setapak
+          patrol(-2.8, 1.6, 0.5);
           hero.face(u > 4 ? "wow" : "normal");
-          hero.head.rotation.x = 0.35; // menunduk mencari kunci
-          warga(3);
-          target = [0, 1.4, -0.4]; wide = [8.5, 4.4]; az = lerp(-0.4, 0.3, k);
+          hero.head.rotation.x = 0.3; // menunduk mencari, badan searah jalan
+          place(friend, 2.9, -0.4, -0.7); friend.face("wow");
+          warga(3, -1.4);
+          target = [0, 1.4, -0.2]; wide = [7.6, 4.1]; az = lerp(-0.4, 0.3, k);
+          focus = hero;
           break;
         }
-        case 4: { // pagar terkunci, warga beri tangga
-          gateLeaf.rotation.x = -0.15 + Math.sin(t * 14) * 0.02 * (u < 2 ? 1 : 0); // pagar bergetar
-          patrol(1.8, -1.4);
-          place(crowd[0], 2.8, 0.6, -0.8); point(crowd[0], t);
-          place(friend, 3.6, -0.3, -0.6);
-          showProp(stool, 2.1, 0, 0.9, 0.4);
-          target = [0.4, 1.45, -0.2]; wide = [8.5, 4.4]; az = lerp(0.3, -0.3, k);
+        case 4: { // PAGAR RUMAH PAK RT: terkunci, warga memegang tangga bersandar pagar
+          gateLeaf.rotation.x = -0.12 + Math.sin(t * 14) * 0.02 * (u < 2 ? 1 : 0);
+          patrol(2.2, -0.6, 0.7);
+          showProp(ladder, 1.55, 0, -1.15);
+          ladder.rotation.x = -0.3; // ujung atas menyandar gerbang, kaki di tanah
+          place(crowd[0], 2.45, -0.35, -0.75);
+          crowd[0].arms[1].rotation.set(-1.05, 0, 0.35); // tangan memegang rel tangga
+          crowd[0].elbows[1].rotation.x = -0.25;
+          place(friend, 3.7, 0.5, -0.7);
+          place(villain, -3.1, -0.3, 0.8);
+          target = [0.4, 1.45, -0.2]; wide = [7.6, 4.1]; az = lerp(0.3, -0.3, k);
+          focus = crowd[0];
           break;
         }
-        case 5: { // senter berkedip lalu mati
-          gateLeaf.rotation.x = -0.15;
-          patrol(-1.8, 1.6);
+        case 5: { // TAMAN PEPOHONAN: senter di tangan berkedip lalu mati
+          patrol(-2.6, 1.8, 0.5);
           const flick = u < 3 ? (Math.sin(t * 22) > 0 ? 0.9 : 0.08) : 0.03;
-          (flashGlow.material as THREE.SpriteMaterial).opacity = flick;
+          (handGlow.material as THREE.SpriteMaterial).opacity = flick;
           hero.face(u > 3.2 ? "wow" : "normal");
-          warga(3);
-          target = [0, 1.4, -0.4]; wide = [8.5, 4.4]; az = lerp(-0.35, 0.35, k);
+          place(friend, 3.0, -0.5, -0.7); friend.face("wow");
+          place(villain, -3.4, -0.6, 0.7);
+          warga(2, -1.6);
+          target = [0, 1.4, -0.2]; wide = [7.6, 4.1]; az = lerp(-0.35, 0.35, k);
+          focus = hero;
           break;
         }
-        case 6: { // proses kerja: engsel, baut, rantai
+        case 6: { // BENGKEL KECIL: kunci pas di genggaman, rantai terpasang di gerbang
           gateLeaf.rotation.x = lerp(-0.9, -0.05, smooth(u / 6));
-          place(hero, -1.9, -1.2, 0.5);
+          place(hero, -1.9, -1.1, 0.55);
+          if (hero.parts.tool) hero.parts.tool.visible = false; // senter disimpan, ganti kunci pas
+          wrenchProp.visible = true;
           hammer(hero, t);
           hero.head.rotation.x = 0.25;
-          place(friend, 1.8, -0.6, -0.7);
-          place(villain, 2.9, -1.1, -0.9);
+          showProp(toolbox, -1.15, 0, -0.55, 0.4);
+          place(friend, 1.5, -0.4, -0.7); friend.face("happy");
+          place(villain, 2.8, -1.0, -0.9);
+          place(crowd[0], -3.4, -0.2, 0.8); clap(crowd[0], t, 2);
           sparks.slice(0, 6).forEach((sp, n) => {
             const q = (t * 1.8 + n / 6) % 1;
             sp.visible = true; sp.scale.setScalar(1);
             sp.position.set(-1.7 + Math.cos(n * 2.3) * q * 0.5, 1.1 + q * 0.5 - q * q, gz + 0.35);
           });
-          target = [-0.7, 1.35, -1.2]; wide = [6.5, 3.8]; az = lerp(0.45, -0.1, k); el = 0.2;
+          target = [-0.6, 1.35, -0.9]; wide = [6.0, 3.6]; az = lerp(0.45, -0.1, k); el = 0.2;
+          focus = hero;
           break;
         }
-        case 7: { // titik sedih, hening
-          gateLeaf.rotation.x = -0.05;
-          (lampGlow.material as THREE.SpriteMaterial).opacity = 0.4;
-          showProp(stool, 0, 0, 0.35);
-          place(hero, 0, 0.5, 0.15);
+        case 7: { // INTERIOR POS/RUMAH: titik sedih, Bu Sari menemani
+          (handGlow.material as THREE.SpriteMaterial).opacity = 0.3;
+          showProp(stool, -0.4, 0, 0.35);
+          place(hero, -0.4, 0.5, 0.35);
           sit(hero, 0.3, t); mourn(hero, t);
-          target = [0, 1.3, 0.2]; wide = [lerp(6.5, 3.8, k), 3.2]; az = lerp(0.45, -0.1, k);
+          place(friend, 1.2, 0.4, -0.8);
+          friend.arms[0].rotation.set(-0.7, 0, -0.5); // tangan menenangkan ke arah Dodi
+          friend.face("squint");
+          place(villain, 3.0, -0.8, -0.6);
+          target = [0.1, 1.3, 0.2]; wide = [lerp(6.0, 3.8, k), 3.1]; az = lerp(0.45, -0.1, k);
+          focus = hero;
           break;
         }
-        case 8: { // mentor papan 3 langkah (insert)
-          showProp(board, -1.6, 0, -1.4, 0.25);
-          place(villain, 0.2, -0.9, -0.4); point(villain, t);
+        case 8: { // BALAI WARGA: mentor papan 3 langkah (insert)
+          showProp(board, -1.7, 0, -1.3, 0.25);
+          place(villain, 0.1, -0.8, -0.4); point(villain, t);
           place(hero, 1.7, 0.1, -0.8);
-          hero.head.rotation.x = Math.sin(t * 2.2) * 0.12; // mengangguk paham
-          target = u < 3.2 ? [-1.2, 1.6, -1.2] : [0, 1.5, -0.6];
-          wide = u < 3.2 ? [3.4, 2.8] : [7.5, 4.2];
+          hero.head.rotation.x = Math.sin(t * 2.2) * 0.12;
+          place(friend, 3.0, -0.5, -0.7); clap(friend, t, 1);
+          warga(3, -2.0);
+          target = u < 2 ? [-1.3, 1.6, -1.1] : [0, 1.5, -0.5];
+          wide = u < 2 ? [3.2, 2.7] : [6.8, 3.9];
           az = lerp(0.2, -0.25, k);
           focus = villain;
           break;
         }
-        case 9: { // berhasil: kunci klik, gerbang kokoh, sorak
+        case 9: { // KEMBALI GERBANG POS: berhasil, kunci dipegang pas di tangan terangkat
           gateLeaf.rotation.x = 0;
           (lampGlow.material as THREE.SpriteMaterial).opacity = 1;
-          place(hero, 0, 0.5, 0); hero.face("happy");
-          if (u > 2) cheer(hero, t);
-          showProp(flash, 0.55, 1.3, 0.85);
-          (flashGlow.material as THREE.SpriteMaterial).opacity = 1;
-          [friend, villain].forEach((a, n) => { place(a, n ? 1.8 : -1.8, 0.2, n ? -0.5 : 0.5); clap(a, t, n); });
+          place(hero, 0, 0.5, 0.1); hero.face("happy");
+          keyProp.visible = true;
+          hero.arms[0].rotation.set(0, 0, -2.45 + Math.sin(t * 7) * 0.15); // tangan kunci terangkat
+          hero.elbows[0].rotation.x = -0.15;
+          if (u > 2) hero.body.position.y += Math.abs(Math.sin(t * 6)) * 0.13;
+          [friend, villain].forEach((a, n) => { place(a, n ? 1.9 : -1.9, 0.2, n ? -0.5 : 0.5); clap(a, t, n); });
           crowd.slice(0, 5).forEach((c, n) => {
             place(c, -3.4 + n * 1.7, -0.9 - (n % 2) * 0.5, Math.sin(n) * 0.25);
             if (n % 2) cheer(c, t, n); else clap(c, t, n);
           });
           fall(confetti, t, 1.2, true);
-          target = [0, 1.6, -0.4]; wide = [lerp(7, 10, k), 4.6]; az = lerp(-0.35, 0.3, k); el = 0.18;
+          target = [0, 1.6, -0.4]; wide = [lerp(6.4, 9.2, k), 4.4]; az = lerp(-0.35, 0.3, k); el = 0.18;
+          focus = crowd[0];
           break;
         }
-        default: { // penutup hangat, cincin cahaya, pesawat kertas
+        default: { // LAPANGAN KECIL: penutup kelompok hangat, cincin cahaya, pesawat kertas
           const line = [hero, friend, villain, crowd[0], crowd[1], crowd[2]];
           const xs = [0, -1.3, 1.3, -2.6, 2.6, -3.9];
           line.forEach((a, n) => {
             place(a, xs[n], 0.3 - Math.abs(xs[n]) * 0.18, -xs[n] * 0.05);
             a.face("happy");
-            if (u > 2) a.arms[n % 2].rotation.set(0, 0, (n % 2 ? 1 : -1) * (2.4 + Math.sin(t * 7 + n) * 0.3));
+            if (u > 2 && n > 0) a.arms[n % 2].rotation.set(0, 0, (n % 2 ? 1 : -1) * (2.4 + Math.sin(t * 7 + n) * 0.3));
           });
+          hero.arms[0].rotation.set(0, 0, -2.4 + Math.sin(t * 7) * 0.25); // melambai, senter tetap di tangan satunya
           const rq = (u % 4) / 4;
           showProp(ring, 0, 0.25, 0.2);
           ring.scale.setScalar(0.6 + rq * 3.4);
@@ -589,20 +703,34 @@ export function createFilm(renderer: THREE.WebGLRenderer, spec: FilmSpec) {
           plane.rotation.set(Math.sin(u * 2) * 0.25, Math.PI / 2, Math.sin(u * 2.6) * 0.4);
           fall(confetti, t, 0.7, true);
           target = [0, 1.55 + k * 0.5, -0.3];
-          wide = [lerp(5.5, 11.5, smooth((u - 2) / 5)), lerp(3.6, 6.2, smooth((u - 2) / 5))];
+          wide = [lerp(5.2, 10.5, smooth((u - 2) / 5)), lerp(3.4, 5.8, smooth((u - 2) / 5))];
           az = lerp(0.15, 0, k); el = lerp(0.06, 0.24, k);
+          focus = hero;
           break;
         }
       }
       speaker();
+      if (b.speaker === "c" && talking) talk(crowd[0], t);
+      // Kamera DRACIN: potongan cepat tiap ±2 detik dalam beat —
+      // shot 0 wide tempat baru, shot 1 close-up rapat pembicara (push-in),
+      // shot 2 close-up reaksi aktor lain, shot 3 medium sudut berlawanan.
+      const shot = Math.min(3, Math.floor(u / 2));
       let dist: number;
-      const closeCut = cut && u < 6.8 && ![0, 8, 9, 10].includes(i) && focus.root.visible;
-      if (closeCut) dist = closeUp(focus, clamp(-focus.root.rotation.y * -0.45, -0.55, 0.55) + lerp(-0.08, 0.08, kc));
-      else dist = frame(target, wide[0], wide[1], az, el);
+      const reactor = reactors[i];
+      if (shot === 1 && focus.root.visible && i !== 0) {
+        dist = closeUp(focus, clamp(focus.root.rotation.y * 0.45, -0.55, 0.55) + lerp(-0.1, 0.1, kc));
+      } else if (shot === 2 && reactor.root.visible && reactor !== focus && ![9, 10].includes(i)) {
+        dist = closeUp(reactor, clamp(reactor.root.rotation.y * 0.45, -0.55, 0.55) + lerp(0.1, -0.1, kc));
+      } else if (shot === 3 && ![0, 10].includes(i)) {
+        dist = frame(target, wide[0] * 0.78, wide[1] * 0.9, -az * 0.9, el + 0.05);
+      } else {
+        dist = frame(target, wide[0], wide[1], az, el);
+      }
       if (scene.fog) Object.assign(scene.fog, { near: dist + 1, far: dist + 34 });
       renderer.render(scene, camera);
       return;
     }
+
 
     switch (b.action) {
       case "establish": {

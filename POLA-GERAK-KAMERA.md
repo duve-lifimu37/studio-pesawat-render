@@ -12,9 +12,9 @@ Aturan user yang mengikat di atas pola ini:
   video: efek visual fungsional + efek bunyi aksi mengikuti adegan. Tanpa
   suara latar gaya video game.
 - Gerakan alami seperti film, bukan video game; tidak ada pose membeku.
-- **Langkah realistis**: bergerak ke samping harus melangkah ke samping
-  dengan kaki bergantian seperti satpam patroli, bukan badan diseret
-  geser menyamping (sliding dilarang).
+- **Langkah manusia normal** (koreksi user 2026-12-29, menggantikan
+  sidestep): kepala, badan, kaki searah arah jalan; kaki melangkah ke
+  depan bergantian. Dilarang hadap depan kaki menyamping kiri/kanan.
 - Suara dialog sesuai spesifikasi user (beda tiap pemeran, -14 LUFS, kering).
 - **Full film, tanpa tulisan keterangan adegan** di bawah video (atau di mana
   pun): tidak ada caption beat/deskripsi adegan/label shot overlay. Satu-satunya
@@ -65,10 +65,8 @@ Tiap beat 8 detik dibagi 2–3 shot, potongan keras tiap ±2–4 detik:
 - Jalan: langkah pendek, bobbing badan naik-turun halus (±2–3% tinggi tokoh),
   ayunan lengan berlawanan arah kaki, tekukan lutut, goyangan pinggul kecil,
   kepala miring/bergoyang mengikuti langkah; mulai dan berhenti dengan easing.
-- Jalan menyamping (sidestep): kaki melangkah ke samping bergantian seperti
-  satpam patroli memeriksa pagar, badan bergeser mengikuti langkah, lutut
-  menekuk, kepala menoleh memeriksa. Dilarang badan diseret/sliding tanpa
-  langkah.
+- Jalan patroli: maju normal menyusuri pagar, badan searah jalan, boleh
+  berhenti dan menoleh memeriksa. Dilarang kaki menyamping hadap depan.
 - Idle: bernapas (dada/bahu naik-turun pelan), bergoyang kecil, kepala
   menoleh ke lawan bicara, kedip dan ekspresi berubah mengikuti emosi.
 - Bicara: gestur tangan berlapis (menunjuk, telapak terbuka, memegang benda,
@@ -83,8 +81,9 @@ Tiap beat 8 detik dibagi 2–3 shot, potongan keras tiap ±2–4 detik:
 
 ## Latar, warna, efek, suara
 
-- Satu lokasi utama konsisten dan dikenali + pendukung seperlunya;
-  ganti lokasi = potongan keras ke wide baru lalu medium/close-up.
+- Latar ganti-ganti banyak tempat pindah-pindah seperti dracin: tiap
+  beat/shot potongan cepat langsung momen baru di tempat lain, bukan
+  tokoh berjalan antar tempat; framing rapat, close-up reaksi, push-in.
 - Siang biru terang awan putih bersih atau malam biru lembut lampu hangat
   secukupnya; warna bersih enak ditonton, tanpa wash merah/kuning.
 - Efek di dalam video (pengganti musik latar): efek visual fungsional —
@@ -98,3 +97,23 @@ Tiap beat 8 detik dibagi 2–3 shot, potongan keras tiap ±2–4 detik:
   berderit, kunci berdenting, pintu diketuk, tepuk tangan, sorak warga.
   Dialog jelas di depan, kering tanpa reverb; loudness -14 LUFS, true peak
   sekitar -1 dB. Bukan suara latar video game.
+
+## Aturan user 2026-12-29 (render ulang Satpam Patroli) — mengikat
+
+- Terang enak ditonton, jangan terlalu gelap: exposure/lighting naik,
+  malam biru lembut tapi terang, wajah & latar terbaca, bersih mengkilap.
+- Aktor ganti-ganti antar adegan/beat/shot, penampilan berbeda jelas;
+  jangan satu aktor mendominasi semua adegan.
+- Semua barang dipegang benar dan pas di tangan (senter, kunci, cangkir,
+  tangga, alat/rantai menempel di genggaman mengikuti tangan).
+  Dilarang barang melayang; kecuali momen jatuh dalam cerita, sesudah itu
+  dipegang lagi dengan pas.
+- Jalan manusia normal: kepala, badan, kaki searah arah jalan, kaki
+  melangkah ke depan bergantian, lutut menekuk, lengan berlawanan.
+  Dilarang hadap depan kaki menyamping kiri/kanan. Ini MENGGANTIKAN
+  pose sidestep patroli sebelumnya; patroli jalan maju normal.
+- Latar ganti-ganti banyak tempat, adegan pindah-pindah seperti DRACIN:
+  potongan cepat langsung momen baru di tempat lain, bukan tokoh berjalan
+  antar tempat. Tiap beat/shot tempat berbeda masuk akal, framing vertikal
+  rapat, close-up reaksi wajah, push-in dialog penting, potongan ±2 detik,
+  tempo cepat cliffhanger terasa, cahaya cerah bersih mengkilap.

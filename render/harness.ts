@@ -23,9 +23,9 @@ const gl = createRenderer(host);
 const spec: FilmSpec = {
   ...DEFAULT_FILM,
   idea,
-  hero: { ...DEFAULT_HERO, name: "Dodi", outfit: "seragam", top: "#2e5a9a", bottom: "#26304a", hat: "none", tool: "senter" },
-  friend: { ...DEFAULT_FRIEND, name: "Bu Sari" },
-  villain: { ...DEFAULT_VILLAIN, name: "Pak RT", outfit: "kemeja", top: "#3e7d8c", bottom: "#4a4f66", hat: "none", tool: "none", glasses: true, mustache: true },
+  hero: { ...DEFAULT_HERO, name: "Dodi", outfit: "seragam", top: "#2e6fd8", bottom: "#26304a", hat: "polisi", hairStyle: 0, hairColor: 0, skin: 1, tool: "senter" },
+  friend: { ...DEFAULT_FRIEND, name: "Bu Sari", outfit: "dress", top: "#f0568a", bottom: "#8a2f5e", hairStyle: 26, hairColor: 1, skin: 0, tool: "none" },
+  villain: { ...DEFAULT_VILLAIN, name: "Pak RT", outfit: "kemeja", top: "#2e9a6a", bottom: "#4a4f66", hat: "peci", hairStyle: 4, hairColor: 11, skin: 2, tool: "none", glasses: true, mustache: true },
 };
 const film = createFilm(gl.renderer, spec);
 film.setSize(W, H);

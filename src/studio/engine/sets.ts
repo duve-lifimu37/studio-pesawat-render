@@ -523,8 +523,8 @@ export function buildPlace(spec: PlaceSpec): Stage {
   const L = [
     { sun: "#fff2dc", si: 2.1, hs: "#bcd8ff", hg: "#7a6a52", hi: 1.15, sky: ["#2a6ac8", "#7ab4f0", "#d8ecff", "#ffffffcc"], stars: 0 },
     { sun: "#dfeaff", si: 1.9, hs: "#bcd4f5", hg: "#5a6a72", hi: 1.1, sky: ["#33548f", "#7fa8d8", "#d6e6f5", "#eef4facc"], stars: 120 },
-    { sun: "#b8ccff", si: 1.4, hs: "#8a9ce8", hg: "#4a3a58", hi: 1.35, sky: ["#050a22", "#14204a", "#34407a", "#3a4a80aa"], stars: 900 },
-    { sun: "#b8ccff", si: 1.5, hs: "#8a9ce8", hg: "#3a4258", hi: 1.3, sky: ["#0a1430", "#1c2c54", "#3a4e7e", "#46587eaa"], stars: 700 },
+    { sun: "#cfe0ff", si: 2.35, hs: "#b9cdf5", hg: "#6a5a72", hi: 2.05, sky: ["#24477e", "#46689f", "#8fb0d4", "#a8c2deaa"], stars: 500 }, // malam biru lembut tapi TERANG enak ditonton
+    { sun: "#cfe0ff", si: 2.1, hs: "#b0c4ee", hg: "#5a6072", hi: 1.9, sky: ["#2a4472", "#46608e", "#7d9cc0", "#93aecbaa"], stars: 500 },
   ][mood];
   const indoorBoost = inside && (night || spooky) ? 1.35 : 1;
   scene.add(new THREE.HemisphereLight(L.hs, L.hg, L.hi * indoorBoost));
@@ -541,6 +541,12 @@ export function buildPlace(spec: PlaceSpec): Stage {
     const lamp = new THREE.PointLight("#ffdcb0", 28, 22);
     lamp.position.set(0, 4.5, -2);
     scene.add(lamp);
+  }
+  if (night || spooky) { // lampu pengisi lembut dari arah kamera: wajah & latar terbaca jelas, tidak gelap
+    const fill = new THREE.DirectionalLight("#dfeaff", 0.85);
+    fill.position.set(-4, 7, 14);
+    scene.add(fill);
+    scene.add(new THREE.AmbientLight("#aFC4e8", 0.35));
   }
   scene.add(sky(L.sky[0], L.sky[1], L.sky[2], L.sky[3], spooky ? 110 : 55, L.stars, (n % 17) + 1));
   if (spooky) scene.fog = new THREE.Fog("#2c3e5e", inside ? 14 : 12, inside ? 40 : 46);

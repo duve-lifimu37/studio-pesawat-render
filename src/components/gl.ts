@@ -8,7 +8,7 @@ export function createRenderer(host: HTMLElement) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.72; // terang enak ditonton, tidak gelap (aturan user)
   host.prepend(canvas);
   return {
     renderer,
