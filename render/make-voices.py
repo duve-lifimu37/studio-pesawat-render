@@ -57,11 +57,31 @@ def _bytts(text: str, voice: str, rate: str, path: str) -> None:
                        "rate": int(rate.rstrip("%")), "pitch": 0,
                        "preview": False}).encode()
     req = urllib.request.Request("https://bytts.pages.dev/api/tts", data=body,
-                                 headers={"Content-Type": "application/json"})
+                                 headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0"})
     with urllib.request.urlopen(req, timeout=60) as resp:
         audio = resp.read()
     if len(audio) < 1000:
         raise RuntimeError(f"audio terlalu kecil: {len(audio)}B")
+    open(path, "wb").write(audio)
+
+OPENTTS = {"id-ID-ArdiNeural": "voice-171", "ms-MY-OsmanNeural": "voice-200",
+           "jv-ID-DimasNeural": "voice-181", "id-ID-GadisNeural": "voice-172",
+           "ms-MY-YasminNeural": "voice-201", "jv-ID-SitiNeural": "voice-182"}
+
+def _opentts(text: str, voice: str, rate: str, path: str) -> None:
+    body = json.dumps({"text": text, "voice": OPENTTS[voice], "pitch": 0,
+                       "speed": int(rate.rstrip("%")), "volume": 100,
+                       "format": "mp3"}).encode()
+    req = urllib.request.Request(
+        "https://www.opentexttospeech.com/api/v1/tts", data=body,
+        headers={"Content-Type": "application/json",
+                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0",
+                 "Origin": "https://www.opentexttospeech.com",
+                 "Referer": "https://www.opentexttospeech.com/studio"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        audio = resp.read()
+    if len(audio) < 1000:
+        raise RuntimeError(f"opentts audio kecil {len(audio)}B")
     open(path, "wb").write(audio)
 
 async def synth_part(text: str, voice: str, rate: str, path: str) -> None:
@@ -73,6 +93,11 @@ async def synth_part(text: str, voice: str, rate: str, path: str) -> None:
         except Exception as e:  # coba lagi, jaringan/provider bisa sesaat gagal
             last = e
             await asyncio.sleep(2 * (attempt + 1))
+    try:
+        await asyncio.to_thread(_opentts, text, voice, rate, path)
+        return
+    except Exception as e:
+        last = e
     # cadangan terakhir: edge-tts langsung
     try:
         await edge_tts.Communicate(text, voice, rate=rate).save(path)
