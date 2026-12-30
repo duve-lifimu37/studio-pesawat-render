@@ -1,0 +1,134 @@
+[
+  {
+    "index": 0,
+    "start": 1.6,
+    "file": "voices/voice-0.mp3",
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m22",
+    "label": "roy",
+    "speed": 118,
+    "text": "Astaga… cincin janjiku jatuh menggelinding!",
+    "duration": 2.693
+  },
+  {
+    "index": 1,
+    "start": 9.6,
+    "file": "voices/voice-1.mp3",
+    "speaker": "ibu",
+    "voice": "avocado_v2:vg_id_f32",
+    "label": "ibu",
+    "speed": 106,
+    "text": "Roy, tenang. Ibu bantu, kita siapkan baik-baik.",
+    "duration": 3.976
+  },
+  {
+    "index": 2,
+    "start": 17.6,
+    "file": "voices/voice-2.mp3",
+    "speaker": "guru",
+    "voice": "avocado_v2:vg_id_m41",
+    "label": "guru",
+    "speed": 104,
+    "text": "Di sekolah fokus belajar. Janji serius, sampaikan sopan.",
+    "duration": 3.859
+  },
+  {
+    "index": 3,
+    "start": 25.6,
+    "file": "voices/voice-3.mp3",
+    "speaker": "dimas",
+    "voice": "avocado_v2:vg_id_m31",
+    "label": "dimas",
+    "speed": 114,
+    "text": "Roy, kotaknya tertukar sama kotak bekal!",
+    "duration": 2.787
+  },
+  {
+    "index": 4,
+    "start": 33.6,
+    "file": "voices/voice-4.mp3",
+    "speaker": "sinta",
+    "voice": "avocado_v2:vg_id_f31",
+    "label": "sinta",
+    "speed": 112,
+    "text": "Hujan gerimis… buketnya kubantu pegang, Roy.",
+    "duration": 2.836
+  },
+  {
+    "index": 5,
+    "start": 41.6,
+    "file": "voices/voice-5.mp3",
+    "speaker": "ibu",
+    "voice": "avocado_v2:vg_id_f32",
+    "label": "ibu",
+    "speed": 108,
+    "text": "Mikrofon mati? Pakai suara lantang, Nak, Ibu temani.",
+    "duration": 3.866
+  },
+  {
+    "index": 6,
+    "start": 49.6,
+    "file": "voices/voice-6.mp3",
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m22",
+    "label": "roy",
+    "speed": 108,
+    "text": "Seserahan kususun, kata-kataku kulatih pelan-pelan.",
+    "duration": 3.199
+  },
+  {
+    "index": 7,
+    "start": 57.6,
+    "file": "voices/voice-7.mp3",
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m22",
+    "label": "roy",
+    "speed": 88,
+    "text": "Aku takut ditolak… aku hampir menyerah.",
+    "duration": 3.509
+  },
+  {
+    "index": 8,
+    "start": 65.6,
+    "file": "voices/voice-8.mp3",
+    "speaker": "guru",
+    "voice": "avocado_v2:vg_id_m41",
+    "label": "guru",
+    "speed": 102,
+    "text": "Ingat tiga langkah: tenang, jujur, berani.",
+    "duration": 3.542
+  },
+  {
+    "index": 9,
+    "start": 73.4,
+    "file": "voices/voice-9.mp3",
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m22",
+    "label": "roy",
+    "speed": 116,
+    "text": "Sinta, setelah lulus nanti, maukah kamu serius denganku?",
+    "duration": 3.567
+  },
+  {
+    "index": 10,
+    "start": 77.3,
+    "file": "voices/voice-10.mp3",
+    "speaker": "sinta",
+    "voice": "avocado_v2:vg_id_f31",
+    "label": "sinta",
+    "speed": 114,
+    "text": "Mau, Roy! Kita belajar dulu, janji setelah lulus.",
+    "duration": 3.559
+  },
+  {
+    "index": 11,
+    "start": 81.6,
+    "file": "voices/voice-11.mp3",
+    "speaker": "dimas",
+    "voice": "avocado_v2:vg_id_m31",
+    "label": "dimas",
+    "speed": 118,
+    "text": "Terima kasih semuanya! Jangan lupa subscribe, ya!",
+    "duration": 2.558
+  }
+]

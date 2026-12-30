@@ -4,6 +4,7 @@
 // motor di depan latar rumah (motor-rumah.ts), full film tanpa overlay teks.
 import { createFilm, DEFAULT_FILM, type FilmSpec } from "../src/studio/engine/film";
 import { createMotorTest } from "../src/studio/engine/motor-rumah";
+import { createLamaranRoy, ROY_BEATS } from "../src/studio/engine/lamaran-roy";
 import { DEFAULT_FRIEND, DEFAULT_HERO, DEFAULT_VILLAIN } from "../src/studio/catalog/looks";
 import { professionByName } from "../src/studio/catalog/professions";
 import { ideaNumber } from "../src/studio/catalog/stories";
@@ -55,6 +56,28 @@ if (MODE === "motor") {
     scoreChunk(): string {
       return "";
     },
+  };
+} else if (MODE === "lamaran-roy") {
+  const film = createLamaranRoy();
+  const ui = document.createElement("canvas");
+  ui.width = W; ui.height = H;
+  const overlay = ui.getContext("2d")!;
+  (window as any).__film = {
+    idea: { number: 0 },
+    title: "Roy Anak SMA — Janji Setelah Lulus",
+    beats: ROY_BEATS,
+    duration: film.duration,
+    frame(t: number): string {
+      film.update(t);
+      gl.renderer.render(film.scene, film.camera);
+      film.overlay(overlay, t);
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(gl.canvas, 0, 0, W, H);
+      ctx.drawImage(ui, 0, 0, W, H);
+      return out.toDataURL("image/jpeg", 0.87).split(",")[1];
+    },
+    async makeScore() { return { rate: 48000, length: 0, channels: 2, duration: 0 }; },
+    scoreChunk(): string { return ""; },
   };
 } else {
   const spec: FilmSpec = {

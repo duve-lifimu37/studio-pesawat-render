@@ -27,10 +27,10 @@ if [ "${MODE:-film}" = "motor" ]; then
 fi
 
 # 2) Efek bunyi aksi di dalam video, disesuaikan adegan per beat
-python3 render/make-sfx.py
+if [ "${MODE:-film}" = "lamaran-roy" ]; then python3 render/make-sfx-roy.py; else python3 render/make-sfx.py; fi
 
 # 3) Suara dialog standar Muse per beat, dialog jelas di depan
-python3 render/make-voices.py
+if [ "${MODE:-film}" = "lamaran-roy" ]; then python3 render/make-voices-roy.py; else python3 render/make-voices.py; fi
 python3 - <<'PY'
 import json, subprocess
 timing = [t for t in json.load(open("voices/timing.json")) if t["text"]]
@@ -65,8 +65,12 @@ print("loudnorm measured", m)
 PY
 
 # 4) Mux video + audio jadi MP4 final
-IDEA=$(python3 -c "import json;print(json.load(open('merge/beats.json'))['idea'])")
-OUT="final/studio-pesawat-ide-${IDEA}-vertikal-30fps.mp4"
+if [ "${MODE:-film}" = "lamaran-roy" ]; then
+  OUT="final/film-roy-anak-sma-janji-setelah-lulus-vertikal-30fps.mp4"
+else
+  IDEA=$(python3 -c "import json;print(json.load(open('merge/beats.json'))['idea'])")
+  OUT="final/studio-pesawat-ide-${IDEA}-vertikal-30fps.mp4"
+fi
 ffmpeg -y -i final/video.mp4 -i final/audio.wav \
   -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -ar 48000 -ac 2 \
   -movflags +faststart -t 88 "$OUT"

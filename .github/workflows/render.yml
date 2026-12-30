@@ -1,8 +1,6 @@
 name: Render Studio Pesawat (5 job paralel)
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       idea:
@@ -10,7 +8,7 @@ on:
         required: false
         default: ""
       mode:
-        description: "film = Film 88 Detik, motor = klip uji karakter naik motor 16 detik"
+        description: "film = Film 88 Detik, motor = klip uji motor 16 detik, lamaran-roy = Film Roy Anak SMA 88 detik"
         required: false
         default: "film"
 
@@ -93,7 +91,7 @@ jobs:
         run: |
           TAG="render-${{ github.run_number }}"
           gh release create "$TAG" "$FINAL_FILE" \
-            --title "Studio Pesawat render #$GITHUB_RUN_NUMBER" \
+            --title "Render #$GITHUB_RUN_NUMBER ($MODE)" \
             --notes "Film 88 Detik vertikal 720x1280 30fps, dirender paralel 5 job GitHub Actions. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             || gh release upload "$TAG" "$FINAL_FILE" --clobber
           echo "Release: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG"

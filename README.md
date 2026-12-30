@@ -63,3 +63,13 @@ secukupnya, enak ditonton, tokoh jelas, subtitle terbaca.
 Gerakan tokoh alami dan halus seperti film: bernapas, bergoyang,
 kepala menoleh, jalan luwes, gestur bicara berlapis, tidak ada
 pose membeku, kamera mengalir sinematik.
+
+## Mode lamaran-roy: Film Roy Anak SMA (2026-12-30)
+
+Workflow dispatch dengan `mode=lamaran-roy` me-render film 88 detik
+"Roy Anak SMA — Janji Setelah Lulus" (`src/studio/engine/lamaran-roy.ts`),
+dengan sekolah SMA dibangun dari kode 3D `makeSekolahSMA()`
+(`src/studio/engine/sekolah-sma.ts`), suara standar Muse di
+`render/voices-roy/`, efek bunyi per adegan tanpa musik latar.
+Push ke main tidak lagi otomatis me-render; jalankan lewat workflow dispatch
+supaya mode film yang dipilih jelas.
