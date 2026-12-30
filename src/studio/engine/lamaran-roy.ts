@@ -16,6 +16,7 @@ import { cheer, clap, mourn, place, point, rest, talk, walk } from "./film";
 import { bubbleTree, makeRumah, makeScooter } from "./motor-rumah";
 import { Character as LamaranCharacter } from "./lamaran-character";
 import { makeSekolahSMA } from "./sekolah-sma";
+import { CAMERA_SETTINGS, presetVisibleHeight, type CamPresetName } from "./camera-settings";
 import * as P from "./props";
 
 export interface RoyLine { start: number; dur: number; speaker: string; text: string }
@@ -515,7 +516,20 @@ export function createLamaranRoy() {
     [{ pos: [-2.4, 2.0, 5.4], look: [-0.5, 1.4, -0.4] }, { pos: [0.9, 1.9, 4.6], look: [-0.1, 1.35, -0.5] }, { pos: [0, 2.7, 8.8], look: [0, 1.6, -0.8] }],
     [{ pos: [0, 2.8, 9.6], look: [0, 1.8, -1.4] }, { pos: [2.3, 2.2, 5.8], look: [1.0, 1.7, -0.6] }, { pos: [0, 3.4, 11.5], look: [0, 1.9, -2] }],
   ];
-  const camera = new THREE.PerspectiveCamera(42, 720 / 1280, 0.1, 300);
+  const SHOT_PRESETS: CamPresetName[][] = [
+    ["hookCloseUp", "insertBenda", "pullBackWide"],
+    ["wideEstablishing", "pushInDialog", "mediumDialog"],
+    ["wideEstablishing", "pushInDialog", "reactionCloseUp"],
+    ["mediumDialog", "pushInDialog", "orbitDolly"],
+    ["mediumDialog", "reactionCloseUp", "pullBackWide"],
+    ["wideEstablishing", "pushInDialog", "mediumDialog"],
+    ["insertBenda", "pushInDialog", "orbitDolly"],
+    ["reactionCloseUp", "pushInDialog", "mediumDialog"],
+    ["wideEstablishing", "insertBenda", "reactionCloseUp"],
+    ["lowAngleHero", "pushInDialog", "wideEstablishing"],
+    ["wideEstablishing", "mediumDialog", "trackingMotor360"],
+  ];
+  const camera = new THREE.PerspectiveCamera(CAMERA_SETTINGS.fovDeg, 720 / 1280, 0.1, 300); // FOV 28 preset kamera skill lamaran
 
   const update = (t: number) => {
     const beat = Math.min(10, Math.floor(t / 8));
@@ -721,13 +735,16 @@ export function createLamaranRoy() {
     const shotIdx = u < 2.7 ? 0 : u < 5.3 ? 1 : 2;
     const shot = CAM[beat][shotIdx];
     const su = shotIdx === 0 ? u / 2.7 : shotIdx === 1 ? (u - 2.7) / 2.6 : (u - 5.3) / 2.7;
-    const push = 1 - smooth(clamp(su)) * 0.13;
+    // jarak dikompensasi FOV 28 (x1,54 dari framing FOV 42) lalu push-in/
+    // pull-back mengikuti visibleHeight preset kamera skill lamaran
+    const preset = SHOT_PRESETS[beat][shotIdx];
+    const push = 1.54 * (presetVisibleHeight(preset, su) / presetVisibleHeight(preset, 0));
     const look = new THREE.Vector3(...shot.look);
     const pos = new THREE.Vector3(...shot.pos).sub(look).multiplyScalar(push).add(look);
     pos.x += Math.sin(t * 0.7) * 0.05; pos.y += Math.sin(t * 0.9 + 1) * 0.03;
     if (beat === 10 && u >= 5.3) {
       const sp = scooter.root.position;
-      camera.position.set(sp.x + 4.6, 3.1, sp.z + 7.2);
+      camera.position.set(sp.x + 6.4, 3.9, sp.z + 10.2); // trackingMotor360
       camera.lookAt(sp.x, 1.15, sp.z);
     } else {
       camera.position.copy(pos);
