@@ -366,7 +366,7 @@ export function createMotorTest(): MotorTest {
   // ground, grass, road, sidewalk
   const grass = mesh(new THREE.PlaneGeometry(160, 60), mat("#69b45e", 0.95), 0, -0.03, -8, scene, false);
   grass.rotation.x = -Math.PI / 2;
-  const road = mesh(new THREE.PlaneGeometry(160, 3.6), mat("#565a63", 0.9), 0, 0, 0.4, scene, false);
+  const road = mesh(new THREE.PlaneGeometry(160, 7.5), mat("#565a63", 0.9), 0, 0, 1.6, scene, false);
   road.rotation.x = -Math.PI / 2;
   for (let x = -40; x < 40; x += 2.4) box(1.15, 0.02, 0.15, mat("#f4ecd2", 0.8), x, 0.015, 0.4, scene);
   const walk = mesh(new THREE.PlaneGeometry(160, 1.5), mat("#e2d5b8", 0.92), 0, 0.012, -2.15, scene, false);
@@ -388,7 +388,7 @@ export function createMotorTest(): MotorTest {
   // soft clouds
   for (let i = 0; i < 7; i++) {
     const cl = new THREE.Group();
-    cl.position.set(-26 + i * 9, 9.5 + (i % 3), -26 - (i % 2) * 6);
+    cl.position.set(-26 + i * 9, 12.5 + (i % 3), -30 - (i % 2) * 6);
     scene.add(cl);
     for (let k = 0; k < 5; k++) sph(1 + (k % 3) * 0.45, mat("#ffffff", 1), k * 1.15 - 2.2, (k % 2) * 0.35, 0, cl, 12).castShadow = false;
   }
@@ -407,9 +407,9 @@ export function createMotorTest(): MotorTest {
   const driver = makeStudioActor(driverLook);
   const passenger = makeStudioActor(passengerLook);
   // Rambut dibedakan dari referensi + wajah bersih tanpa jerawat/tonggos:
-  // pengemudi model #6 Undercut Fade Fringe (poni terlihat di bawah helm),
+  // pengemudi model #1 Buzz Cut Militer di bawah helm,
   // penumpang model #8 Pompadour Klasik tanpa helm seperti penumpang referensi.
-  addHair100(driver, 6, "#17110f");
+  addHair100(driver, 1, "#17110f"); // buzz tipis di bawah helm, tidak menembus helm
   addHair100(passenger, 8, "#35200f");
   makeHelmet(driver, "#c93a30");
   const DS = 0.8, PS = 0.78;
@@ -477,7 +477,7 @@ export function createMotorTest(): MotorTest {
       [scooter.grips[0], scooter.grips[1]],
       [scooter.floorboards[0].clone().lerp(footDown, stopped), scooter.floorboards[1]]);
     const wave = smooth(clamp((t - 13.8) / 0.7));
-    const waist: [THREE.Vector3, THREE.Vector3] = [V3(-0.1, 1.26, 0.25), V3(-0.1, 1.26, -0.25)];
+    const waist: [THREE.Vector3, THREE.Vector3] = [V3(-0.04, 1.18, 0.33), V3(-0.04, 1.18, -0.33)];
     const waveHand = V3(-0.78, 2.05 + Math.sin(t * 7) * 0.07, 0.42);
     poseRider(passenger, scooter.passengerSeat, PS, lean + 0.04,
       [waist[0].clone().lerp(waveHand, wave), waist[1]],
