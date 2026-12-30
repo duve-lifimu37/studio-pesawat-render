@@ -660,7 +660,7 @@ export function makeKota360(): Kota360 {
   box(1.7, 0.09, 0.5, mat("#a8713a", 0.8), -20, 0.48, 27.3, komplek);
   box(1.7, 0.45, 0.08, mat("#a8713a", 0.8), -20, 0.72, 27.55, komplek);
   // pohon bulat kiri-kanan jalan komplek
-  [[-34.5, 13.2], [-27.5, 18.8], [-21.5, 13.2], [-38.5, 18.8], [-33, 6.8], [-27, 13.4]].forEach(([x, z], i) => {
+  [[-34.5, 13.2], [-27.5, 18.8], [-21.5, 13.2], [-38.5, 18.8], [-33, 6.8], [-28.5, 12.9]].forEach(([x, z], i) => {
     const p = bubbleTree(0.95, i + 71); p.position.set(x, 0, z); komplek.add(p);
   });
 
@@ -726,7 +726,7 @@ export function createKota360Test(): Kota360Test {
     return actor;
   };
   tambahWarga("Satpam", -27.8, 3.5, -0.5, true);        // pos satpam gerbang komplek
-  tambahWarga("Guru", -25.5, -6.2, 0.4, true);          // depan sekolah
+  tambahWarga("Guru", -26, -7.0, 0.4, true);          // depan sekolah
   tambahWarga("Pramugari", -6.5, -6.8, 0.3);            // parkiran hotel
   tambahWarga("Pengacara", 17, -6.4, -0.3);             // plaza kantor
   tambahWarga("Programmer", 14.6, 11.5, -Math.PI / 2, true); // depan apartemen
@@ -763,7 +763,7 @@ export function createKota360Test(): Kota360Test {
     siswi.root.position.set(-31, 0, -5);
     siswi.root.rotation.y = Math.PI / 2;
     poseIdleProfesi(siswi, u, 0.7, true);
-    motor.kendaraan.position.set(-30.5, 0, -6.4);
+    motor.kendaraan.position.set(-34.5, 0, -6.6);
     motor.kendaraan.rotation.y = 0.3;
     return { target: V3(-20, 0, 0) };
   });
@@ -771,13 +771,13 @@ export function createKota360Test(): Kota360Test {
   // ---- Shot 2: jalan 360 di halaman sekolah — diagonal, belok
   // kiri, belok kanan, putar balik 180 derajat ----
   const jalur360 = new Jalur360([
-    [-32.5, -4.6], [-29.5, -5.6], [-26.8, -7.2], [-24.6, -5.2],
-    [-23.2, -6.8], [-24.8, -8.4], [-27.5, -7.6], [-29.8, -6.2],
+    [-33, -4.2], [-30.2, -5.9], [-27.2, -4.5], [-25, -6.1],
+    [-23.8, -4.9], [-25.4, -3.8], [-28, -4.4], [-30.5, -3.9],
   ]);
   const gerak360 = new GerakDiJalur(jalur360, { durasi: 5.5, vMaks: 3.1, aLateral: 1.5, akselerasi: 1.8 });
   tambahShot(5.5, (u) => {
     const r = pejalan.update(gerak360, u);
-    kameraIkut(r.pos, r.heading, u, 5.5, 10.5, 8.5, 4.6, 0.85);
+    kameraIkut(r.pos, r.heading, u, 5.5, 10, 8.4, 4.4, 0.85);
     return { target: r.pos };
   });
 
@@ -835,7 +835,7 @@ export function createKota360Test(): Kota360Test {
     const r = motor.update(gerakKomplek, u, t);
     // palang gerbang terangkat saat motor mendekat
     kota.palangKomplek.rotation.z = -smooth(clamp((u - 1.6) / 0.9)) * 1.35;
-    kameraIkut(r.pos, Math.atan2(r.tan.x, r.tan.z), u, 7.5, 11.5, 9.2, 5.2, -0.85);
+    kameraIkut(r.pos, Math.atan2(r.tan.x, r.tan.z), u, 7.5, 12, 9.6, 5.8, 0.45);
     return { target: r.pos };
   });
 
