@@ -363,7 +363,7 @@ export class Character {
     // mata hati jatuh cinta: hati pink kecil berbinar di depan mata
     for (const side of [-1, 1]) {
       const heart = new THREE.Group();
-      const hm = std("#f0568a", 0.35, "#c93a6a", 0.5);
+      const hm = new THREE.MeshStandardMaterial({ color: "#f0568a", roughness: 0.35, emissive: "#c93a6a", emissiveIntensity: 0.5 });
       heart.add(ball(0.045, hm, [-0.035, 0.03, 0], [1, 1, 0.55]));
       heart.add(ball(0.045, hm, [0.035, 0.03, 0], [1, 1, 0.55]));
       const tip = mesh(new THREE.ConeGeometry(0.062, 0.11, 14), hm, [0, -0.045, 0], [1, 1, 0.55], [Math.PI, 0, 0]);

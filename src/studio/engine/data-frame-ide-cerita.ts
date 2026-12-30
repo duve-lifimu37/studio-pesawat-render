@@ -25,6 +25,14 @@ export interface FrameIdeCerita {
   suasanaGenre: string; // drama/komedi/horor/romantis dll
   kataTrend: string[]; // secukupnya jika dibutuhkan, aman anak
   versiPlatform: { shorts: string; tiktok: string; facebookReels: string };
+  // Pola Shorts referensi (nine 2026-12-30, orisinal jangan salin):
+  premisSatuKalimat?: string; // hook lucu-sedih 1 kalimat
+  pengorbananKecilBerulang?: string; // detail kecil sama tiap hari -> payoff
+  penghalangGalak?: string; // satu tokoh galak jelas
+  detailPencarian?: string; // benda/hewan kecil dicari sampai akhir
+  pertanyaanDuaPilihan?: string; // mis. nikah dulu atau mapan dulu
+  ekspresiBergantian?: string; // 11 ekspresi medium close-up punch-in
+  layerBaju?: string; // seragam/cardigan/denim/vest/hoodie/jas/toga anti-kembar
 }
 
 export const KOLOM_DATA_FRAME = [
@@ -33,6 +41,9 @@ export const KOLOM_DATA_FRAME = [
   "titik sedih", "3 langkah mentor", "berhasil nyata", "penutup loop+CTA",
   "dialog+suara 3+3", "ekspresi FACS", "kegiatan", "suasana genre",
   "kata trend", "versi platform Shorts/TikTok/FB Reels",
+  "premis 1 kalimat", "pengorbanan kecil berulang", "penghalang galak",
+  "detail pencarian sampai akhir", "pertanyaan dua pilihan komentar",
+  "ekspresi 11 bergantian punch-in", "layer baju anti-kembar",
 ] as const;
 
 export const CONTOH_IDE_LAMARAN: FrameIdeCerita[] = [

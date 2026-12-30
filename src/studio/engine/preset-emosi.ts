@@ -160,3 +160,40 @@ export const LAYER_BAJU = [
   { id: "jas", nama: "Jas", detail: "lapel, kemeja putih, dasi, pocket square" },
   { id: "toga", nama: "Toga", detail: "jubah hitam, selempang emas diagonal, topi toga+rumbai" },
 ] as const;
+
+// ============================================================
+// POLA EKSPRESI+CERITA REFERENSI SHORTS (nine 2026-12-30, link
+// youtube shorts fM2y8DbE294; pelajari POLANYA saja, versi
+// ORISINAL kita — jangan salin tokoh/dialog/kejadian persis).
+// Pola: cewek hanya berani pacaran di angkot karena bapaknya
+// galak; tiap pagi cowok bayar ongkos kursi kosong di sebelahnya;
+// ajakan tonton sampai akhir cari kucing; pertanyaan akhir
+// nikah dulu atau mapan dulu.
+// Yang dipelajari untuk skill film kita:
+// 1. Hook premis lucu-sedih 1 kalimat detik 1-3 sambil adegan
+//    nyata berjalan (bukan judul teks).
+// 2. Pengorbanan kecil BERULANG tiap hari (bayar kursi kosong)
+//    = bukti cinta tanpa dialog besar; detail kecil berulang
+//    yang sama jadi payoff emosional di akhir.
+// 3. Penghalang jelas satu tokoh: bapak galak (ekspresi galak
+//    alis berkerut) vs pasangan malu merona/jatuh cinta/gugup
+//    berkeringat/kaget, bergantian cepat medium close-up wajah
+//    besar, punch-in saat emosi, potongan 2-4 detik (reaksi
+//    1,5-2,5), tertawa/menangis/tekad/sombong/sedih sesuai beat.
+// 4. Benda/detail pencarian kecil (kucing) = alasan tonton
+//    sampai akhir + loop; sebut di awal, bayar di akhir.
+// 5. Pertanyaan komentar akhir dua pilihan yang membelah
+//    penonton (nikah dulu atau mapan dulu) = CTA komentar.
+// Pakai seperlunya di film kita: premis 1 kalimat, pengorbanan
+// kecil berulang, detail berulang jadi payoff, ekspresi 11
+// bergantian cepat, pertanyaan dua pilihan di penutup.
+// ============================================================
+export const POLA_SHORTS_EKSPRESI = {
+  hook: "premis lucu-sedih 1 kalimat detik 1-3 sambil adegan nyata",
+  pengorbananKecilBerulang: "tindakan kecil sama tiap hari jadi bukti cinta + payoff akhir",
+  penghalang: "satu tokoh galak jelas vs pasangan malu merona/jatuh cinta/gugup",
+  ekspresiBergantian: "malu merona, jatuh cinta, gugup berkeringat, kaget, galak, tertawa, menangis, tekad, sombong, sedih — medium close-up wajah besar, punch-in emosi, potongan 2-4 detik",
+  detailPencarian: "benda/hewan kecil dicari penonton sampai akhir, dibayar di payoff",
+  pertanyaanAkhir: "dua pilihan membelah komentar (mis. nikah dulu atau mapan dulu)",
+  orisinal: "pola saja, jangan salin tokoh/dialog/kejadian referensi persis",
+} as const;
