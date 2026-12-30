@@ -81,7 +81,7 @@ export function makeIkan(data: IkanData, skalaVisual = 6): THREE.Group {
     sirip.rotation.x = s * 1.1;
     sph(p * 0.055, mat("#1a2028", 0.3), p * 0.36, p * 0.1, s * p * 0.19, g, 10);
   });
-  const siripAtas = mesh(new THREE.ConeGeometry(p * 0.18, p * 0.42, 8), mat(data.warna, 0.6), -p * 0.05, p * 0.28, 0, g);
+  const siripAtas = mesh(new THREE.ConeGeometry(p * 0.13, p * 0.26, 8), mat(data.warna, 0.6), -p * 0.05, p * 0.22, 0, g);
   siripAtas.scale.z = 0.3;
   return g;
 }
@@ -384,7 +384,8 @@ export function makeLangitMalam() {
     sph(r, mat("#ddd6bc", 0.8), x, y, -23.55, g, 16).scale.z = 0.35); // kawah
   const bintang: THREE.Mesh[] = [];
   for (let i = 0; i < 160; i++) {
-    const x = Math.sin(i * 37.7) * 34, y = 6 + Math.abs(Math.cos(i * 19.3)) * 22, z = -30 - (i % 5) * 3;
+    const acak = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+    const x = (acak(i + 1) - 0.5) * 68, y = 5 + acak(i + 71) * 24, z = -30 - (i % 5) * 3;
     bintang.push(sph(0.09 + (i % 4) * 0.035, mat("#ffffff", 0.3, "#ffffff", 1.6), x, y, z, g, 8));
   }
   return {
@@ -619,7 +620,7 @@ export const KATALOG_KEGIATAN = [
 export function makeSuasanaProfesi(nama: string) {
   const g = new THREE.Group();
   box(14, 0.12, 9, mat("#d8cbb2", 0.98), 0, 0.02, 0, g);
-  box(14, 5.2, 0.25, mat("#f2e8d8", 0.95), 0, 2.6, -4.2, g);
+  if (nama !== "Pemancing") box(14, 5.2, 0.25, mat("#f2e8d8", 0.95), 0, 2.6, -4.2, g);
   if (nama === "Streamer") {
     box(4.6, 0.16, 1.5, mat("#3a3f48", 0.8), 0, 1.28, -1.6, g); // meja
     [-1.35, 0, 1.35].forEach((x, i) => {

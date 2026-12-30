@@ -1510,11 +1510,11 @@ export function ikutiJalur(
 // ============================================================
 function kursiInstanced(parent: THREE.Object3D, posisi: [number, number, number][], warna: string, lebar = 0.52) {
   const jok = new THREE.InstancedMesh(new THREE.BoxGeometry(0.55, 0.14, lebar), mat(warna, 0.85), posisi.length);
-  const sandar = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.85, lebar), mat(warna, 0.85), posisi.length);
+  const sandar = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.62, lebar), mat(warna, 0.85), posisi.length);
   const m4 = new THREE.Matrix4();
   posisi.forEach(([x, y, z], i) => {
     m4.makeTranslation(x, y, z); jok.setMatrixAt(i, m4);
-    m4.makeTranslation(x - 0.3, y + 0.42, z); sandar.setMatrixAt(i, m4);
+    m4.makeTranslation(x - 0.3, y + 0.32, z); sandar.setMatrixAt(i, m4);
   });
   jok.castShadow = sandar.castShadow = true;
   parent.add(jok, sandar);
