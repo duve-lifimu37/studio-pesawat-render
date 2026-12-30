@@ -30,32 +30,32 @@ export const EFEK_URUTAN = KATALOG_EFEK.map((e) => e.id);
 
 // langit + tanah per efek (terang, lembut, tanpa merah/kuning jenuh)
 const LATAR: Record<string, { langit: string; tanah: string; malam?: boolean }> = {
-  "lari-flash": { langit: "#a8d4f2", tanah: "#cfe3c8" },
-  "kekuatan-super": { langit: "#b5dcf5", tanah: "#d8cfb8" },
-  "teleport": { langit: "#a8c8ee", tanah: "#c8d8e8" },
-  "petir": { langit: "#8fadd0", tanah: "#a8bfae" },
-  "angin-kencang": { langit: "#aedcf5", tanah: "#c2e0b4" },
-  "gunung-meletus": { langit: "#b8d4ea", tanah: "#cbb99e" },
-  "ombak-kencang": { langit: "#a5dcf7", tanah: "#f0e2c0" },
-  "mesin-waktu": { langit: "#b9c9f0", tanah: "#ccd4e8" },
-  "perpindahan-waktu": { langit: "#e2d3ac", tanah: "#d8cdb4" },
-  "terbang": { langit: "#8fcbf2", tanah: "#bfe0f2" },
-  "api": { langit: "#6d8ab5", tanah: "#b8a888", malam: true },
-  "es-beku": { langit: "#c4e4f7", tanah: "#eaf6fd" },
-  "air-pusaran": { langit: "#a5dcf7", tanah: "#cfe8dd" },
-  "tanah-retak": { langit: "#b5dcf5", tanah: "#cbb493" },
-  "ledakan-lembut": { langit: "#b8d8f0", tanah: "#d3c4a8" },
-  "portal": { langit: "#8fb4e0", tanah: "#c3d2e4" },
-  "aura-kekuatan": { langit: "#a8d4f2", tanah: "#cfe3c8" },
-  "slow-motion": { langit: "#bfe2f7", tanah: "#d4e8c8" },
-  "hujan-deras": { langit: "#93b2cf", tanah: "#9db8a8" },
-  "badai": { langit: "#7f9cbd", tanah: "#93ac9c" },
-  "salju": { langit: "#c9e6f7", tanah: "#f4f9ff" },
-  "kabut": { langit: "#c9d9e8", tanah: "#b9c9b4" },
+  "lari-flash": { langit: "#97bfda", tanah: "#c7dac0" },
+  "kekuatan-super": { langit: "#a3c6dc", tanah: "#cfc7b1" },
+  "teleport": { langit: "#97b4d6", tanah: "#c0cfdf" },
+  "petir": { langit: "#819cbb", tanah: "#a1b7a7" },
+  "angin-kencang": { langit: "#9dc6dc", tanah: "#bad7ad" },
+  "gunung-meletus": { langit: "#a6bfd3", tanah: "#c3b298" },
+  "ombak-kencang": { langit: "#94c6de", tanah: "#e6d9b8" },
+  "mesin-waktu": { langit: "#a6b5d8", tanah: "#c4ccdf" },
+  "perpindahan-waktu": { langit: "#cbbe9b", tanah: "#cfc5ad" },
+  "terbang": { langit: "#81b7da", tanah: "#b7d7e8" },
+  "api": { langit: "#627ca3", tanah: "#b1a183", malam: true },
+  "es-beku": { langit: "#b0cdde", tanah: "#e1ecf3" },
+  "air-pusaran": { langit: "#94c6de", tanah: "#c7dfd4" },
+  "tanah-retak": { langit: "#a3c6dc", tanah: "#c3ad8d" },
+  "ledakan-lembut": { langit: "#a6c2d8", tanah: "#cbbca1" },
+  "portal": { langit: "#81a2ca", tanah: "#bbcadb" },
+  "aura-kekuatan": { langit: "#97bfda", tanah: "#c7dac0" },
+  "slow-motion": { langit: "#accbde", tanah: "#ccdfc0" },
+  "hujan-deras": { langit: "#84a0ba", tanah: "#97b1a1" },
+  "badai": { langit: "#728caa", tanah: "#8da596" },
+  "salju": { langit: "#b5cfde", tanah: "#eaeff5" },
+  "kabut": { langit: "#b5c3d1", tanah: "#b2c1ad" },
   "kembang-api": { langit: "#3d5c8a", tanah: "#8299b2", malam: true },
-  "cahaya-penyembuh": { langit: "#b5e2c8", tanah: "#cfe8c0" },
-  "perisai-energi": { langit: "#a8d4f2", tanah: "#cfe3c8" },
-  "jurus-cahaya": { langit: "#b0d8f2", tanah: "#d8cfb0" },
+  "cahaya-penyembuh": { langit: "#a3cbb4", tanah: "#c7dfb8" },
+  "perisai-energi": { langit: "#97bfda", tanah: "#c7dac0" },
+  "jurus-cahaya": { langit: "#9ec2da", tanah: "#cfc7a9" },
 };
 
 function buatMobil() {
@@ -79,15 +79,15 @@ export function createEfekParadeTest() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#a8d4f2");
   scene.fog = new THREE.Fog("#cfe8f8", 30, 68);
-  scene.add(new THREE.HemisphereLight("#eef6ff", "#8a9a7a", 0.95)); // anti-silau: lampu adegan lembut
-  const sun = new THREE.DirectionalLight("#fff1dc", 1.5);
+  scene.add(new THREE.HemisphereLight("#eef6ff", "#8a9a7a", 0.85)); // anti-silau: lampu adegan lembut
+  const sun = new THREE.DirectionalLight("#fff1dc", 1.35);
   sun.position.set(6, 12, 9); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 0.5, far: 50 });
   scene.add(sun);
   const fill = new THREE.DirectionalLight("#eaf6ff", 0.5); fill.position.set(-6, 5, 10); scene.add(fill);
   const camera = new THREE.PerspectiveCamera(CAMERA_SETTINGS.fovDeg, 720 / 1280, 0.05, 220);
-  scene.add(sky("#6fa8d8", "#a8d4f2", "#dceef8", "#ffffff88", 46, 0, 6)); // langit pastel, tanpa putih menyilaukan
+  scene.add(sky("#5f9fd2", "#93c8ec", "#cfe6f4", "#ffffff77", 46, 0, 6)); // langit pastel, tanpa putih menyilaukan
 
   const tanahMat = new THREE.MeshStandardMaterial({ color: "#cfe3c8", roughness: 0.95 });
   const tanah = mesh(new THREE.CylinderGeometry(42, 42, 0.12, 44), tanahMat, 0, -0.06, 0, scene, false);
@@ -184,7 +184,7 @@ export function createEfekParadeTest() {
         const angkat = smooth(clamp(u * 1.5));
         P(roy, -0.55, 0.1, 0.15, t, { ekspresi: "tekad", mouth: "grin", alis: "kaget",
           l: [0.52, 0.1, 0.15], r: [-0.18, 1.32, 0.12], head: [-0.22, 0.1, 0] });
-        mobil.position.set(-0.35, 3.0 + angkat * 0.55 + Math.sin(t * 2.4) * 0.04, -0.15); // di atas kepala, anti-tembus
+        mobil.position.set(-0.35, 2.85 + angkat * 0.4 + Math.sin(t * 2.4) * 0.04, -0.15); // di atas kepala, anti-tembus
         mobil.rotation.z = Math.sin(t * 1.8) * 0.035; mobil.rotation.y = -0.18;
         fx.group.position.set(-0.55, 0, 0.1);
         kaget(laras, 1.65, -0.35, -0.45, t);
@@ -198,7 +198,7 @@ export function createEfekParadeTest() {
         P(roy, x, 0.1, pindah ? -0.3 : 0.3, t, { ekspresi: "tekad", mouth: "grin",
           l: [0.55, 0.75, 0.2], r: [-0.55, 0.75, 0.2] });
         fx.group.position.set(x, 0, 0.1);
-        kaget(laras, 0, -1.4, 0, t); // di belakang, jarak aman dari kolom teleport
+        kaget(laras, -0.95, -1.25, 0.35, t); // di belakang kiri, jarak aman dari kolom teleport
         vh = 5.25 - u * 0.30;
         break;
       }
@@ -431,6 +431,9 @@ export function createEfekParadeTest() {
         laras.c.root.position.x = tengah + arah * setengah;
       }
     }
+    for (const a of [roy, laras]) a.c.root.position.x = Math.max(-0.88, Math.min(0.88, a.c.root.position.x)); // wajah utuh tidak terpotong tepi
+    if (id === "portal" || id === "ledakan-lembut" || id === "mesin-waktu") lookX = 0;
+    if (id === "perpindahan-waktu") fx.group.scale.setScalar(0.85);
     if (id === "mesin-waktu") fx.group.scale.setScalar(1.05);
     if (id === "kembang-api") fx.group.scale.setScalar(0.74);
     if (id === "slow-motion") fx.group.scale.set(0.62, 1, 1);

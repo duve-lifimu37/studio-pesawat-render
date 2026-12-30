@@ -187,7 +187,7 @@ function lariFlash(o: OpsiEfek): Efek {
   const r = rnd(o.seed ?? 7);
   for (let i = 0; i < Math.round(26 * inten); i++) {
     const len = 0.7 + r() * 1.6;
-    const m = mesh(new THREE.BoxGeometry(len, 0.035, 0.035), glowAdd(i % 3 ? warna : "#ffffff", 0.75), 0, 0, 0, g, false);
+    const m = mesh(new THREE.BoxGeometry(len, 0.045, 0.045), glowAdd(i % 3 ? warna : "#ffffff", 0.75), 0, 0, 0, g, false);
     m.userData = { y: 0.25 + r() * 2.3, z: (r() - 0.5) * 1.7, off: r(), sp: 2.2 + r() * 2.4, len };
     garis.push(m);
   }
@@ -245,7 +245,7 @@ function teleport(o: OpsiEfek): Efek {
   const light = cahaya(warna, 18 * inten, 8, g);
   return { id: "teleport", group: g, update: (u, t) => {
     const pulsa = Math.sin(clamp(u) * Math.PI); // kuat di tengah transisi
-    (kolom.material as THREE.MeshBasicMaterial).opacity = 0.10 + pulsa * 0.20;
+    (kolom.material as THREE.MeshBasicMaterial).opacity = 0.05 + pulsa * 0.10; // wajah tetap jelas, tidak tertutup kolom
     kolom.rotation.y = t * 3.2;
     const rb = 0.8 + pulsa * 0.55; ringB.scale.set(rb, rb, 1); ringA.scale.set(1.5 - pulsa * 0.5, 1.5 - pulsa * 0.5, 1);
     ringA.position.y = 0.4 + pulsa * 2.5;
@@ -292,11 +292,11 @@ function petir(o: OpsiEfek): Efek {
 // ---------- 5. ANGIN KENCANG ----------
 function anginKencang(o: OpsiEfek): Efek {
   const g = new THREE.Group(); const inten = o.intensitas ?? 1;
-  const daun = partikel(Math.round(130 * inten), 0.23, "#4da63e", 0.95, false); g.add(daun.points);
+  const daun = partikel(Math.round(130 * inten), 0.3, "#4da63e", 0.95, false); g.add(daun.points);
   const daun2 = partikel(70, 0.19, "#7cc45e", 0.9, false); g.add(daun2.points);
   const garis: THREE.Mesh[] = []; const r = rnd(o.seed ?? 9);
   for (let i = 0; i < 16; i++) {
-    const m = mesh(new THREE.TorusGeometry(0.9 + r() * 1.1, 0.028, 8, 32, 1.9), glow("#5db9e8", 0.8), 0, 0, 0, g, false);
+    const m = mesh(new THREE.TorusGeometry(0.9 + r() * 1.1, 0.04, 8, 32, 1.9), glow("#5db9e8", 0.8), 0, 0, 0, g, false);
     m.userData = { y: 0.5 + r() * 2.4, z: (r() - 0.5) * 2.2, off: r(), sp: 0.55 + r() * 0.5 };
     garis.push(m);
   }
@@ -358,10 +358,10 @@ function gunungMeletus(o: OpsiEfek): Efek {
 // ---------- 7. OMBAK KENCANG ----------
 function ombakKencang(o: OpsiEfek): Efek {
   const g = new THREE.Group(); const inten = o.intensitas ?? 1;
-  const airMat = new THREE.MeshStandardMaterial({ color: "#1f8fd0", roughness: 0.25, transparent: true, opacity: 0.78, emissive: "#1d6fa8", emissiveIntensity: 0.25 });
+  const airMat = new THREE.MeshStandardMaterial({ color: "#1783c4", roughness: 0.25, transparent: true, opacity: 0.8, emissive: "#1d6fa8", emissiveIntensity: 0.25 });
   // dinding gelombang melengkung (silinder terbuka) di belakang tokoh
   const gelombang = mesh(new THREE.CylinderGeometry(2.6, 2.6, 5.6, 28, 1, true, Math.PI * 0.72, Math.PI * 0.62),
-    new THREE.MeshStandardMaterial({ color: "#2a9ede", roughness: 0.2, transparent: true, opacity: 0.76, side: THREE.DoubleSide, emissive: "#2277b5", emissiveIntensity: 0.30 }),
+    new THREE.MeshStandardMaterial({ color: "#1f92d4", roughness: 0.2, transparent: true, opacity: 0.78, side: THREE.DoubleSide, emissive: "#2277b5", emissiveIntensity: 0.30 }),
     0, 1.9, -3.1, g, false);
   gelombang.rotation.z = Math.PI / 2; gelombang.rotation.y = Math.PI / 2;
   const badan = mesh(new THREE.BoxGeometry(5.6, 3.1, 1.1), airMat, 0, 1.35, -2.55, g, false);
