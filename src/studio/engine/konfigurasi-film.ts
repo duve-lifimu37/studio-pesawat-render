@@ -12,7 +12,7 @@ export const KONFIGURASI_FILM = {
   kamera: {
     gaya: "ZOOM BERANI ala dracin sinematik (SeaDreams 2.5 diperketat, nine 2026-12-30 koreksi Tahun Baru: zoom tanggung kurang dekat)",
     fov: 23, zoomAkting: "wajah MEMENUHI frame saat dialog/emosi; hook 1,5->1,15, medium close-up default 2,0->1,7, reaksi 1,45->1,25 bergantian 1,5-2,5 detik, extreme close-up 0,95->0,85 mata/alis/hidung/bibir, push-in dramatis 2,0->1,2, over-shoulder 1,9->1,65, wide HANYA establishing <=1,5 detik lalu potong tempat lain ala dracin (visibleHeight, preset lengkap assets/camera-settings.ts)",
-    potonganDetik: [1.5, 2.5],
+    potonganDetik: [2, 4], reaksiDetik: [1.5, 2.5], punchIn: "punch-in/push-in dalam saat emosi memuncak, medium close-up default wajah besar",
     shot: ["hook wajah besar detik pertama", "over-shoulder dialog", "reaction close-up bergantian cepat", "extreme close-up mata/alis/hidung/bibir", "push-in dramatis klimaks", "wide establishing sangat singkat", "insert benda besar", "low-angle menengadah bulan bintang", "tracking kendaraan 360 rapat"],
     gerak: "push-in dalam easing halus, orbit drift rapat, pan easing, tidak diam kaku, tidak lompat",
     latar: "lembut sederhana terang + vignette/glow sinematik halus (mesin belum DOF/bokeh sungguhan, jangan latar ramai tajam bersaing wajah)",
@@ -48,6 +48,8 @@ export const KONFIGURASI_FILM = {
     barang: "dipegang pas di tangan, dilarang melayang/tembus",
     jalan: "manusia normal kepala/badan/kaki searah, kaki depan bergantian",
   },
+  ekspresi11: "malu merona, tidur, jatuh cinta (mata hati), gugup berkeringat, kaget, galak, tertawa, menangis, tekad, sombong, sedih — Pose.ekspresi, katalog EKSPRESI11 preset-emosi.ts, visual jelas di wajah",
+  bajuBerlayer: "seragam, cardigan, jaket denim, sweater vest, hoodie, jas, toga — Pose.layer di atas motif, anti-kembar layer antar pemeran, katalog LAYER_BAJU",
   penampilan: {
     aturan: "ATURAN PENAMPILAN DI FILM (nine 2026-12-30) mengikat, lihat SKILL.md",
     patokan: "look asli pemeran lamaran ganteng/cantik bersih tanpa jerawat/tonggos, model animasi tidak diganti",

@@ -27,7 +27,7 @@
 // pelan dekat, tanpa musik latar, bunyi ruangan kecil saja
 // (geser foto, resleting tas, napas).
 // ============================================================
-import type { Pose } from "./lamaran-character";
+import type { Pose } from "../app/src/film/character";
 
 export type NamaEmosiDalam = "takutDitinggal" | "sedihDalam" | "malu" | "marahDitahan" | "bahagiaHaru";
 
@@ -117,3 +117,46 @@ export const PRESET_EMOSI_DALAM: Record<NamaEmosiDalam, PresetEmosi> = {
 export function poseEmosiDalam(nama: NamaEmosiDalam, dasar: Partial<Pose> = {}): Partial<Pose> {
   return { ...PRESET_EMOSI_DALAM[nama].pose, ...dasar, emosi: nama };
 }
+
+// ============================================================
+// 11 EKSPRESI LENGKAP + BAJU BERLAYER (nine 2026-12-30 spec wajib)
+// "Ekspresinya lengkap: malu merona, tidur, jatuh cinta, gugup
+// berkeringat, kaget, galak, tertawa, menangis, tekad, sombong,
+// sedih. Bajunya berlayer: seragam, cardigan, jaket denim, sweater
+// vest, hoodie, jas, toga. Kameranya medium close-up, wajah besar
+// di frame, potongan tiap 2 sampai 4 detik, punch-in saat emosi."
+// Visual di mesin karakter (Pose.ekspresi / Pose.layer):
+// merona pipi besar, mata terpejam tidur, mata hati berbinar jatuh
+// cinta, tetes keringat gugup, mata lebar alis naik kaget, alis
+// galak berkerut, tertawa gigi grin, air mata jatuh menangis,
+// alis+rahang tekad dagu tegak, dagu naik alis curiga sombong,
+// alis sedih ujung dalam naik. Layer di atas motif baju, bentuk+
+// detail beda (kerah/badge/dasi seragam, bukaan+kancing cardigan,
+// saku dada denim, V-neck sweater vest, tudung+kantong hoodie,
+// lapel jas, selempang emas+topi toga), anti-kembar antar pemeran.
+// Kamera: medium close-up default wajah besar (zoom berani
+// camera-settings.ts), potongan 2-4 detik dialog biasa, reaksi
+// 1,5-2,5 detik, punch-in/push-in dalam saat emosi memuncak.
+// ============================================================
+export const EKSPRESI11 = [
+  { id: "maluMerona", nama: "Malu merona", visual: "pipi merona besar, alis sedih lembut, mata sayu, senyum kecil" },
+  { id: "tidur", nama: "Tidur", visual: "mata terpejam penuh, kepala menunduk miring, mulut rileks" },
+  { id: "jatuhCinta", nama: "Jatuh cinta", visual: "mata hati pink berbinar berdenyut, pipi merona, grin bahagia" },
+  { id: "gugupBerkeringat", nama: "Gugup berkeringat", visual: "tetes keringat meluncur di dahi/pelipis, alis naik, mulut o" },
+  { id: "kaget", nama: "Kaget", visual: "mata lebar, alis naik tinggi, mulut o, hidung kembang" },
+  { id: "galak", nama: "Galak", visual: "alis berkerut ke dalam, mata menyipit, mulut datar tegas" },
+  { id: "tertawa", nama: "Tertawa", visual: "grin gigi terlihat, mata menyipit senang, pipi merona ringan" },
+  { id: "menangis", nama: "Menangis", visual: "air mata jatuh perlahan, alis sedih, bibir gemetar, hidung kerut" },
+  { id: "tekad", nama: "Tekad", visual: "alis tegas, dagu tegak, mulut datar rapat, tatapan lurus" },
+  { id: "sombong", nama: "Sombong", visual: "dagu naik, satu alis curiga naik, mata sayu, grin miring" },
+  { id: "sedih", nama: "Sedih", visual: "alis ujung dalam naik, mata sayu berkaca, mulut datar turun" },
+] as const;
+export const LAYER_BAJU = [
+  { id: "seragam", nama: "Seragam", detail: "kerah, badge nama emas, epaulet, dasi" },
+  { id: "cardigan", nama: "Cardigan", detail: "bukaan depan, kancing, saku bawah, rajut cokelat" },
+  { id: "jaketDenim", nama: "Jaket denim", detail: "kerah lipat, saku dada, kancing perak, biru denim" },
+  { id: "sweaterVest", nama: "Sweater vest", detail: "V-neck kemeja dalam, rib bawah, garis depan" },
+  { id: "hoodie", nama: "Hoodie", detail: "tudung belakang leher, kantong kanguru, tali depan" },
+  { id: "jas", nama: "Jas", detail: "lapel, kemeja putih, dasi, pocket square" },
+  { id: "toga", nama: "Toga", detail: "jubah hitam, selempang emas diagonal, topi toga+rumbai" },
+] as const;

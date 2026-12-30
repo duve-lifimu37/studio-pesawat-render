@@ -228,8 +228,14 @@ export function createLamaranTahunBaru() {
   const all = [roy, laras, bimo, sinta, ibu, raka, ayah, nenek];
   const keramaian = buatKeramaianBerjalan(scene, 18, 201);
 
+  const LAYER: Record<string, Pose["layer"]> = {
+    roy: "hoodie", laras: "cardigan", bimo: "jaketDenim", sinta: "sweaterVest",
+    raka: "seragam", ayah: "jas", ibu: "none", nenek: "none",
+  };
+  const namaAktor = new Map<Aktor, string>([[roy, "roy"], [laras, "laras"], [bimo, "bimo"], [sinta, "sinta"], [ibu, "ibu"], [raka, "raka"], [ayah, "ayah"], [nenek, "nenek"]]);
   const P0 = (a: Aktor, x: number, z: number, ry: number, extra: Partial<Pose>, t: number) => {
     a.c.pose({
+      layer: LAYER[namaAktor.get(a) ?? ""] ?? "none",
       p: [x, 0, z], ry, hipY: 0.9,
       l: [0.44, -0.02 + Math.sin(t * 2.2 + x) * 0.04, 0.08],
       r: [-0.44, -0.02 + Math.cos(t * 2.2 + z) * 0.04, 0.08],
@@ -313,12 +319,12 @@ export function createLamaranTahunBaru() {
       case 0: { // HOOK keramaian padat + premis + kontras keinginan
         updateKeramaian(keramaian, t);
         talk(laras, -2.5, 0.2, 0.45, t, { mouth: "grin" });
-        if (u > 3.4) cheer(bimo, -3.9, -0.9, 0.55, t, 1); else P0(bimo, -3.9, -0.9, 0.55, { mouth: "grin" }, t);
-        if (u > 5.2) cheer(sinta, 3.2, -0.7, -0.5, t, 2); else P0(sinta, 3.2, -0.7, -0.5, { mouth: "grin" }, t);
+        if (u > 3.4) cheer(bimo, -3.9, -0.9, 0.55, t, 1); else P0(bimo, -3.9, -0.9, 0.55, { ekspresi: "sombong" }, t); // Bimo sombong mau mobil sport
+        if (u > 5.2) cheer(sinta, 3.2, -0.7, -0.5, t, 2); else P0(sinta, 3.2, -0.7, -0.5, { ekspresi: "kaget" }, t); // Sinta kaget
         cheer(raka, 4.4, 0.6, -0.6, t, 3);
         // Roy di tengah arus, diam terpisah — kontras emosi
         P0(roy, 0, 0.9, 0.08, {
-          mouth: u > 6.8 ? "flat" : "smile", emosi: u > 6.8 ? "takutDitinggal" : undefined,
+          ekspresi: u > 6.8 ? "sedih" : undefined, mouth: u > 6.8 ? "flat" : "smile", emosi: u > 6.8 ? "takutDitinggal" : undefined,
           alis: u > 6.8 ? "sedih" : "netral", head: [u > 6.8 ? 0.18 : -0.08, 0, 0.04],
           l: [0.3, 0.12, 0.3], r: [-0.3, 0.12, 0.3],
         }, t);
@@ -340,8 +346,8 @@ export function createLamaranTahunBaru() {
       }
       case 2: { // mentor Ibu + usaha warung
         talk(ibu, -2.4, -0.6, 0.55, t);
-        P0(roy, 0.2, 0.5, -0.25, { // melayani warung, tangan bergerak
-          mouth: "grin", lean: 0.14,
+        P0(roy, 0.2, 0.5, -0.25, { // melayani warung, tekad nabung
+          ekspresi: "tekad", mouth: "grin", lean: 0.14,
           r: [-0.35 + Math.sin(t * 4.5) * 0.16, 0.42, 0.42], l: [0.3, 0.2, 0.44],
           head: [0.16, -0.1, 0],
         }, t);
@@ -357,7 +363,7 @@ export function createLamaranTahunBaru() {
         });
         talk(laras, -1.7, 0.2, 0.4, t, { mouth: "o", alis: "kaget" });
         P0(roy, 0.7, 0.6, -0.3, {
-          mouth: "o", alis: "kaget", lean: 0.24,
+          ekspresi: "gugupBerkeringat", mouth: "o", alis: "kaget", lean: 0.24,
           l: [0.26, 0.34, 0.44], r: [-0.26, 0.34, 0.44], head: [0.3, 0.1, 0],
         }, t);
         tas.visible = true; tas.position.set(0.7, 0.72, 1.08); tas.rotation.y = -0.3;
@@ -379,7 +385,7 @@ export function createLamaranTahunBaru() {
         break;
       }
       case 6: { // proses patungan + telepon terminal
-        talk(laras, -1.8, 0.2, 0.4, t, { mouth: "grin", hold: "phone", r: [-0.34, 0.62, 0.3] });
+        talk(laras, -1.8, 0.2, 0.4, t, { ekspresi: "jatuhCinta", mouth: "grin", hold: "phone", r: [-0.34, 0.62, 0.3] });
         cheer(roy, 0.5, 0.6, -0.2, t, 0.6);
         cheer(bimo, 2.7, -0.5, -0.55, t, 1.4);
         cheer(sinta, -3.8, -0.9, 0.6, t, 2.2);
@@ -396,7 +402,7 @@ export function createLamaranTahunBaru() {
           p: [-0.48, getar, -0.42], hipY: 0.8, // duduk penuh di tepi kasur
           lf: [0.17, 0.07, 0.46], rf: [-0.17, 0.07, 0.46], // kaki menapak lantai
           l: [0.22, 0.16, 0.42], r: [-0.22, 0.16, 0.42], // peluk jaket erat
-          lean: 0.2, mouth: "flat", alis: "sedih", hidung: "kerut",
+          lean: 0.2, ekspresi: u > 1.4 ? "menangis" : "sedih", mouth: "flat", alis: "sedih", hidung: "kerut",
           emosi: "takutDitinggal", tear: u > 1.4, // air mata jatuh perlahan
           head: [0.34, Math.sin(t * 0.7) * 0.05, 0.07], ...extra,
         }, t);
@@ -410,7 +416,7 @@ export function createLamaranTahunBaru() {
           // tangan kanan Ibu melingkungi bahu Roy, mengelus kepalanya perlahan
           r: [-0.82, 0.92 + elus, 0.12], l: [0.34, 0.14, 0.36],
           lean: 0.14, mouth: u >= 4.5 ? "open" : "flat", talk: u >= 4.5 ? 1 : 0,
-          alis: "sedih", emosi: "sedihDalam", tear: u > 5.4,
+          ekspresi: "sedih", alis: "sedih", emosi: "sedihDalam", tear: u > 5.4,
           head: [0.2, -0.34, -0.06],
         }, t);
         P0(laras, 2.9, -1.1, -0.55, { mouth: "flat", emosi: "sedihDalam", alis: "sedih" }, t);
@@ -438,7 +444,7 @@ export function createLamaranTahunBaru() {
           mouth: "grin", emosi: "bahagiaHaru", lean: 0.16,
           l: [0.55, 0.42, 0.34], r: [-0.2, 0.42, 0.42], head: [0.14, -0.2, 0],
         }, t);
-        cheer(laras, -3.9, 0.7, 0.65, t, 1.2);
+        P0(laras, -3.9, 0.7, 0.65, { ekspresi: "maluMerona", p: [-3.9, Math.abs(Math.sin(t * 6 + 1.2)) * 0.1, 0.7], l: [0.5, 0.7, 0.2], r: [-0.5, 0.7, 0.2] }, t);
         cheer(bimo, 3.6, -1.0, -0.6, t, 2.0);
         cheer(sinta, -1.4, -1.6, 0.3, t, 2.8);
         break;
@@ -450,7 +456,8 @@ export function createLamaranTahunBaru() {
           [ayah, 1.15, 0.35], [sinta, 2.5, -0.2], [bimo, 3.7, -0.8],
         ];
         row.forEach(([a, x, z], i) => {
-          if (a === roy && u > 4.4) talk(roy, x, z, 0.05, t, { mouth: "grin", emosi: "bahagiaHaru" });
+          if (a === bimo) P0(bimo, x, z, 0.1, { ekspresi: "tertawa", p: [x, Math.abs(Math.sin(t * 6 + 2)) * 0.12, z], l: [0.55, 0.85, 0.12], r: [-0.55, 0.85, 0.12] }, t);
+          else if (a === roy && u > 4.4) talk(roy, x, z, 0.05, t, { mouth: "grin", emosi: "bahagiaHaru" });
           else if (a === laras && u > 6.4) talk(laras, x, z, 0.2, t, { mouth: "grin" });
           else cheer(a, x, z, Math.sin(i * 2.1) * 0.16, t, i * 1.3);
         });

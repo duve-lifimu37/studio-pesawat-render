@@ -35,6 +35,10 @@ export interface Pose {
   // berkaca + air mata jatuh, alis sedih, bibir gemetar, badan
   // mengecil membungkuk, jeda hening — emosi naik bertahap.
   emosi?: "takutDitinggal" | "sedihDalam" | "malu" | "marahDitahan" | "bahagiaHaru";
+  // 11 ekspresi lengkap (nine 2026-12-30): visual jelas di wajah
+  ekspresi?: "maluMerona" | "tidur" | "jatuhCinta" | "gugupBerkeringat" | "kaget" | "galak" | "tertawa" | "menangis" | "tekad" | "sombong" | "sedih";
+  // Baju berlayer di atas motif (anti-kembar antar pemeran)
+  layer?: "seragam" | "cardigan" | "jaketDenim" | "sweaterVest" | "hoodie" | "jas" | "toga" | "none";
   hold?: PropName;
   holdAt?: V3;
   outfit?: string;
@@ -177,6 +181,11 @@ export class Character {
   private helmets: Record<string, THREE.Group> = {};
   private flower?: THREE.Object3D;
   private tears = new THREE.Group();
+  private blushes: THREE.Mesh[] = [];
+  private blushBase = 0.12;
+  private sweat = new THREE.Group();
+  private hearts = new THREE.Group();
+  private layers = new Map<string, THREE.Group>();
   private props = new Map<PropName, THREE.Object3D>();
   private skinMat: THREE.MeshStandardMaterial;
   private spec: Spec;
@@ -333,7 +342,7 @@ export class Character {
       );
       blush.position.set(side * 0.27, -0.13, surf(side * 0.27, -0.13, 0.008));
       blush.rotation.set(0.25, side * 0.62, 0);
-      h.add(blush);
+      h.add(blush); this.blushes.push(blush); this.blushBase = blushOp;
       if (s.freckles)
         for (const [dx, dy] of [[0.25, -0.1], [0.31, -0.14], [0.27, -0.17]])
           h.add(ball(0.014, std("#c2463a", 0.5), [side * dx, dy, surf(dx, dy, 0.002)], [1, 1, 0.6]));
@@ -344,6 +353,25 @@ export class Character {
       }
     }
     h.add(this.tears);
+    // keringat gugup: tetes biru muda di dahi/pelipis, meluncur turun
+    for (const [sx, sy] of [[-0.3, 0.3], [0.34, 0.24], [-0.42, 0.08], [0.44, 0.02]] as const) {
+      const d = ball(0.032, new THREE.MeshStandardMaterial({ color: "#bfe6ff", roughness: 0.05, emissive: "#5a8aaa" }),
+        [sx, sy, surf(sx, sy, 0.03)], [0.75, 1.5, 0.6]);
+      this.sweat.add(d);
+    }
+    this.sweat.visible = false; h.add(this.sweat);
+    // mata hati jatuh cinta: hati pink kecil berbinar di depan mata
+    for (const side of [-1, 1]) {
+      const heart = new THREE.Group();
+      const hm = std("#f0568a", 0.35, "#c93a6a", 0.5);
+      heart.add(ball(0.045, hm, [-0.035, 0.03, 0], [1, 1, 0.55]));
+      heart.add(ball(0.045, hm, [0.035, 0.03, 0], [1, 1, 0.55]));
+      const tip = mesh(new THREE.ConeGeometry(0.062, 0.11, 14), hm, [0, -0.045, 0], [1, 1, 0.55], [Math.PI, 0, 0]);
+      heart.add(tip);
+      heart.position.set(side * 0.17, 0.02, surf(side * 0.17, 0.02, 0.09));
+      this.hearts.add(heart);
+    }
+    this.hearts.visible = false; h.add(this.hearts);
     // Hidung bervariasi tiap pemeran (noseVariant 0-23), tetap
     // ganteng/cantik bersih patokan lamaran: mancung sedang/pesek
     // lucu, lebar cuping, panjang batang, ujung bulat/runcing.
@@ -610,6 +638,74 @@ export class Character {
     }
   }
 
+  /** Baju berlayer di atas motif: seragam/cardigan/jaket denim/
+   * sweater vest/hoodie/jas/toga. Bentuk+detail beda jelas, motif
+   * dasar tetap terlihat di lengan/leher. Anti-kembar antar pemeran. */
+  private setLayer(name: string) {
+    this.layers.forEach((g, k) => (g.visible = k === name));
+    if (name === "none" || this.layers.has(name)) return;
+    const g = new THREE.Group();
+    const prof = [[0.3, -0.06], [0.345, 0.12], [0.345, 0.32], [0.325, 0.48], [0.285, 0.6], [0.17, 0.67]]
+      .map(([x, y]) => new THREE.Vector2(x, y));
+    const badan = (warna: string, rough = 0.7, y0 = 0, sy = 1) => {
+      const m = mesh(new THREE.LatheGeometry(prof, 36), std(warna, rough), [0, y0, 0], [1.04, sy, 0.86]);
+      g.add(m); return m;
+    };
+    const kotak = (w: number, hgt: number, d: number, warna: string, x: number, y: number, z: number, rz = 0, rx = 0) => {
+      const m = mesh(new THREE.BoxGeometry(w, hgt, d), std(warna, 0.65), [x, y, z], [1, 1, 1], [rx, 0, rz]);
+      g.add(m); return m;
+    };
+    if (name === "seragam") {
+      badan("#f4f6f8", 0.55);
+      kotak(0.2, 0.07, 0.03, "#2e4a7a", -0.13, 0.63, 0.2, 0.5); kotak(0.2, 0.07, 0.03, "#2e4a7a", 0.13, 0.63, 0.2, -0.5); // kerah
+      kotak(0.09, 0.05, 0.02, "#f0c04a", 0.17, 0.48, 0.27); // badge nama emas
+      kotak(0.16, 0.04, 0.1, "#2e4a7a", -0.3, 0.6, 0); kotak(0.16, 0.04, 0.1, "#2e4a7a", 0.3, 0.6, 0); // epaulet
+      kotak(0.05, 0.42, 0.02, "#c93a4a", 0, 0.36, 0.285); // dasi
+    } else if (name === "cardigan") {
+      badan("#c98a5a", 0.9);
+      kotak(0.16, 0.62, 0.03, "#f6ead8", 0, 0.3, 0.275); // bukaan depan, motif/kaos terlihat
+      for (let i = 0; i < 4; i++) g.add(ball(0.02, std("#5c3a20", 0.5), [0.1, 0.52 - i * 0.15, 0.29]));
+      kotak(0.13, 0.11, 0.03, "#b57a4c", -0.19, 0.08, 0.25); kotak(0.13, 0.11, 0.03, "#b57a4c", 0.19, 0.08, 0.25); // saku
+    } else if (name === "jaketDenim") {
+      badan("#3a5f9e", 0.8);
+      kotak(0.15, 0.6, 0.03, "#f2f2f2", 0, 0.3, 0.275);
+      kotak(0.2, 0.08, 0.04, "#2e4f86", -0.14, 0.63, 0.18, 0.55); kotak(0.2, 0.08, 0.04, "#2e4f86", 0.14, 0.63, 0.18, -0.55);
+      kotak(0.13, 0.12, 0.03, "#2e4f86", -0.2, 0.42, 0.25); kotak(0.13, 0.12, 0.03, "#2e4f86", 0.2, 0.42, 0.25); // saku dada
+      for (let i = 0; i < 4; i++) g.add(ball(0.018, std("#d8dee8", 0.3), [0.095, 0.52 - i * 0.15, 0.29]));
+    } else if (name === "sweaterVest") {
+      badan("#7a9a5e", 0.95, 0.02, 0.92);
+      kotak(0.2, 0.3, 0.03, "#f6f2e8", 0, 0.52, 0.27, 0, 0); // V-neck kemeja dalam
+      kotak(0.34, 0.07, 0.03, "#e8dcc0", 0, 0.02, 0.26); // rib bawah
+      kotak(0.05, 0.5, 0.02, "#5e7a46", -0.14, 0.32, 0.285); kotak(0.05, 0.5, 0.02, "#5e7a46", 0.14, 0.32, 0.285); // garis argyle-ish
+    } else if (name === "hoodie") {
+      badan("#e07840", 0.9);
+      const hood = mesh(new THREE.TorusGeometry(0.2, 0.085, 12, 24, Math.PI), std("#c95f2c", 0.9), [0, 0.66, -0.08], [1, 1.15, 1], [0.5, 0, Math.PI]);
+      g.add(hood); // tudung di belakang leher
+      kotak(0.3, 0.16, 0.04, "#c95f2c", 0, 0.06, 0.26); // kantong kanguru
+      kotak(0.03, 0.22, 0.02, "#fff4e0", -0.07, 0.48, 0.29, 0.12); kotak(0.03, 0.22, 0.02, "#fff4e0", 0.07, 0.48, 0.29, -0.12); // tali
+    } else if (name === "jas") {
+      badan("#2c3242", 0.55);
+      kotak(0.17, 0.55, 0.03, "#f8f8f8", 0, 0.34, 0.275); // kemeja putih
+      kotak(0.16, 0.34, 0.035, "#1e2432", -0.15, 0.5, 0.27, 0.42); kotak(0.16, 0.34, 0.035, "#1e2432", 0.15, 0.5, 0.27, -0.42); // lapel
+      kotak(0.05, 0.4, 0.02, "#7a2e4a", 0, 0.4, 0.295); // dasi
+      kotak(0.07, 0.05, 0.02, "#f2a7c3", 0.2, 0.52, 0.27, 0.3); // pocket square
+    } else if (name === "toga") {
+      badan("#23202c", 0.7);
+      kotak(0.18, 0.85, 0.04, "#f0c04a", 0, 0.3, 0.27, 0.62); // selempang emas diagonal
+      kotak(0.15, 0.5, 0.03, "#f8f4e8", 0, 0.36, 0.28); // kemeja dalam
+      const cap = new THREE.Group(); // topi toga di kepala
+      cap.add(mesh(new THREE.BoxGeometry(0.62, 0.035, 0.62), std("#23202c", 0.6), [0, 0, 0], [1, 1, 1], [0, 0.4, 0]));
+      cap.add(mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.14, 20), std("#23202c", 0.6), [0, -0.07, 0]));
+      cap.add(ball(0.035, std("#f0c04a", 0.4), [0.24, -0.12, 0.12], [1, 1.6, 1])); // rumbai
+      cap.position.set(0, 0.52, -0.02); cap.rotation.z = 0.06;
+      this.head.add(cap); g.userData.cap = cap;
+    }
+    g.visible = true;
+    this.torso.add(g);
+    this.layers.set(name, g);
+    this.layers.forEach((gg, k) => { gg.visible = k === name; if (gg.userData.cap) gg.userData.cap.visible = k === name; });
+  }
+
   private setOutfit(name: string) {
     if (this.outfit === name) return;
     this.outfit = name;
@@ -656,7 +752,8 @@ export class Character {
     const talking = o.talk ?? 0;
     const hr = o.head ?? [0, 0, 0];
     this.head.rotation.set(
-      hr[0] + Math.sin(time * 7) * 0.035 * talking,
+      hr[0] + (o.ekspresi === "tidur" ? 0.3 : o.ekspresi === "sombong" ? -0.22 : o.ekspresi === "tekad" ? -0.06 : 0)
+        + Math.sin(time * 7) * 0.035 * talking,
       hr[1] + Math.sin(time * 0.9 + phase) * 0.03,
       hr[2] + Math.sin(time * 1.3 + phase) * 0.018,
     );
@@ -688,6 +785,34 @@ export class Character {
     }
     if (this.skirt) this.skirt.position.y = hipY - 0.9;
 
+    this.setLayer(o.layer ?? "none");
+    // 11 ekspresi lengkap -> alis/hidung/mulut/kelopak/merona/keringat/hati
+    const eks = o.ekspresi;
+    const EKS: Record<string, Partial<Pose>> = {
+      maluMerona: { alis: "sedih", hidung: "kerut", mouth: "smile", lids: 0.45 },
+      tidur: { alis: "netral", mouth: "flat", lids: 1 },
+      jatuhCinta: { alis: "senang", mouth: "grin", lids: 0.15 },
+      gugupBerkeringat: { alis: "kaget", hidung: "kembang", mouth: "o", lids: 0.1 },
+      kaget: { alis: "kaget", hidung: "kembang", mouth: "o", lids: 0 },
+      galak: { alis: "marah", hidung: "kembang", mouth: "flat", lids: 0.35 },
+      tertawa: { alis: "senang", mouth: "grin", lids: 0.55 },
+      menangis: { alis: "sedih", hidung: "kerut", mouth: "flat", lids: 0.4 },
+      tekad: { alis: "marah", hidung: "kembang", mouth: "flat", lids: 0.22 },
+      sombong: { alis: "curiga", mouth: "grin", lids: 0.5 },
+      sedih: { alis: "sedih", hidung: "kerut", mouth: "flat", lids: 0.4 },
+    };
+    const eksPose: Partial<Pose> = eks ? EKS[eks] : {};
+    o = { ...o, ...eksPose }; // ekspresi menang atas alis/mulut pose biasa
+    this.blushes.forEach((b) => {
+      (b.material as THREE.MeshBasicMaterial).opacity =
+        eks === "maluMerona" ? 0.62 : eks === "jatuhCinta" ? 0.5 : eks === "tertawa" ? 0.34 : this.blushBase;
+      const sc = eks === "maluMerona" || eks === "jatuhCinta" ? 1.45 : 1;
+      b.scale.set(sc, sc, 1);
+    });
+    this.sweat.visible = eks === "gugupBerkeringat";
+    if (this.sweat.visible) this.sweat.position.y = -(((time * 0.7) % 1) * 0.14);
+    this.hearts.visible = eks === "jatuhCinta";
+    if (this.hearts.visible) this.hearts.scale.setScalar(1 + Math.sin(time * 6) * 0.14); // berbinar berdenyut
     // face
     let mouth: Mouth = o.mouth ?? "smile";
     if (talking) mouth = Math.sin(time * 17) + Math.sin(time * 9.3) > 0.1 ? "open" : mouth === "open" ? "smile" : mouth;
@@ -741,7 +866,7 @@ export class Character {
       this.helmets.red.visible = false;
     }
     this.flower!.visible = !!o.flower;
-    const nangis = !!o.tear || emosi === "takutDitinggal" || emosi === "sedihDalam" || emosi === "bahagiaHaru";
+    const nangis = !!o.tear || eks === "menangis" || emosi === "takutDitinggal" || emosi === "sedihDalam" || emosi === "bahagiaHaru";
     this.tears.visible = nangis;
     if (nangis) { // air mata jatuh perlahan lalu muncul lagi
       const jatuh = ((time * 0.45 + phase) % 1);

@@ -86,9 +86,11 @@ export function createZoomBeraniTest() {
   const [roy, laras, sinta, ibu] = castAnti.map((_, i) => mk(i));
   const all = [roy, laras, sinta, ibu];
 
+  const LAYER = new Map<Aktor, Pose["layer"]>([[roy, "hoodie"], [laras, "cardigan"], [sinta, "sweaterVest"], [ibu, "jas"]]);
   const P0 = (a: Aktor, x: number, z: number, ry: number, extra: Partial<Pose>, t: number) => {
     a.c.root.visible = true;
     a.c.pose({
+      layer: LAYER.get(a) ?? "none",
       p: [x, 0, z], ry, hipY: 0.9,
       l: [0.44, -0.02 + Math.sin(t * 2.2 + x) * 0.04, 0.08],
       r: [-0.44, -0.02 + Math.cos(t * 2.2 + z) * 0.04, 0.08],
@@ -123,7 +125,7 @@ export function createZoomBeraniTest() {
     setA.visible = !tempatB; setB.visible = tempatB;
 
     if (t < 2.6) { // HOOK wajah Roy besar memenuhi frame
-      talk(roy, 0, 0, 0.06, t, { mouth: "o", alis: "kaget", hidung: "kembang",
+      talk(roy, 0, 0, 0.06, t, { ekspresi: "gugupBerkeringat", mouth: "o", alis: "kaget", hidung: "kembang",
         l: [0.52, 0.55, 0.3], r: [-0.52, 0.55, 0.3], head: [-0.06, Math.sin(t * 2.4) * 0.12, 0.04] });
       P0(laras, 1.15, -0.7, -0.5, { mouth: "o", alis: "kaget" }, t);
       cam([0, HEAD_Y - 0.08, 0], "hookCloseUp", t / 2.6, 4);
@@ -132,7 +134,7 @@ export function createZoomBeraniTest() {
       talk(laras, 0.32, -0.55, -0.28, t, { mouth: "o", alis: "kaget", hidung: "kembang" });
       cam([0.32, HEAD_Y - 0.1, -0.55], "overShoulder", (t - 2.6) / 2.5, -13);
     } else if (t < 7.3) { // REACTION close-up Sinta (+Ibu tepi frame)
-      talk(sinta, 0.1, -0.2, 0.1, t, { mouth: "grin", alis: "senang", r: [-0.55, 0.62, 0.25] });
+      talk(sinta, 0.1, -0.2, 0.1, t, { ekspresi: "kaget", mouth: "grin", alis: "senang", r: [-0.55, 0.62, 0.25] });
       P0(ibu, -1.05, -0.75, 0.45, { mouth: "smile", alis: "senang" }, t);
       cam([0.1, HEAD_Y - 0.08, -0.2], "reactionCloseUp", (t - 5.1) / 2.2, 7);
     } else if (t < 10.0) { // EXTREME Roy mata/alis/hidung/bibir: sadar -> senang
@@ -146,7 +148,7 @@ export function createZoomBeraniTest() {
     } else if (t < 13.0) { // EXTREME Laras malu/haru, alis+bibir main
       const u = (t - 10.0) / 3.0;
       talk(laras, 0, 0, -0.05, t, {
-        mouth: "smile", alis: "sedih", hidung: "kerut", emosi: "malu",
+        ekspresi: "maluMerona", mouth: "smile", alis: "sedih", hidung: "kerut", emosi: "malu",
         l: [0.26, 0.34, 0.4], r: [-0.26, 0.34, 0.4],
         head: [0.16 - u * 0.1, Math.sin(t * 1.3) * 0.09, 0.06],
       });
@@ -166,7 +168,7 @@ export function createZoomBeraniTest() {
       }, t));
       cam([0, 1.55, 0], "wideEstablishing", (t - 15.8) / 1.3, 16, 12);
     } else { // MEDIUM CLOSE-UP penutup dua wajah besar
-      talk(laras, 0.42, -0.15, -0.3, t, { mouth: "grin", alis: "senang", emosi: "bahagiaHaru" });
+      talk(laras, 0.42, -0.15, -0.3, t, { ekspresi: "jatuhCinta", mouth: "grin", alis: "senang", emosi: "bahagiaHaru" });
       P0(roy, -0.62, 0.25, 0.42, { mouth: "grin", alis: "senang", hold: "ring",
         l: [0.34, 0.42, 0.46], r: [-0.42, 0.05, 0.2] }, t);
       cam([-0.05, HEAD_Y - 0.15, 0], "mediumDialog", (t - 17.1) / 2.5, -6);
