@@ -73,7 +73,7 @@ export function createAntiKembarTest(): AntiKembarTest {
           head: [0, Math.sin(t * 0.9 + a.fase) * 0.18, Math.sin(t * 1.4 + a.fase) * 0.05],
           l: i % 3 === 1 ? [0.52, 0.72 + Math.sin(t * 6 + a.fase) * 0.09, 0.12] : [0.44, -0.02 + Math.sin(t * 2.2 + a.fase) * 0.05, 0.1],
           r: [-0.44, -0.02 + Math.cos(t * 2.2 + a.fase) * 0.05, 0.1],
-          mouth: i % 2 ? "grin" : "smile", // gigi ketawa terlihat, varian beda
+          mouth: ai === ADEGAN.length - 1 && i === 0 ? "flat" : i % 2 ? "grin" : "smile",
           // akting alis+hidung berganti tiap detik, beda fase tiap pemeran
           alis: (["kaget", "marah", "sedih", "curiga", "senang"] as const)[(Math.floor(u * DUR) + i) % 5],
           hidung: (["kembang", "kembang", "netral", "cium", "kerut"] as const)[(Math.floor(u * DUR) + i) % 5],

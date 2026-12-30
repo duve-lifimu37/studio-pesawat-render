@@ -57,7 +57,7 @@ export const KONFIGURASI_FILM = {
     kendaraan: "21 entri: bus 20, kereta 8x30=240, kapal besar 500, pesawat 300/90/capung2, heli 2/8, tempur 1, roket 5, semua gerak 360",
     dunia: "alam, hewan, ikan per habitat, pasar ikan, bangunan+ pemerintahan, komplek rumah+jalan, tata surya, langit malam (assets/assets-dunia.ts)",
     kegiatan: "semua kegiatan + profesi suasana pas + suasana keramaian demo/antri",
-    emosiGerakan: "preset emosi natural + katalog gerakan manusia data AI",
+    emosiGerakan: "preset emosi natural + katalog gerakan manusia data AI + preset emosi dalam orisinal (assets/preset-emosi.ts): takutDitinggal/sedihDalam/malu/marahDitahan/bahagiaHaru — pemicu kecil, diam membeku, detail benda bercerita, benda kesayangan, bisik polos, luluh; tunjukkan jangan jelaskan, jeda hening, close-up zoom, emosi naik bertahap",
   },
   render: {
     lokal: "DILARANG render video di komputer lokal Muse",

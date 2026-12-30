@@ -31,6 +31,10 @@ export interface Pose {
   // Akting hidung: kembang cuping mengembang (marah/napas lega),
   // kerut hidung berkerut (jijik/lucu), cium hidung bergerak cium bau.
   hidung?: "netral" | "kembang" | "kerut" | "cium";
+  // Preset emosi dalam orisinal (assets/preset-emosi.ts): mata
+  // berkaca + air mata jatuh, alis sedih, bibir gemetar, badan
+  // mengecil membungkuk, jeda hening — emosi naik bertahap.
+  emosi?: "takutDitinggal" | "sedihDalam" | "malu" | "marahDitahan" | "bahagiaHaru";
   hold?: PropName;
   holdAt?: V3;
   outfit?: string;
@@ -699,7 +703,9 @@ export class Character {
     }
     // Akting alis: preset emosi + brow numerik lama tetap jalan.
     const b = o.brow ?? 0;
-    const alis = o.alis ?? "netral";
+    const emosi = o.emosi;
+    const alis = o.alis ?? (emosi === "takutDitinggal" || emosi === "sedihDalam" || emosi === "malu" ? "sedih"
+      : emosi === "marahDitahan" ? "marah" : emosi === "bahagiaHaru" ? "senang" : "netral");
     for (const br of this.brows) {
       let dy = Math.max(0, b) * 0.035, drz = br.side * b * -0.22, dx = 0, sy = 1;
       if (alis === "kaget") { dy += 0.052; sy = 1.25; }
@@ -713,7 +719,8 @@ export class Character {
       br.m.scale.y = (this.spec.female ? 1.12 : 0.92) * sy;
     }
     // Akting hidung: cuping kembang, kerut, cium bau + napas halus.
-    const hid = o.hidung ?? "netral";
+    const hid = o.hidung ?? (emosi === "takutDitinggal" || emosi === "sedihDalam" ? "kerut"
+      : emosi === "marahDitahan" ? "kembang" : "netral");
     const napas = 1 + Math.sin(time * 2.1 + phase) * 0.03;
     let wingS = napas, tipY = 0, wrinkle = false, noseX = 0, noseRz = 0, noseSy = 1;
     if (hid === "kembang") { wingS = 1.38; tipY = 0.008; }
@@ -734,7 +741,18 @@ export class Character {
       this.helmets.red.visible = false;
     }
     this.flower!.visible = !!o.flower;
-    this.tears.visible = !!o.tear;
+    const nangis = !!o.tear || emosi === "takutDitinggal" || emosi === "sedihDalam" || emosi === "bahagiaHaru";
+    this.tears.visible = nangis;
+    if (nangis) { // air mata jatuh perlahan lalu muncul lagi
+      const jatuh = ((time * 0.45 + phase) % 1);
+      this.tears.position.y = -jatuh * 0.16;
+      this.tears.scale.setScalar(0.75 + jatuh * 0.45);
+    }
+    if (emosi) { // bibir gemetar halus, tidak menangis keras
+      const gem = Math.sin(time * 26 + phase) * 0.06 + Math.sin(time * 17) * 0.04;
+      const m = this.mouths[mouth] as THREE.Object3D;
+      m.scale.set(1 + gem * 0.4, 1 + gem, 1);
+    }
 
     this.props.forEach((pr) => (pr.visible = false));
     if (o.hold) {
