@@ -171,13 +171,13 @@ function mobilSport(g: THREE.Object3D, x: number, z: number, warna = "#2e6fd8") 
   return grp;
 }
 function papanLangkah(g: THREE.Group) {
-  box(4.4, 2.7, 0.1, mat("#5c3a20", 0.7), -1.7, 3.9, -3.6, g);
+  box(4.4, 2.7, 0.1, mat("#5c3a20", 0.7), -1.7, 3.9, -3.52, g);
   const t = canvasTex(900, 540, (c, W, H) => {
     c.fillStyle = "#1f4a36"; c.fillRect(0, 0, W, H);
     c.fillStyle = "#eef4ea"; c.textAlign = "center"; c.font = "bold 96px Arial, sans-serif";
     c.fillText("1. SABAR", W / 2, 145); c.fillText("2. USAHA", W / 2, 295); c.fillText("3. DOA", W / 2, 445);
   });
-  mesh(new THREE.PlaneGeometry(4.15, 2.45), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), -1.7, 3.9, -3.53, g, false);
+  mesh(new THREE.PlaneGeometry(4.15, 2.45), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), -1.7, 3.9, -3.45, g, false);
 }
 
 export function createLamaranTahunBaru() {
@@ -721,7 +721,7 @@ export function createLamaranTahunBaru() {
     ]);
   validasiJarakAmanAdegan("beat8 papan langkah",
     [{ nama: "ibu", x: -2.8, z: -0.8 }, { nama: "roy", x: 1.0, z: 0 }, { nama: "laras", x: 3.0, z: -0.7 }],
-    [{ nama: "papan langkah", x: -1.7, z: -3.6, lebar: 4.4, dalam: 0.15 }, dinding]);
+    [{ nama: "papan langkah", x: -1.7, z: -3.52, lebar: 4.4, dalam: 0.15 }, dinding]);
   validasiJarakAmanAdegan("beat9 ayah pulang gerbang",
     [{ nama: "ibu", x: -2.8, z: -0.5 }, { nama: "roy", x: 0, z: 0.65 }, { nama: "ayah", x: 1.85, z: 0.45 }, { nama: "laras", x: -4.4, z: 0.1 }, { nama: "bimo", x: 4.2, z: -1.1 }, { nama: "sinta", x: -1.3, z: -1.9 }],
     [pagarLatar, spandukKiri, spandukKanan]);
