@@ -350,7 +350,7 @@ export function makePesawat(warna = "#f2f6fa", aksen = "#2e6fd8"): Kendaraan {
   // pintu pesawat berengsel di celah + tangga naik penumpang
   const pintuPesawat = makePintu({
     lebar: 1.02, tinggi: 2.15, jenis: "pesawat",
-    warna: "#eef4fa", aksen, arahBuka: 1, sudutMaks: 1.9, handleY: 1.1,
+    warna: "#cfe2f2", aksen, arahBuka: 1, sudutMaks: 1.9, handleY: 1.1,
   });
   pintuPesawat.pivot.position.set(3.82, 1.5, R - 0.16);
   pintuPesawat.pivot.rotation.y = Math.PI; // daun menutup ke -X, membuka keluar
@@ -1335,11 +1335,12 @@ export function makeBecak(warna = "#3a9a8a", aksen = "#e8b45a"): Kendaraan {
   box(0.85, 0.1, 1.6, gelap(), 1.55, 0.42, 0, root); // pijakan kaki penumpang
   box(0.1, 0.75, 1.6, cat, 1.95, 0.85, 0, root); // panel depan
   sph(0.11, mat("#fff3cf", 0.2, "#ffe9a8", 1.2), 2.02, 1.0, 0, root, 12).scale.x = 0.6;
-  const kanopi = mesh(new THREE.CylinderGeometry(1.0, 1.0, 1.75, 20, 1, true, Math.PI / 2, Math.PI),
-    mat(aksen, 0.85), 0.95, 1.92, 0, root);
-  kanopi.rotation.x = Math.PI / 2;
-  kanopi.scale.x = 0.78;
-  (kanopi.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+  const kanopiMat = mat(aksen, 0.85);
+  box(0.85, 0.07, 1.8, kanopiMat, 0.95, 2.52, 0, root);
+  const kanopiDepan = box(0.62, 0.07, 1.8, kanopiMat, 1.62, 2.34, 0, root);
+  kanopiDepan.rotation.z = -0.55;
+  const kanopiBelakang = box(0.62, 0.07, 1.8, kanopiMat, 0.28, 2.34, 0, root);
+  kanopiBelakang.rotation.z = 0.55;
   [-0.8, 0.8].forEach((z) => {
     tube([[0.35, 1.2, z], [0.35, 2.35, z]], 0.03, logam(), root, 3);
     tube([[1.6, 1.2, z], [1.6, 2.2, z]], 0.03, logam(), root, 3);

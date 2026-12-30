@@ -405,6 +405,7 @@ export function makeHP(actor: StudioActor, warnaCasing = "#2e4a6e"): HP {
   // telapak tangan kanan ada di elbows[1] (0,-0.36,0) r=0.085;
   // HP duduk di genggaman, layar menghadap aktor (+Z lokal siku)
   root.position.set(0, -0.4, 0.055);
+  root.scale.setScalar(1.18);
   root.rotation.x = 0.5;
   actor.elbows[1].add(root);
   box(0.19, 0.37, 0.03, mat(warnaCasing, 0.35, undefined, 1, 0.3), 0, 0, 0, root);
@@ -470,7 +471,7 @@ export function poseHP(actor: StudioActor, hp: HP, mode: ModeHP, t: number) {
     hp.setLayar("chat", (Math.sin(t * 0.9) * 0.5 + 0.5) * 0.85);
     hp.root.rotation.set(0.5, 0, 0);
     // tangan kanan memegang HP di depan dada, siku menekuk santai
-    poseTangan(actor, 1, titikAktor(actor, 0.16, 1.18, 0.42));
+    poseTangan(actor, 1, titikAktor(actor, 0.2, 1.22, 0.58));
     const geser = Math.sin(t * 2.6);
     hp.ibuJari.position.y = -0.06 + geser * 0.055;
     hp.ibuJari.rotation.x = -Math.max(0, geser) * 0.35;
@@ -514,7 +515,7 @@ export function poseHP(actor: StudioActor, hp: HP, mode: ModeHP, t: number) {
     hp.setLayar("kamera");
     hp.root.rotation.set(0.35, 0, 0.15);
     hp.ibuJari.position.y = -0.12;
-    poseTangan(actor, 1, titikAktor(actor, 0.44, 2.1, 0.95));
+    poseTangan(actor, 1, titikAktor(actor, 0.5, 2.25, 1.15));
     poseTangan(actor, 0, titikAktor(actor, -0.5, 1.35, 0.25));
     actor.arms[0].rotation.z = 0.9;
     actor.head.rotation.z = 0.16;

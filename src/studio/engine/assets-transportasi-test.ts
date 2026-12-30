@@ -719,7 +719,7 @@ export function createTransportasiTest(): TransportasiTest {
         siswa.root.position.set(-0.55, 0, 0.6);
         siswa.body.position.y = Math.sin(t * 2.1) * 0.015;
         if (u < 1.5) {
-          siswa.root.rotation.y = 2.35; // layar chat terlihat kamera
+          siswa.root.rotation.y = 2.75; // layar chat terlihat kamera dari belakang-samping
           siswa.root.position.set(-0.35, 0, 0.75);
           poseHP(siswa, hp, u < 0.75 ? "scroll" : "duaTangan", t);
           diam(teman, V3(1.35, 0, 0.2), -0.45, t, false);
