@@ -67,6 +67,7 @@ export const KONFIGURASI_FILM = {
     kendaraan: "21 entri: bus 20, kereta 8x30=240, kapal besar 500, pesawat 300/90/capung2, heli 2/8, tempur 1, roket 5, semua gerak 360",
     dunia: "alam, hewan, ikan per habitat, pasar ikan, bangunan+ pemerintahan, komplek rumah+jalan, tata surya, langit malam (assets/assets-dunia.ts)",
     kegiatan: "semua kegiatan + profesi suasana pas + suasana keramaian demo/antri",
+    efek: "26 efek bagus siap pakai (assets/efek-pustaka.ts KATALOG_EFEK + buatEfek(id, {intensitas, warna, skala})): lari-flash, kekuatan-super, teleport, petir, angin-kencang, gunung-meletus, ombak-kencang, mesin-waktu, perpindahan-waktu, terbang, api, es-beku, air-pusaran, tanah-retak, ledakan-lembut, portal, aura-kekuatan, slow-motion, hujan-deras, badai, salju, kabut, kembang-api, cahaya-penyembuh, perisai-energi, jurus-cahaya — parade uji assets/efek-parade-test.ts mode efek 52 detik",
     emosiGerakan: "preset emosi natural + katalog gerakan manusia data AI + preset emosi dalam orisinal (assets/preset-emosi.ts): takutDitinggal/sedihDalam/malu/marahDitahan/bahagiaHaru — pemicu kecil, diam membeku, detail benda bercerita, benda kesayangan, bisik polos, luluh; tunjukkan jangan jelaskan, jeda hening, close-up zoom wajah utuh, emosi naik bertahap; BARU teriakMenahanLukaTersedu (nine 2026-12-30): tahan luka diam -> TERIAK satu kalimat inti suara keras pecah punch-in wajah utuh -> runtuh tersedu-sedu bahu naik-turun air mata deras isak -> orang dewasa reaksi penuh memeluk mengelus",
   },
   jarakAman: {
@@ -122,4 +123,19 @@ export const PRESET_EKSPOR_PLATFORM = {
   tiktok: { rasio: "9:16", caption: "caption + hashtag trend sesuai adegan", kataTrend: "secukupnya jika dibutuhkan", safeZone: "hindari kanan bawah tombol interaksi" },
   facebookReels: { rasio: "9:16", judul: "judul jelas untuk penonton keluarga", cta: "share ke keluarga/teman", safeZone: "subtitle tengah-bawah aman" },
   semua: "tanpa watermark platform lain, satu master bersih, versi per platform hanya jika dibutuhkan",
+} as const;
+
+// Pustaka efek bagus (nine, 2026-12-30): tinggal pilih id, pasang
+// buatEfek(id) dari assets/efek-pustaka.ts, update(u, t) tiap frame.
+export const EFEK_FILM = {
+  jumlah: 26,
+  katalog: "assets/efek-pustaka.ts — KATALOG_EFEK (id, nama, kategori, kapan dipakai, aturan aman) + buatEfek(id, { warna, warna2, intensitas, skala, seed }) -> { group, update(u, t) } deterministik aman shard",
+  utama: ["lari-flash", "kekuatan-super", "teleport", "petir", "angin-kencang", "gunung-meletus", "ombak-kencang", "mesin-waktu", "perpindahan-waktu"],
+  tambahan: ["terbang", "api", "es-beku", "air-pusaran", "tanah-retak", "ledakan-lembut", "portal", "aura-kekuatan", "slow-motion", "hujan-deras", "badai", "salju", "kabut", "kembang-api", "cahaya-penyembuh", "perisai-energi", "jurus-cahaya"],
+  amanMata: "terang enak ditonton, TANPA latar merah/kuning jenuh (lava/api oranye-persik lembut), malam biru lembut + bulan bintang, kilat/ledakan dibatasi tidak menyilaukan",
+  antiTembus: "jarak-aman tetap berlaku: cincin/aura/perisai/kolom radius >= 0,8 m dari pusat karakter, petir dan sinar menyamping dari badan, partikel di sekitar tidak menembus wajah/badan secara kasar, barang angkatan di atas tangan tidak menembus kepala",
+  kamera: "zoom berani dracin ke pembicara tetap; adegan efek medium rapat wajah besar + efek utuh terlihat, wide hanya establishing singkat gunung/ombak/kembang api",
+  teks: "tanpa tulisan keterangan adegan; subtitle karaoke saja bila ada dialog; watermark kecil Dunia Bloxe di tengah",
+  bunyi: "efek bunyi mengikuti efek visual (whoosh, petir, ombak, portal, jurus), tanpa musik latar",
+  uji: "assets/efek-parade-test.ts mode render efek: 26 efek x 2 detik = 52 detik vertikal 720x1280 30fps Roy+Laras anti-kembar, render GitHub Actions 5 job paralel, komputer lokal dilarang render",
 } as const;

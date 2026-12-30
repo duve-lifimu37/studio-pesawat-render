@@ -9,6 +9,8 @@ import { createLamaranKursi, KURSI_BEATS } from "../src/studio/engine/lamaran-ku
 import { createLamaranNasi, NASI_BEATS } from "../src/studio/engine/lamaran-nasi-kotak";
 import { createLamaranTahunBaru, TB_BEATS } from "../src/studio/engine/lamaran-tahun-baru";
 import { createZoomBeraniTest, ZOOM_BEATS } from "../src/studio/engine/zoom-berani-test";
+// Pustaka efek lamaran: sumber utama di skill adegan_lamaran/assets/efek-pustaka.ts.
+import { createEfekParadeTest } from "../src/studio/engine/efek-parade-test";
 // Pustaka aset bangunan+50 profesi: sumber utama di skill adegan_lamaran/assets/, disalin ke engine untuk render.
 import { createPustakaTest } from "../src/studio/engine/assets-pustaka-test";
 // Pustaka motif baju: sumber utama di skill adegan_lamaran/assets/motif-baju.ts.
@@ -54,6 +56,26 @@ if (MODE === "antikembar") {
     idea: { number: 0 }, title: "Parade Anti-Kembar Lamaran (uji)", beats: [],
     duration: test.duration,
     frame(t: number): string { test.update(t); gl.renderer.render(test.scene, test.camera); return grab(); },
+    async makeScore() { return { rate: 48000, length: 0, channels: 2, duration: 0 }; },
+    scoreChunk(): string { return ""; },
+  };
+} else if (MODE === "efek") {
+  const film = createEfekParadeTest();
+  const ui = document.createElement("canvas");
+  ui.width = W; ui.height = H;
+  const overlay = ui.getContext("2d")!;
+  (window as any).__film = {
+    idea: { number: 0 }, title: "Parade Efek Lamaran — 26 Efek (Dunia Bloxe)", beats: [],
+    duration: film.duration,
+    frame(t: number): string {
+      film.update(t);
+      gl.renderer.render(film.scene, film.camera);
+      film.overlay(overlay, t);
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(gl.canvas, 0, 0, W, H);
+      ctx.drawImage(ui, 0, 0, W, H);
+      return out.toDataURL("image/jpeg", 0.9).split(",")[1];
+    },
     async makeScore() { return { rate: 48000, length: 0, channels: 2, duration: 0 }; },
     scoreChunk(): string { return ""; },
   };
