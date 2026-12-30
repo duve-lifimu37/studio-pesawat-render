@@ -393,11 +393,11 @@ export function createMotorTest(): MotorTest {
     const before = c.headGroup.children.length;
     addHair100({ head: c.headGroup } as never, id, color);
     const g = c.headGroup.children[before];
-    g.scale.setScalar(0.47 / 0.4);
-    g.position.y = -0.015;
+    g.scale.setScalar(1.13);
+    g.position.y = 0.03;
   };
   hairOn(driver, 1, "#17110f"); // #1 Buzz Cut di bawah helm, tidak tembus helm
-  hairOn(passenger, 8, "#35200f"); // #8 Pompadour Klasik
+  hairOn(passenger, 15, "#2a1a12"); // #15 Curtain Belah Tengah
   const DS = 0.78, PS = 0.74;
   driver.root.scale.setScalar(DS);
   passenger.root.scale.setScalar(PS);
@@ -484,7 +484,7 @@ export function createMotorTest(): MotorTest {
     const pLean = 0.03 * onBike;
     const holdRail = scooter.grabRails.map((g) => V3(g.x, g.y + 0.06, g.z)) as [THREE.Vector3, THREE.Vector3];
     const wave = smooth(clamp((t - 15.1) / 0.5));
-    const waveHand = V3(pPos.x + 0.15, 2.05 + Math.sin(t * 7) * 0.07, pPos.z + 0.42);
+    const waveHand = V3(pPos.x + 0.28, 2.1 + Math.sin(t * 7) * 0.07, pPos.z + 0.5);
     const handCam = V3(pPos.x + 0.05, 0.78, pPos.z + 0.36).lerp(holdRail[0], onBike).lerp(waveHand, wave);
     const handFar = V3(pPos.x + 0.05, 0.78, pPos.z - 0.36).lerp(holdRail[1], onBike);
     const footCam = V3(-0.9, 0.075, 1.08).lerp(scooter.pegs[0], onBike);
@@ -520,8 +520,8 @@ export function createMotorTest(): MotorTest {
     let cam: THREE.Vector3, look = focus.clone();
     if (t < 4.2) {
       const k = smooth(t / 4.2);
-      cam = V3(x + lerp(3.1, 2.4, k), lerp(2.05, 1.85, k), lerp(4.3, 3.6, k));
-      look = V3(x + 0.15, 1.55, 0.4);
+      cam = V3(x + lerp(2.2, 2.4, k), lerp(2.0, 1.85, k), lerp(6.4, 3.6, k));
+      look = V3(x - 0.35, 1.35, 0.4);
     } else if (t < 7.6) {
       cam = V3(x + 0.15, 1.6, 7.0);
       look = V3(x - 0.1, 1.2, 0.4);

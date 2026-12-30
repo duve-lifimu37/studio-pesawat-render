@@ -421,7 +421,11 @@ export class Character {
       g.add(cap(0.6, Math.PI * 0.44, [0, 0.07, -0.02], -0.16, [1.02, 1, 1.04], m));
       g.add(back(0.6, 1.2, Math.PI * 0.6, [0, 0.07, -0.02], [1.02, 1, 1.02], m));
       const strap = std("#17151a", 0.6);
-      for (const sx of [-1, 1]) g.add(mesh(new THREE.CapsuleGeometry(0.018, 0.5, 4, 8), strap, [sx * 0.44, -0.28, 0.14], [1, 1, 1], [0, 0, sx * 0.55]));
+      for (const sx of [-1, 1]) {
+        const st = mesh(new THREE.CapsuleGeometry(0.016, 0.3, 4, 8), strap, [sx * 0.43, -0.22, 0.1], [1, 1, 1], [0.25, 0, sx * 0.18]);
+        g.add(st);
+      }
+      g.add(ball(0.045, strap, [0, -0.43, 0.2], [1.3, 0.6, 0.8]));
       if (name === "red") {
         const t = labelTex(256, 128, "#d81f26", "#ffffff", ["PANTANG", "MUNDUR"], 48);
         const label = mesh(new THREE.CylinderGeometry(0.605, 0.622, 0.17, 24, 1, true, -0.5, 1.0), new THREE.MeshStandardMaterial({ map: t, roughness: 0.2 }), [0, 0.36, -0.08]);
