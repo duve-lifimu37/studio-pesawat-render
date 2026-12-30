@@ -185,7 +185,7 @@ export function makeSekolahSMA(): SekolahSMA {
   const park = new THREE.Group(); park.position.set(-8.8, 0, 2.2); g.add(park);
   const proof = box(3.2, 0.1, 6.4, mat("#cfd8dc", 0.5, undefined, 1, 0.4), 0, 2.7, 0, park); proof.rotation.z = 0.1;
   [[-1.4, -3], [1.4, -3], [-1.4, 3], [1.4, 3]].forEach(([x, z]) => cyl(0.06, 0.06, 2.7, blueD, x, 1.35, z, park, 8));
-  ["#159a7c", "#3a7ab8", "#7a8a99"].forEach((paint, i) => {
+  ["#2563c9", "#2563c9", "#2563c9"].forEach((paint, i) => {
     const sc = makeScooter(paint);
     sc.root.scale.setScalar(0.92);
     sc.root.position.set(-0.5 + (i % 2) * 1.0, 0, -2.1 + i * 2.0);

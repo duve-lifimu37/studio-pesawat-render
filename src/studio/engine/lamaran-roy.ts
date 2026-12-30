@@ -13,7 +13,8 @@ import { DEFAULT_FRIEND, DEFAULT_HERO, type Look } from "../catalog/looks";
 import { makeStudioActor, type StudioActor } from "./character";
 import { addHair100 } from "./hair100";
 import { cheer, clap, mourn, place, point, rest, talk, walk } from "./film";
-import { bubbleTree, makeRumah } from "./motor-rumah";
+import { bubbleTree, makeRumah, makeScooter } from "./motor-rumah";
+import { Character as LamaranCharacter } from "./lamaran-character";
 import { makeSekolahSMA } from "./sekolah-sma";
 import * as P from "./props";
 
@@ -352,6 +353,63 @@ export function createLamaranRoy() {
     if (k < 0.98) walk(a, t, 7.5, 0.5 * (1 - k * 0.4));
   };
 
+
+  // ---------- adegan motor penutup: motor BIRU, karakter basis skill lamaran ----------
+  // Cara bermotor yang baik (aturan skill lamaran): pengemudi duduk mundur pas
+  // di tengah jok tidak menempel setang, badan tegak santai lean kecil, siku
+  // menekuk dua tangan grip setang pas (target IK grip), kaki menekuk di
+  // floorboard; penumpang duduk penuh jok belakang pegang grab rail, kaki di
+  // peg; helm biru pas, rambut tidak tembus helm; dilarang tembus/melayang.
+  const scooter = makeScooter("#2563c9"); // motor BIRU saja
+  scooter.root.visible = false;
+  scene.add(scooter.root);
+  const riderRoy = new LamaranCharacter({ skin: "#c98052", hair: "#17110f", hairStyle: "none", outfit: "casual" });
+  const riderSinta = new LamaranCharacter({ skin: "#eaa878", hair: "#35200f", hairStyle: "none", outfit: "casual", female: true });
+  const hairOn = (c: LamaranCharacter, id: number, color: string) => {
+    const before = c.headGroup.children.length;
+    addHair100({ head: c.headGroup } as never, id, color);
+    const g = c.headGroup.children[before];
+    g.scale.setScalar(0.47 / 0.4); g.position.y = -0.015;
+  };
+  hairOn(riderRoy, 1, "#17110f");    // buzz di bawah helm
+  hairOn(riderSinta, 43, "#35200f"); // bob pendek di bawah helm
+  const DS = 0.78, PS = 0.74, HIP = 0.62;
+  riderRoy.root.scale.setScalar(DS); riderSinta.root.scale.setScalar(PS);
+  scooter.root.add(riderRoy.root, riderSinta.root);
+  const toLocal = (pt: THREE.Vector3, rootPos: THREE.Vector3, scale: number) => {
+    const d = pt.clone().sub(rootPos);
+    return new THREE.Vector3(-d.z / scale, d.y / scale, d.x / scale);
+  };
+  const handT = (pt: THREE.Vector3, rootPos: THREE.Vector3, scale: number, lean: number) => {
+    const l = toLocal(pt, rootPos, scale); l.y -= HIP;
+    const c = Math.cos(-lean), sn = Math.sin(-lean);
+    return [l.x, l.y * c - l.z * sn, l.y * sn + l.z * c] as [number, number, number];
+  };
+  const footT = (pt: THREE.Vector3, rootPos: THREE.Vector3, scale: number) => {
+    const l = toLocal(pt, rootPos, scale);
+    return [l.x, l.y, l.z] as [number, number, number];
+  };
+  const poseRiders = (t: number, dist: number) => {
+    const lean = 0.07;
+    const dPos = scooter.driverSeat, pPos = scooter.passengerSeat;
+    const grips = scooter.grips.map((g) => new THREE.Vector3(g.x - 0.01, g.y + 0.07, g.z));
+    riderRoy.pose({
+      p: [dPos.x, dPos.y + Math.sin(t * 2.2) * 0.006, dPos.z], ry: Math.PI / 2, hipY: HIP, lean,
+      l: handT(grips[1], dPos, DS, lean), r: handT(grips[0], dPos, DS, lean),
+      lf: footT(scooter.floorboards[1], dPos, DS), rf: footT(scooter.floorboards[0], dPos, DS),
+      head: [0.02, Math.sin(t * 0.9) * 0.04, 0], mouth: "grin", helmet: "blue",
+    }, t);
+    const rails = scooter.grabRails.map((g) => new THREE.Vector3(g.x, g.y + 0.06, g.z));
+    riderSinta.pose({
+      p: [pPos.x, pPos.y + Math.sin(t * 2.5 + 1.3) * 0.006, pPos.z], ry: Math.PI / 2, hipY: HIP, lean: 0.03,
+      l: handT(rails[1], pPos, PS, 0.03), r: handT(rails[0], pPos, PS, 0.03),
+      lf: footT(scooter.pegs[1], pPos, PS), rf: footT(scooter.pegs[0], pPos, PS),
+      head: [0, 0.35, 0], mouth: "grin", helmet: "blue",
+    }, t);
+    scooter.update(dist, 0.8, t);
+    scooter.kickstand.rotation.x = -1.15;
+  };
+
   // kamera dracin: 3 shot per beat, push-in halus, potongan cepat
   type Shot = { pos: V3; look: V3 };
   const CAM: Shot[][] = [
@@ -373,6 +431,7 @@ export function createLamaranRoy() {
     const beat = Math.min(10, Math.floor(t / 8));
     const u = t - beat * 8;
     sekolah.root.visible = beat === 0 || beat === 10;
+    scooter.root.visible = false;
     lapanganExtra.visible = beat === 10;
     sets.forEach((s, i) => { if (s) s.visible = i === beat; });
     sekolah.update(t);
@@ -506,6 +565,15 @@ export function createLamaranRoy() {
           else if (i % 2) cheer(a, t, i); else clap(a, t, i * 1.7);
         });
         royBox.g.visible = true; holdRight(roy, t); roy.face("happy");
+        if (u >= 5.3) {
+          // penutup: Roy + Sinta naik motor biru melintas halaman sekolah,
+          // keluarga melambai; pose duduk mundur pas (lihat poseRiders)
+          roy.root.visible = false; sinta.root.visible = false;
+          scooter.root.visible = true;
+          const mx = lerp(-5.2, 5.2, smooth(clamp((u - 5.3) / 2.7)));
+          scooter.root.position.set(mx, 0, 2.7);
+          poseRiders(t, mx + 5.2);
+        }
         break;
       }
     }
