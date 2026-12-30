@@ -117,3 +117,20 @@ Tiap beat 8 detik dibagi 2–3 shot, potongan keras tiap ±2–4 detik:
   antar tempat. Tiap beat/shot tempat berbeda masuk akal, framing vertikal
   rapat, close-up reaksi wajah, push-in dialog penting, potongan ±2 detik,
   tempo cepat cliffhanger terasa, cahaya cerah bersih mengkilap.
+
+## Karakter naik motor + latar rumah (referensi acara.mp4, 2026-12-30)
+
+- Aset orisinal di `src/studio/engine/motor-rumah.ts`: `makeScooter`
+  (bebek/skuter retro tosca, jok panjang, perisai kaki krem, lampu bulat,
+  spion, knalpot perak, grip/pijakan/footpeg terdefinisi), `makeHelmet`
+  (helm terbuka tanpa tulisan), `makeRumah` (krem, genteng cokelat tanah
+  lembut bukan merah jenuh, jendela bingkai putih, teras, pagar besi hijau
+  pilar krem, halaman ubin, pohon bulat), `createMotorTest` klip uji 16 dtk.
+- Pose naik motor: duduk di jok, IK dua tulang tangan ke grip setang pas
+  tidak melayang, penumpang pegang pinggang, kaki menekuk di pijakan,
+  badan condong ke depan, roda berputar = jarak/radius, miring halus,
+  getaran mesin halus, asap knalpot, berhenti: standar samping turun +
+  kaki kamera-side turun ke tanah, penumpang melambai.
+- Kamera dracin: close-up tracking push-in, side tracking rumah lewat,
+  rear 3/4, front tracking, stop push-in di depan gerbang. Full film,
+  tanpa tulisan adegan, tanpa musik latar, efek bunyi motor per adegan.

@@ -13,7 +13,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const SHARD = Number(process.env.SHARD || 0);
 const SHARDS = Number(process.env.SHARDS || 5);
 const FPS = Number(process.env.FPS || 30);
-const DURATION = 88;
+const MODE = process.env.MODE || "film";
+const DURATION = MODE === "motor" ? 16 : 88;
 const TOTAL = FPS * DURATION;
 const per = Math.ceil(TOTAL / SHARDS);
 const start = SHARD * per;
@@ -41,7 +42,10 @@ await page.setViewport({ width: 760, height: 1340 });
 page.on("pageerror", (e) => console.log("[pageerror]", e.message));
 page.on("console", (m) => { if (m.type() === "error") console.log("[console]", m.text()); });
 
-const url = "file://" + path.join(here, "index.html") + (idea ? `?idea=${encodeURIComponent(idea)}` : "");
+const qs = new URLSearchParams();
+if (MODE !== "film") qs.set("mode", MODE);
+if (idea) qs.set("idea", idea);
+const url = "file://" + path.join(here, "index.html") + (qs.toString() ? `?${qs}` : "");
 await page.goto(url, { waitUntil: "load", timeout: 60000 });
 await page.waitForFunction(() => window.__ready === true, { timeout: 60000 });
 const info = await page.evaluate(() => ({ number: window.__film.idea.number, title: window.__film.title, beats: window.__film.beats.length }));
@@ -53,7 +57,12 @@ fs.mkdirSync("frames", { recursive: true });
 // Shard 0 also extracts the soundtrack + dialogue beats for the merge job.
 if (SHARD === 0) {
   const beats = await page.evaluate(() => window.__film.beats);
-  fs.writeFileSync("out/beats.json", JSON.stringify({ idea: info.number, title: info.title, beats }, null, 2));
+  fs.writeFileSync("out/beats.json", JSON.stringify({ idea: info.number, title: info.title, mode: MODE, beats }, null, 2));
+  if (MODE === "motor") {
+    fs.writeFileSync("out/score.f32", Buffer.alloc(0));
+    fs.writeFileSync("out/score.json", JSON.stringify({ rate: 48000, length: 0, channels: 2, duration: 0 }));
+    console.log("mode motor: tanpa skor/dialog, efek bunyi motor dibuat di merge");
+  } else {
   const meta = await page.evaluate(() => window.__film.makeScore());
   console.log("score:", JSON.stringify(meta));
   const fd = fs.openSync("out/score.f32", "w");
@@ -65,6 +74,7 @@ if (SHARD === 0) {
   fs.closeSync(fd);
   fs.writeFileSync("out/score.json", JSON.stringify(meta));
   console.log("score written:", fs.statSync("out/score.f32").size, "bytes");
+  }
 }
 
 for (let i = start; i < end; i++) {

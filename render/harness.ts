@@ -1,6 +1,9 @@
 // Headless render harness: exposes the Studio Pesawat film engine to Puppeteer.
 // Bundled with esbuild in GitHub Actions; runs only inside the CI browser.
+// Mode bawaan: Film 88 Detik. Mode "motor": klip uji 16 detik karakter naik
+// motor di depan latar rumah (motor-rumah.ts), full film tanpa overlay teks.
 import { createFilm, DEFAULT_FILM, type FilmSpec } from "../src/studio/engine/film";
+import { createMotorTest } from "../src/studio/engine/motor-rumah";
 import { DEFAULT_FRIEND, DEFAULT_HERO, DEFAULT_VILLAIN } from "../src/studio/catalog/looks";
 import { professionByName } from "../src/studio/catalog/professions";
 import { ideaNumber } from "../src/studio/catalog/stories";
@@ -9,6 +12,7 @@ import { FILM_SECONDS } from "../src/studio/catalog/stories";
 import { createRenderer } from "../src/components/gl";
 
 const params = new URLSearchParams(location.search);
+const MODE = params.get("mode") || "film";
 // Ide bawaan render ini: "Satpam Patroli dan Kunci yang Hilang"
 // (plot 26, pola referensi kedua). Tokoh: Dodi, Bu Sari, Pak RT.
 const LORONG_IDEA = ideaNumber(26, professionByName("Satpam").id, 0);
@@ -20,62 +24,86 @@ const host = document.getElementById("stage")!;
 host.style.width = `${W}px`;
 host.style.height = `${H}px`;
 const gl = createRenderer(host);
-const spec: FilmSpec = {
-  ...DEFAULT_FILM,
-  idea,
-  hero: { ...DEFAULT_HERO, name: "Dodi", outfit: "seragam", top: "#2e6fd8", bottom: "#26304a", hat: "polisi", hairStyle: 0, hairColor: 0, skin: 1, tool: "senter" },
-  friend: { ...DEFAULT_FRIEND, name: "Bu Sari", outfit: "dress", top: "#f0568a", bottom: "#8a2f5e", hairStyle: 26, hairColor: 1, skin: 0, tool: "none" },
-  villain: { ...DEFAULT_VILLAIN, name: "Pak RT", outfit: "kemeja", top: "#2e9a6a", bottom: "#4a4f66", hat: "peci", hairStyle: 4, hairColor: 11, skin: 2, tool: "none", glasses: true, mustache: true },
-};
-const film = createFilm(gl.renderer, spec);
-film.setSize(W, H);
+gl.renderer.setSize(W, H, false);
 
-const ui = document.createElement("canvas");
-ui.width = W;
-ui.height = H;
-const overlay = ui.getContext("2d")!;
 const out = document.createElement("canvas");
 out.width = W;
 out.height = H;
 const ctx = out.getContext("2d")!;
-
-let score: AudioBuffer | null = null;
-
-(window as any).__film = {
-  idea: film.idea,
-  title: film.idea.title,
-  beats: film.beats.map((b) => ({ caption: b.caption, speaker: b.speaker, line: b.line, action: b.action })),
-  duration: FILM_SECONDS,
-  /** Render one frame at time t (seconds) and return a JPEG data URL payload. */
-  frame(t: number): string {
-    film.render(t);
-    film.overlay(overlay, t);
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, W, H);
-    ctx.drawImage(gl.canvas, 0, 0, W, H);
-    ctx.drawImage(ui, 0, 0, W, H);
-    return out.toDataURL("image/jpeg", 0.87).split(",")[1];
-  },
-  /** Synthesise the original soundtrack; returns metadata, samples via scoreChunk. */
-  async makeScore() {
-    score = await renderScore(film.beats, spec.idea);
-    return { rate: score.sampleRate, length: score.length, channels: score.numberOfChannels, duration: score.duration };
-  },
-  /** Interleaved stereo float32 samples [offset, offset+count) as base64. */
-  scoreChunk(offset: number, count: number): string {
-    if (!score) throw new Error("score not rendered yet");
-    const n = Math.min(count, score.length - offset);
-    const buf = new Float32Array(n * 2);
-    const L = score.getChannelData(0);
-    const R = score.numberOfChannels > 1 ? score.getChannelData(1) : L;
-    for (let i = 0; i < n; i++) {
-      buf[i * 2] = L[offset + i];
-      buf[i * 2 + 1] = R[offset + i];
-    }
-    const bytes = new Uint8Array(buf.buffer);
-    let s = "";
-    for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
-    return btoa(s);
-  },
+const grab = () => {
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(gl.canvas, 0, 0, W, H);
+  return out.toDataURL("image/jpeg", 0.9).split(",")[1];
 };
+
+if (MODE === "motor") {
+  const test = createMotorTest();
+  (window as any).__film = {
+    idea: { number: 0 },
+    title: "Karakter Naik Motor — Latar Rumah (uji)",
+    beats: [],
+    duration: test.duration,
+    frame(t: number): string {
+      test.update(t);
+      gl.renderer.render(test.scene, test.camera);
+      return grab();
+    },
+    async makeScore() {
+      return { rate: 48000, length: 0, channels: 2, duration: 0 };
+    },
+    scoreChunk(): string {
+      return "";
+    },
+  };
+} else {
+  const spec: FilmSpec = {
+    ...DEFAULT_FILM,
+    idea,
+    hero: { ...DEFAULT_HERO, name: "Dodi", outfit: "seragam", top: "#2e6fd8", bottom: "#26304a", hat: "polisi", hairStyle: 0, hairColor: 0, skin: 1, tool: "senter" },
+    friend: { ...DEFAULT_FRIEND, name: "Bu Sari", outfit: "dress", top: "#f0568a", bottom: "#8a2f5e", hairStyle: 26, hairColor: 1, skin: 0, tool: "none" },
+    villain: { ...DEFAULT_VILLAIN, name: "Pak RT", outfit: "kemeja", top: "#2e9a6a", bottom: "#4a4f66", hat: "peci", hairStyle: 4, hairColor: 11, skin: 2, tool: "none", glasses: true, mustache: true },
+  };
+  const film = createFilm(gl.renderer, spec);
+  film.setSize(W, H);
+  const ui = document.createElement("canvas");
+  ui.width = W;
+  ui.height = H;
+  const overlay = ui.getContext("2d")!;
+  let score: AudioBuffer | null = null;
+  (window as any).__film = {
+    idea: film.idea,
+    title: film.idea.title,
+    beats: film.beats.map((b) => ({ caption: b.caption, speaker: b.speaker, line: b.line, action: b.action })),
+    duration: FILM_SECONDS,
+    frame(t: number): string {
+      film.render(t);
+      film.overlay(overlay, t);
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(gl.canvas, 0, 0, W, H);
+      ctx.drawImage(ui, 0, 0, W, H);
+      return out.toDataURL("image/jpeg", 0.87).split(",")[1];
+    },
+    async makeScore() {
+      score = await renderScore(film.beats, spec.idea);
+      return { rate: score.sampleRate, length: score.length, channels: score.numberOfChannels, duration: score.duration };
+    },
+    scoreChunk(offset: number, count: number): string {
+      if (!score) throw new Error("score not rendered yet");
+      const n = Math.min(count, score.length - offset);
+      const buf = new Float32Array(n * 2);
+      const L = score.getChannelData(0);
+      const R = score.numberOfChannels > 1 ? score.getChannelData(1) : L;
+      for (let i = 0; i < n; i++) {
+        buf[i * 2] = L[offset + i];
+        buf[i * 2 + 1] = R[offset + i];
+      }
+      const bytes = new Uint8Array(buf.buffer);
+      let s = "";
+      for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
+      return btoa(s);
+    },
+  };
+}
 (window as any).__ready = true;

@@ -11,6 +11,21 @@ sort -t- -k2 -n concat.txt -o concat.txt
 cat concat.txt
 ffmpeg -y -f concat -safe 0 -i concat.txt -c copy final/video.mp4
 
+# Mode klip uji motor (16 detik): efek bunyi motor saja, tanpa dialog/musik.
+if [ "${MODE:-film}" = "motor" ]; then
+  python3 render/make-motor-sfx.py
+  ffmpeg -y -i final/sfx.wav -af "loudnorm=I=-14:TP=-1:LRA=11,aresample=48000" -ar 48000 -t 16 -c:a pcm_s16le final/audio.wav
+  OUT="final/karakter-motor-rumah-uji-vertikal-30fps.mp4"
+  ffmpeg -y -i final/video.mp4 -i final/audio.wav \
+    -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -ar 48000 -ac 2 \
+    -movflags +faststart -t 16 "$OUT"
+  ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,channels \
+    -of default=noprint_wrappers=1 "$OUT"
+  ls -la final
+  echo "FINAL_FILE=$OUT" >> "$GITHUB_ENV"
+  exit 0
+fi
+
 # 2) Efek bunyi aksi di dalam video, disesuaikan adegan per beat
 python3 render/make-sfx.py
 

@@ -9,6 +9,10 @@ on:
         description: "Nomor ide Film 88 Detik (kosong = ide bawaan studio)"
         required: false
         default: ""
+      mode:
+        description: "film = Film 88 Detik, motor = klip uji karakter naik motor 16 detik"
+        required: false
+        default: "film"
 
 permissions:
   contents: write
@@ -27,6 +31,7 @@ jobs:
       SHARDS: "5"
       FPS: "30"
       IDEA: ${{ inputs.idea }}
+      MODE: ${{ inputs.mode }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -58,6 +63,8 @@ jobs:
     needs: shard
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      MODE: ${{ inputs.mode }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
