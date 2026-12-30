@@ -183,7 +183,7 @@ function papanLangkah(g: THREE.Group) {
 export function createLamaranTahunBaru() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#2a4a7a"); // malam biru lembut
-  scene.fog = new THREE.Fog("#3a5a8a", 18, 48); // latar melunak sinematik
+  scene.fog = new THREE.Fog("#3a5a8a", 26, 62); // latar melunak sinematik
   scene.add(new THREE.HemisphereLight("#bcd4ff", "#5a4a3a", 1.05));
   const moon = new THREE.DirectionalLight("#d8e8ff", 1.15);
   moon.position.set(-7, 13, 9); moon.castShadow = true;
@@ -216,7 +216,7 @@ export function createLamaranTahunBaru() {
   P.sofa(ruang, 1.8, -2.75, "#3a8a8a", 0, 3.0); // sofa+meja di luar footprint aktor
   P.table(ruang, 1.7, -1.55, 1.8, 0.9, 0.8, mat("#8a5a34", 0.7));
   sets[2] = kotaMalam("PASAR MALAM");                   // usaha warung
-  P.cart(sets[2], 0.2, -1.5, "makanan"); // gerobak warung di belakang Roy, tidak menembus siapa pun
+  P.cart(sets[2], -0.9, -2.2, "makanan"); // gerobak warung di belakang Roy, tidak menembus siapa pun
   sets[3] = kotaMalam("PASAR MALAM");                   // gagal hujan
   const hujan: THREE.Mesh[] = [];
   for (let i = 0; i < 90; i++) { const d = cyl(0.012, 0.012, 0.34, mat("#9ec8e8", 0.3), 0, -10, 0, sets[3], 5); d.castShadow = false; hujan.push(d); }
@@ -340,7 +340,7 @@ export function createLamaranTahunBaru() {
   // two-shot vh >= 3,75 dan hanya bila dua wajah utuh masuk.
   interface ShotPembicara { t0: number; t1: number; x: number; hy: number; z: number; vh: [number, number]; yaw: number; siapa: string }
   const KEPALA = 1.99; // hipY 0,9 + 1,09 berdiri
-  const KEPALA_DUDUK = 1.93; // hipY 0,84 kasur + 1,09
+  const KEPALA_DUDUK = 1.87; // hipY 0,78 kasur + 1,09
   const SHOT_PEMBICARA: ShotPembicara[] = [
     // Beat 0 hook keramaian padat: wide singkat Roy di tengah arus,
     // lalu single penuh tiap pembicara keinginan.
@@ -349,7 +349,7 @@ export function createLamaranTahunBaru() {
     { t0: 3.9, t1: 5.85, x: -4.1, hy: KEPALA, z: -0.9, vh: [2.5, 2.34], yaw: 0.38, siapa: "bimo bicara mobil sport" },
     { t0: 5.85, t1: 8, x: 3.3, hy: KEPALA, z: -0.7, vh: [2.5, 2.34], yaw: -0.35, siapa: "sinta bicara rumah" },
     // Beat 1 foto diturunkan: Ibu+foto, Ibu, Roy bisik, reaksi Laras, Roy, Ibu.
-    { t0: 8, t1: 9.0, x: -2.15, hy: 2.45, z: -3.0, vh: [3.95, 3.8], yaw: 0.2, siapa: "ibu menurunkan foto" },
+    { t0: 8, t1: 9.0, x: -2.15, hy: 2.3, z: -3.0, vh: [3.6, 3.45], yaw: 0.2, siapa: "ibu menurunkan foto" },
     { t0: 9.0, t1: 9.6, x: -2.75, hy: KEPALA, z: -3.05, vh: [2.5, 2.42], yaw: 0.42, siapa: "ibu reaksi" },
     { t0: 9.6, t1: 12.2, x: 0.4, hy: KEPALA, z: 0.3, vh: [2.5, 2.3], yaw: -0.18, siapa: "roy bicara mau ayah" },
     { t0: 12.2, t1: 13.5, x: 2.7, hy: KEPALA, z: -0.6, vh: [2.45, 2.34], yaw: -0.38, siapa: "laras reaksi sedih" },
@@ -399,10 +399,10 @@ export function createLamaranTahunBaru() {
     { t0: 79.7, t1: 81.8, x: 0, hy: KEPALA, z: 0.65, vh: [2.45, 2.3], yaw: 0.02, siapa: "roy kaget+sorak" },
     // Beat 10 penutup: Roy bicara, Ayah+Ibu reaksi, Laras CTA,
     // wide kelompok akhir semua wajah utuh (loop).
-    { t0: 81.8, t1: 84.5, x: 0, hy: KEPALA, z: 0.45, vh: [2.5, 2.34], yaw: 0.02, siapa: "roy bicara hadiah terbaik" },
-    { t0: 84.5, t1: 85.0, x: 1.18, hy: KEPALA, z: -0.4, vh: [2.5, 2.44], yaw: -0.05, siapa: "ayah reaksi haru" },
-    { t0: 85.0, t1: 87.2, x: -1.18, hy: KEPALA, z: -0.4, vh: [2.5, 2.36], yaw: 0.1, siapa: "laras bicara CTA" },
-    { t0: 87.2, t1: 88.01, x: 0, hy: 1.75, z: 0, vh: [13.6, 13.2], yaw: 0, siapa: "wide kelompok penutup" },
+    { t0: 81.8, t1: 84.5, x: -0.65, hy: KEPALA, z: 0.55, vh: [2.5, 2.34], yaw: 0.02, siapa: "roy bicara hadiah terbaik" },
+    { t0: 84.5, t1: 85.0, x: 0, hy: KEPALA, z: -0.85, vh: [2.5, 2.44], yaw: -0.05, siapa: "ayah reaksi haru" },
+    { t0: 85.0, t1: 87.2, x: 0.65, hy: KEPALA, z: 0.55, vh: [2.5, 2.36], yaw: 0.1, siapa: "laras bicara CTA" },
+    { t0: 87.2, t1: 88.01, x: 0, hy: 1.75, z: 0, vh: [11.2, 10.9], yaw: 0, siapa: "wide kelompok penutup" },
   ];
 
   const update = (t: number) => {
@@ -432,7 +432,7 @@ export function createLamaranTahunBaru() {
     // pembicara. Saat single, keramaian hanya lane belakang.
     const keramaianBelakang = (list: typeof keramaian, tt: number) => {
       updateKeramaian(list, tt);
-      list.forEach((o) => { if (o.lane >= 2) o.c.root.visible = false; });
+      list.forEach((o) => { if (o.lane >= 3) o.c.root.visible = false; });
     };
     switch (beat) {
       case 0: { // HOOK keramaian padat + premis + kontras keinginan
@@ -452,11 +452,11 @@ export function createLamaranTahunBaru() {
       }
       case 1: { // pemicu kecil: Ibu menurunkan foto, Roy membeku; bisik mau Ayah
         const turun = smooth(clamp((u - 0.6) / 2.2));
-        foto.position.y = lerp(3.25, 2.72, turun);
+        foto.position.y = lerp(3.0, 2.45, turun);
         foto.rotation.z = turun * 0.06;
         // Ibu berdiri di samping foto, tangan kiri memegang tepi
         // bingkai (permukaan), badan tidak masuk dinding/foto.
-        P0(ibu, -2.75, -3.05, 0.35, { mouth: "smile", talk: 0, l: [0.62, 1.42, -0.28], r: [-0.44, 0.08, 0.14], head: [0.08, 0.25, 0] }, t);
+        P0(ibu, -2.75, -3.05, 0.35, { mouth: "smile", talk: 0, l: [0.62, 1.25, -0.28], r: [-0.44, 0.08, 0.14], head: [0.08, 0.25, 0] }, t);
         if (u < 1.6) P0(roy, 0.4, 0.3, -0.35, { // membeku menatap foto
           mouth: "flat", alis: "sedih", emosi: "takutDitinggal", head: [0.1, -0.3, 0.05],
           l: [0.34, 0.3, 0.24], r: [-0.44, -0.02, 0.08],
@@ -489,7 +489,7 @@ export function createLamaranTahunBaru() {
         talk(laras, -1.9, 0.1, 0.4, t, { mouth: "o", alis: "kaget" });
         P0(roy, 0.8, 0.65, -0.3, {
           ekspresi: "gugupBerkeringat", mouth: "o", alis: "kaget", lean: 0.24,
-          l: [0.34, 0.28, 0.55], r: [-0.34, 0.28, 0.55], head: [0.3, 0.1, 0], // telapak di atas tas
+          l: [0.45, 0.28, 0.5], r: [-0.05, 0.28, 0.55], head: [0.3, 0.1, 0], // dua telapak di permukaan atas tas
         }, t);
         tas.visible = true; tas.position.set(0.8, 0.58, 1.32); tas.rotation.y = -0.3; // celah dari dada, tangan di permukaan atas
         P0(bimo, 3.3, -0.7, -0.55, { mouth: "flat", alis: "sedih" }, t);
@@ -530,8 +530,8 @@ export function createLamaranTahunBaru() {
         const isak = fase === "tersedu" ? Math.abs(Math.sin(t * 5.6)) : fase === "dipeluk" ? Math.abs(Math.sin(t * 5.6)) * Math.max(0, 1 - (t - 60.4) / 2.4) : 0;
         const gemetar = fase === "teriak" ? Math.sin(t * 29) * 0.013 : Math.sin(t * 21) * 0.007;
         P0(roy, -0.58, -0.42, 0.1, {
-          p: [-0.58 + gemetar, isak * 0.035, -0.42], hipY: 0.84 + isak * 0.028, // duduk di atas kasur lebar, bahu naik-turun tersedu
-          lf: [0.17, 0.07, 0.48], rf: [-0.17, 0.07, 0.48],
+          p: [-0.58 + gemetar, isak * 0.035, -0.42], hipY: 0.78 + isak * 0.028, // duduk di atas kasur lebar, bahu naik-turun tersedu
+          lf: [0.17, 0.07, 0.4], rf: [-0.17, 0.07, 0.4],
           l: [0.3, 0.16 + isak * 0.03, 0.46], r: [-0.3, 0.16 + isak * 0.03, 0.46], // genggam sisi jaket, bukan masuk jaket
           lean: fase === "teriak" ? 0.05 : 0.22,
           ekspresi: fase === "diam" ? "sedih" : undefined, // manual: ekspresi menangis menimpa alis marah+mulut teriak
@@ -545,11 +545,11 @@ export function createLamaranTahunBaru() {
             : [0.36 + isak * 0.07, Math.sin(t * 0.7) * 0.05, 0.07], // menunduk tersedu
         }, t);
         jaket.visible = true; jaket.scale.setScalar(0.62);
-        jaket.position.set(-0.53 + gemetar, 1.06 + isak * 0.03, 0.08); jaket.rotation.y = 0.1; // celah kecil dari dada Roy
+        jaket.position.set(-0.53 + gemetar, 1.0 + isak * 0.03, 0.08); jaket.rotation.y = 0.1; // celah kecil dari dada Roy
         // Ibu: kaget saat Roy teriak, lalu luluh memeluk mengelus.
         const elus = Math.sin(t * 2.6) * 0.035;
         P0(ibu, 0.58, -0.42, -0.16, {
-          hipY: 0.84, lf: [0.17, 0.07, 0.48], rf: [-0.17, 0.07, 0.48],
+          hipY: 0.78, lf: [0.17, 0.07, 0.4], rf: [-0.17, 0.07, 0.4],
           // Tangan kanan mengelus PERMUKAAN sisi kepala/bahu Roy
           // (target lama -0,86 masuk ke dalam kepala Roy).
           r: [-0.6 + elus * 0.5, 1.02 + elus, 0.2], l: [0.34, 0.14, 0.36],
@@ -590,7 +590,7 @@ export function createLamaranTahunBaru() {
           l: [0.5, 0.4, 0.3], r: [-0.25, 0.4, 0.45], head: [0.14, -0.2, 0],
         }, t);
         P0(laras, -4.4, 0.1, 0.65, { ekspresi: "maluMerona", p: [-4.4, Math.abs(Math.sin(t * 6 + 1.2)) * 0.1, 0.1], l: [0.5, 0.7, 0.2], r: [-0.5, 0.7, 0.2] }, t);
-        cheer(bimo, 4.2, -1.1, -0.6, t, 2.0);
+        cheer(bimo, 4.6, -1.6, -0.6, t, 2.0);
         cheer(sinta, -1.3, -1.9, 0.3, t, 2.8);
         break;
       }
@@ -600,8 +600,8 @@ export function createLamaranTahunBaru() {
         // 0,85 m (jarak nyata 1,45 m): kepala tidak saling masuk
         // seperti barisan lama 0,7 m.
         const row: [Aktor, number, number][] = [
-          [nenek, -3.54, -0.4], [ibu, -2.36, 0.45], [laras, -1.18, -0.4], [roy, 0, 0.45],
-          [ayah, 1.18, -0.4], [sinta, 2.36, 0.45], [bimo, 3.54, -0.4],
+          [nenek, -2.5, -0.85], [ibu, -1.25, -0.85], [ayah, 0, -0.85], [sinta, 1.25, -0.85], [bimo, 2.5, -0.85],
+          [roy, -0.65, 0.55], [laras, 0.65, 0.55],
         ];
         row.forEach(([a, x, z], i) => {
           if (a === bimo) P0(bimo, x, z, 0.1, { ekspresi: "tertawa", p: [x, Math.abs(Math.sin(t * 6 + 2)) * 0.12, z], l: [0.55, 0.85, 0.12], r: [-0.55, 0.85, 0.12] }, t);
@@ -697,7 +697,7 @@ export function createLamaranTahunBaru() {
     [{ nama: "foto keluarga", x: -1.55, z: -3.55, lebar: 1.7, dalam: 0.1 }, { nama: "sofa", x: 1.8, z: -2.75, lebar: 3.25, dalam: 0.9 }, { nama: "meja", x: 1.7, z: -1.55, lebar: 1.8, dalam: 0.9 }, dinding]);
   validasiJarakAmanAdegan("beat2 warung",
     [{ nama: "ibu", x: -2.5, z: -0.5 }, { nama: "roy", x: 0.2, z: 0.55 }, { nama: "laras", x: 2.7, z: -0.4 }, { nama: "nenek", x: -4.3, z: 0.7 }],
-    [{ nama: "gerobak warung", x: 0.2, z: -1.5, lebar: 2.3, dalam: 1.1 }, pagarLatar, spandukKiri, spandukKanan]);
+    [{ nama: "gerobak warung", x: -0.9, z: -2.2, lebar: 2.3, dalam: 1.1 }, pagarLatar, spandukKiri, spandukKanan]);
   validasiJarakAmanAdegan("beat3 hujan tabungan",
     [{ nama: "laras", x: -1.9, z: 0.1 }, { nama: "roy", x: 0.8, z: 0.65 }, { nama: "bimo", x: 3.3, z: -0.7 }],
     [{ nama: "tas tabungan", x: 0.8, z: 1.32, lebar: 0.66, dalam: 0.3 }, pagarLatar],
@@ -723,14 +723,14 @@ export function createLamaranTahunBaru() {
     [{ nama: "ibu", x: -2.8, z: -0.8 }, { nama: "roy", x: 1.0, z: 0 }, { nama: "laras", x: 3.0, z: -0.7 }],
     [{ nama: "papan langkah", x: -1.7, z: -3.52, lebar: 4.4, dalam: 0.15 }, dinding]);
   validasiJarakAmanAdegan("beat9 ayah pulang gerbang",
-    [{ nama: "ibu", x: -2.8, z: -0.5 }, { nama: "roy", x: 0, z: 0.65 }, { nama: "ayah", x: 1.85, z: 0.45 }, { nama: "laras", x: -4.4, z: 0.1 }, { nama: "bimo", x: 4.2, z: -1.1 }, { nama: "sinta", x: -1.3, z: -1.9 }],
+    [{ nama: "ibu", x: -2.8, z: -0.5 }, { nama: "roy", x: 0, z: 0.65 }, { nama: "ayah", x: 1.85, z: 0.45 }, { nama: "laras", x: -4.4, z: 0.1 }, { nama: "bimo", x: 4.6, z: -1.6 }, { nama: "sinta", x: -1.3, z: -1.9 }],
     [pagarLatar, spandukKiri, spandukKanan]);
   validasiJarakAmanAdegan("beat10 barisan penutup",
-    [{ nama: "nenek", x: -3.54, z: -0.4 }, { nama: "ibu", x: -2.36, z: 0.45 }, { nama: "laras", x: -1.18, z: -0.4 }, { nama: "roy", x: 0, z: 0.45 }, { nama: "ayah", x: 1.18, z: -0.4 }, { nama: "sinta", x: 2.36, z: 0.45 }, { nama: "bimo", x: 3.54, z: -0.4 }],
+    [{ nama: "nenek", x: -2.5, z: -0.85 }, { nama: "ibu", x: -1.25, z: -0.85 }, { nama: "ayah", x: 0, z: -0.85 }, { nama: "sinta", x: 1.25, z: -0.85 }, { nama: "bimo", x: 2.5, z: -0.85 }, { nama: "roy", x: -0.65, z: 0.55 }, { nama: "laras", x: 0.65, z: 0.55 }],
     [pagarLatar, spandukKiri, spandukKanan]);
   // Titik kontak berisiko: tangan Ibu di permukaan kepala Roy,
   // jaket pelukan diberi celah dari dada.
-  validasiTanganKontak("tangan ibu mengelus roy", [-0.02, 1.86, -0.22], [-0.58, 1.93, -0.42], 0.53);
+  validasiTanganKontak("tangan ibu mengelus roy", [-0.02, 1.8, -0.22], [-0.58, 1.87, -0.42], 0.53);
   validasiPropertiPelukan("jaket ayah dipeluk roy", 0.5, 0.07);
 
   update(0);

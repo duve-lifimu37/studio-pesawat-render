@@ -25,7 +25,7 @@
 // - Jalur/lane terpisah per arah+kedalaman supaya tidak tembus;
 //   JARAK AMAN (nine 2026-12-30, assets/jarak-aman.ts): satu
 //   lane kecepatan SAMA + slot berjarak tetap >= 1,32 m (tidak
-//   ada menyusul menembus), lane z -2,9/-1,9/1,9/2,9 terpisah
+//   ada menyusul menembus), lane z -4,8/-3,6/-2,4/2,2 terpisah
 //   >= 1,0 m dari zona pemeran utama (z -0,9..0,9); fase
 //   langkah dan arah pandang beda-beda; jalan
 //   manusia normal kepala-badan-kaki searah, lengan berayun
@@ -56,8 +56,8 @@ export interface OrangKeramaian { c: Character; motif: number; lane: number; ara
 // supaya pejalan tidak pernah menembus pemeran. Lane depan
 // hanya untuk wide establishing; saat single pembicara lane
 // depan disembunyikan pemanggil supaya tidak menutup wajah.
-export const LANE_Z_KERAMAIAN = [-2.9, -1.9, 1.9, 2.9];
-const LANE_SKALA = [0.92, 0.97, 1.0, 1.05];
+export const LANE_Z_KERAMAIAN = [-4.8, -3.6, -2.4, 2.2]; // dz antar lane 1,2 m > diameter kepala 1,06 m
+const LANE_SKALA = [0.85, 0.9, 0.95, 1.02];
 // Kecepatan SAMA per lane (beda antar lane): orang dalam satu
 // lane tidak pernah menyusul, slot tetap = tidak tembus.
 const LANE_SPEED = [0.62, 0.78, 0.7, 0.86];

@@ -72,7 +72,7 @@ export const KONFIGURASI_FILM = {
   jarakAman: {
     aturan: "MENGIKAT (nine 2026-12-30): dilarang tembus antar karakter, karakter-objek/properti, karakter-latar/bangunan/perabot, objek-objek — semua dilarang tembus (assets/jarak-aman.ts)",
     antarKarakter: "jarak pusat >= 1,28 m (kepala lebar 1,05 m + celah); duduk samping/pelukan rapat >= 1,12 m hanya bila dinyatakan sebagai kontak berisiko, tangan di permukaan bahu/punggung/kepala bukan masuk badan",
-    keramaian: "satu lane kecepatan sama + slot tetap >= 1,32 m tidak menyusul menembus; lane z -2,9/-1,9/1,9/2,9 terpisah >= 1,0 m dari zona pemeran; lane depan hanya wide establishing",
+    keramaian: "satu lane kecepatan sama + slot tetap >= 1,32 m tidak menyusul menembus; lane z -4,8/-3,6/-2,4/2,2 terpisah >= 1,0 m dari zona pemeran; lane depan hanya wide establishing",
     objekLatar: "badan karakter tidak masuk kotak perabot/bangunan/pagar/pohon/kendaraan; kontak disengaja (duduk kasur/kursi/jok) dinyatakan eksplisit per pasangan; perabot cukup lebar (kasur dua orang 2,7 m + bantal/selimut terpisah)",
     properti: "properti dipeluk/dipegang celah kecil dari dada, tangan menggenggam sisi/tepi permukaan properti bukan di dalam kotak; tangan kontak menempel permukaan sasaran tidak masuk tidak melayang",
     validasi: "WAJIB sebelum render: daftar pasangan kontak berisiko + posisi pemeran/kotak objek per adegan, validasiJarakAmanAdegan() throw = render ditolak/diperbaiki; sesudah render cek frame zoom titik kontak (pelukan kasur, keramaian, gerbang, warung, terminal)",
