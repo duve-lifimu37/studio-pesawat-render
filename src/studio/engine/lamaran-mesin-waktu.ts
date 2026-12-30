@@ -372,15 +372,15 @@ export function createLamaranMesinWaktu() {
     const isak = Math.abs(Math.sin(t * 5.4));
     // Nadia miring ditopang: badan rebah, kepala terangkat jelas
     // dari jalanan di pangkuan Roy (kepala ~y0,78).
-    P0(nadia, 0.78, -0.05, 2.35, {
-      p: [0.78, 0.06, -0.05], rx: -0.85, hipY: 0.42, lean: -0.12,
+    P0(nadia, 0.72, 0.05, 0.18, {
+      p: [0.72, 0.04, 0.05], rx: -0.48, hipY: 0.4, lean: -0.18,
       lf: [0.16, 0.06, 0.78], rf: [-0.16, 0.06, 0.72],
       l: [0.4, 0.02, 0.42], r: [-0.38, 0.1, 0.36],
       mouth: bicaraNadia ? "open" : "flat", talk: bicaraNadia ? 0.7 : 0,
       ekspresi: mataTertutup > 0.7 ? "tidur" : "menangis",
       alis: "sedih", hidung: "kerut", emosi: "sedihDalam",
       tear: true, lids: 0.25 + mataTertutup * 0.75,
-      head: [0.18, -0.35, 0.22],
+      head: [0.28, -0.3, 0.24],
     }, t);
     // Roy berlutut di samping, badan condong ke Nadia.
     P0(roy, -0.12, 0.58, 1.15, {
@@ -436,7 +436,7 @@ export function createLamaranMesinWaktu() {
     { t0: 9.4, t1: 10.6, x: 0.6, hy: 1.8, z: -0.4, vh: [4.6, 4.2], yaw: 0.05, siapa: "motor ngebut makin dekat" },
     { t0: 10.6, t1: 12.0, x: -1.7, hy: K, z: 1.9, vh: [2.45, 2.22], yaw: 0.45, siapa: "roy TERIAK nadia jangan tangan meraih" },
     { t0: 12.0, t1: 13.4, x: 0.35, hy: 1.15, z: 0.25, vh: [3.7, 3.4], yaw: 0.4, low: 0.25, siapa: "nadia terbaring roy berlutut menopang" },
-    { t0: 13.4, t1: 16.8, x: 0.42, hy: 1.0, z: 0.15, vh: [2.85, 2.5], yaw: 0.55, low: 0.4, siapa: "low angle wajah nadia tolong aku mata tertutup" },
+    { t0: 13.4, t1: 16.8, x: 0.55, hy: 1.12, z: 0.1, vh: [3.3, 2.95], yaw: 0.3, low: 0.3, siapa: "low angle wajah nadia tolong aku mata tertutup" },
     { t0: 16.8, t1: 20, x: -0.12, hy: 1.45, z: 0.58, vh: [2.55, 2.28], yaw: 0.85, low: 0.2, siapa: "roy menangis bangun jangan tinggalkan" },
     { t0: 20, t1: 23, x: -1.25, hy: 1.62, z: -0.72, vh: [2.6, 2.3], yaw: 0.15, siapa: "kursi masa depan tertunduk menangis" },
     { t0: 23, t1: 26.2, x: -1.25, hy: 1.68, z: -0.72, vh: [2.5, 2.32], yaw: 0.12, siapa: "roy sekali lagi tekad bangkit" },
