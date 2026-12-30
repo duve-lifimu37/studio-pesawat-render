@@ -65,7 +65,7 @@ export interface Spec {
   female?: boolean;
   glasses?: boolean;
   mustache?: boolean;
-  freckles?: boolean;
+  freckles?: boolean; // wajah bersih: jangan aktifkan (tanpa jerawat)
   peci?: boolean;
   pins?: boolean;
   scale?: number;
@@ -575,7 +575,7 @@ export class Character {
 export function makeCast() {
   const mk = (s: Spec) => new Character(s);
   return {
-    hero: mk({ skin: "#d98a57", hair: "#17131a", hairStyle: "swoop", outfit: "green", freckles: true }),
+    hero: mk({ skin: "#d98a57", hair: "#17131a", hairStyle: "swoop", outfit: "green", freckles: false }),
     girl: mk({ skin: "#eaa878", hair: "#1b1114", hairStyle: "long", outfit: "kebayaG", female: true, pins: true, scale: 0.98 }),
     papa: mk({ skin: "#bd7046", hair: "#5d5558", hairStyle: "gray", outfit: "maroon", glasses: true, mustache: true, scale: 1.04 }),
     friend: mk({ skin: "#bd7147", hair: "#2d1812", hairStyle: "curly", outfit: "plaid" }),

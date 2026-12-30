@@ -1,6 +1,6 @@
 // ============================================================
 // KLIP UJI PARADE MOTIF BAJU — SKILL ADEGAN LAMARAN (sumber utama)
-// 20 detik vertikal: 5 adegan x 6 karakter lamaran, motif baju
+// 24 detik vertikal: 6 adegan x 6 pemeran ASLI lamaran, motif baju
 // SEMUA BERBEDA dalam satu adegan (30 dari 65 motif diperlihatkan),
 // rambut/skin/outfit berganti-ganti. Full film tanpa tulisan adegan,
 // tanpa musik latar. Disalin ke repo render
@@ -19,8 +19,22 @@ export interface MotifTest {
   update: (t: number) => void;
 }
 
-const SKIN = ["#eaa878", "#d98a57", "#c98052", "#b86e44", "#f0c098", "#a86a42"];
-const RAMBUT: Spec["hairStyle"][] = ["swoop", "long", "curly", "bun", "short", "hijab"];
+// Pemeran ASLI skill lamaran persis makeCast (skin+rambut sudah bagus,
+// jangan redesign): hero/girl/papa/friend/mom/mc/aunt/cousin/sis/uncle.
+// Satu-satunya penyesuaian: freckles hero dimatikan (wajah bersih
+// tanpa jerawat), look asli tidak diubah.
+const PEMERAN_ASLI: Spec[] = [
+  { skin: "#d98a57", hair: "#17131a", hairStyle: "swoop", outfit: "green", freckles: false },
+  { skin: "#eaa878", hair: "#1b1114", hairStyle: "long", outfit: "kebayaG", female: true, pins: true, scale: 0.98 },
+  { skin: "#bd7046", hair: "#5d5558", hairStyle: "gray", outfit: "maroon", glasses: true, mustache: true, scale: 1.04 },
+  { skin: "#bd7147", hair: "#2d1812", hairStyle: "curly", outfit: "plaid" },
+  { skin: "#c27a4e", hair: "#1c1215", hairStyle: "bun", outfit: "kebayaM", female: true, scale: 0.97 },
+  { skin: "#b86e44", hair: "#1b1214", hairStyle: "curly", outfit: "brown", mustache: true, peci: true },
+  { skin: "#d28c5c", hair: "#222", hairStyle: "hijab", outfit: "mustard", female: true, scale: 0.95 },
+  { skin: "#c98052", hair: "#19131a", hairStyle: "curly", outfit: "navy", scale: 0.94 },
+  { skin: "#d4905f", hair: "#24151a", hairStyle: "bun", outfit: "kebayaC", female: true, scale: 0.95 },
+  { skin: "#b06a42", hair: "#1b1214", hairStyle: "short", outfit: "brown", peci: true },
+];
 // Outfit disesuaikan: cowok celana panjang, cewek rok/kebaya —
 // tidak ada lagi karakter tanpa celana/rok (kaki tembus pandang).
 const OUTFIT_COWOK = ["green", "plaid", "navy", "jacket", "maroon", "brown"];
@@ -32,6 +46,7 @@ const ADEGAN: number[][] = [
   [5, 15, 27, 39, 51, 22],   // songket, sakura, houndstooth, rajut, ankara, hawaii
   [3, 16, 28, 40, 52, 23],   // kawung, dress floral, argyle, renda, aztec, ceri
   [12, 17, 29, 41, 53, 60],  // brokat, liberty, chevron, velvet, nordik, streetwear
+  [4, 18, 30, 42, 54, 64],   // close-up wajah pemeran asli lamaran, bersih tanpa jerawat
 ];
 
 export function createMotifTest(): MotifTest {
@@ -75,15 +90,16 @@ export function createMotifTest(): MotifTest {
     const aktor = motifs.map((motif, i) => {
       const cewek = i % 2 === 1;
       const hijab = MOTIF_BAJU[motif - 1].target === "hijab";
+      // Pemeran asli lamaran bergilir; motif hijab memakai aunt (hijab asli).
+      const asli = hijab
+        ? PEMERAN_ASLI[6]
+        : PEMERAN_ASLI[(i + ai * 3) % PEMERAN_ASLI.length];
+      const cewekAsli = !!asli.female;
       const c = new Character({
-        skin: SKIN[(i + ai) % SKIN.length],
-        hair: ["#17131a", "#2d1812", "#4a2d1a", "#1b1114", "#5d5558", "#24151a"][(i + ai * 2) % 6],
-        hairStyle: hijab ? "hijab" : RAMBUT[(i + ai) % RAMBUT.length],
-        outfit: (cewek || hijab)
+        ...asli,
+        outfit: cewekAsli
           ? OUTFIT_CEWEK[(i + ai) % OUTFIT_CEWEK.length]
           : OUTFIT_COWOK[(i + ai) % OUTFIT_COWOK.length],
-        female: cewek || hijab,
-        scale: 0.96 + (i % 3) * 0.04,
       });
       const x = -2.85 + i * 1.14;
       const z = i % 2 ? 1.15 : 0.1;
@@ -119,8 +135,14 @@ export function createMotifTest(): MotifTest {
         applyMotifBaju(a.c, a.motif);
       }
       const geser = Math.sin(u * Math.PI);
-      camera.position.set(Math.sin(u * Math.PI * 2) * 0.7, 2.5 - geser * 0.25, 15.6 - geser * 1.4);
-      camera.lookAt(0, 0.95, 0.3);
+      if (ai === ADEGAN.length - 1) {
+        // adegan terakhir: close-up wajah pemeran asli lamaran
+        camera.position.set(Math.sin(u * Math.PI * 2) * 0.5, 2.0 - geser * 0.15, 8.6 - geser * 0.9);
+        camera.lookAt(0, 1.3, 0.6);
+      } else {
+        camera.position.set(Math.sin(u * Math.PI * 2) * 0.7, 2.5 - geser * 0.25, 15.6 - geser * 1.4);
+        camera.lookAt(0, 0.95, 0.3);
+      }
     },
   };
 }
