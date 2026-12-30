@@ -41,6 +41,10 @@ export interface Kursi {
   hadap: number;
   skala: number;
   peran: "sopir" | "penumpang" | "pilot" | "masinis" | "pengayuh" | "nakhoda";
+  /** grup bagian rangkaian (gerbong) untuk gerak rel melengkung */
+  bagian?: THREE.Group;
+  /** titik duduk lokal terhadap bagian */
+  dudukBagian?: THREE.Vector3;
 }
 
 export interface Kendaraan {
@@ -211,11 +215,14 @@ export function dudukkan(actor: StudioActor, kendaraan: Kendaraan, kursiIdx: num
   resetPose(actor);
   actor.body.rotation.x = -0.06; // sandar santai
   // posisi root: pantat (y lokal badan 0.95) tepat di permukaan jok
-  const rootLokal = kursi.duduk.clone();
+  const basis = kursi.bagian ?? kendaraan.root;
+  const dudukLokal = kursi.dudukBagian ?? kursi.duduk;
+  const rootLokal = dudukLokal.clone();
   rootLokal.y -= 0.95 * s;
-  const posDunia = kendaraan.root.localToWorld(rootLokal.clone());
+  basis.updateWorldMatrix(true, false);
+  const posDunia = basis.localToWorld(rootLokal.clone());
   const qKend = new THREE.Quaternion();
-  kendaraan.root.getWorldQuaternion(qKend);
+  basis.getWorldQuaternion(qKend);
   const qAktor = qKend.multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), kursi.hadap));
   if (actor.root.parent) {
     actor.root.position.copy(actor.root.parent.worldToLocal(posDunia.clone()));
@@ -232,11 +239,11 @@ export function dudukkan(actor: StudioActor, kendaraan: Kendaraan, kursiIdx: num
   const kanan = V3(Math.cos(kursi.hadap), 0, -Math.sin(kursi.hadap));
   [0, 1].forEach((i) => {
     const sisi = i === 0 ? -1 : 1;
-    const kakiLokal = kursi.duduk.clone()
+    const kakiLokal = dudukLokal.clone()
       .add(maju.clone().multiplyScalar(0.46))
       .add(kanan.clone().multiplyScalar(sisi * 0.18));
     kakiLokal.y = kursi.lantaiY + 0.07 * s;
-    poseKaki(actor, i as 0 | 1, kendaraan.root.localToWorld(kakiLokal));
+    poseKaki(actor, i as 0 | 1, basis.localToWorld(kakiLokal));
   });
   const tangan = opsi.tangan ?? (kursi.peran === "sopir" || kursi.peran === "pilot" || kursi.peran === "masinis" || kursi.peran === "nakhoda"
     ? "setir" : "pangku");
@@ -246,7 +253,7 @@ export function dudukkan(actor: StudioActor, kendaraan: Kendaraan, kursiIdx: num
     poseTangan(actor, 1, kendaraan.setirGrip[1].getWorldPosition(new THREE.Vector3()));
   } else if (tangan === "pegangan" && kendaraan.pegangan.length) {
     const p = kendaraan.pegangan[opsi.peganganIdx ?? 0];
-    poseTangan(actor, 1, kendaraan.root.localToWorld(p.clone()));
+    poseTangan(actor, 1, basis.localToWorld(p.clone()));
     poseTangan(actor, 0, titikAktor(actor, -0.2, 1.04, 0.36));
   } else if (tangan === "sandar") {
     poseTangan(actor, 0, titikAktor(actor, -0.46, 1.02, 0.08));
@@ -857,7 +864,7 @@ export function makeBus(warna = "#3a9a8a", aksen = "#e8f0f4"): Kendaraan {
   const roda: THREE.Group[] = [];
   const rodaDepan: THREE.Group[] = [];
   const cat = catMat(warna), catAksen = catMat(aksen);
-  const P = 7.6, L = 2.55, T = 3.35, lantaiY = 0.62;
+  const P = 9.4, L = 2.55, T = 3.35, lantaiY = 0.62; // bus muat 20 penumpang + sopir
 
   box(P, 1.15, L, cat, 0, 1.05, 0, root); // bodi bawah
   box(P, 0.34, L + 0.04, catAksen, 0, 0.62, 0, root); // garis bawah
@@ -887,13 +894,13 @@ export function makeBus(warna = "#3a9a8a", aksen = "#e8f0f4"): Kendaraan {
     lebar: 1.15, tinggi: 2.45, jenis: "lipat",
     warna: aksen, aksen: warna, arahBuka: 1, handleY: 1.15,
   });
-  pintuBus.pivot.position.set(3.72, 0.5, L / 2);
+  pintuBus.pivot.position.set(4.62, 0.5, L / 2);
   pintuBus.pivot.rotation.y = Math.PI;
   root.add(pintuBus.pivot);
   pintu.push(pintuBus);
   [0.18, 0.4].forEach((y, i) =>
-    box(0.95, 0.09, 0.42, gelap(), 3.15, y, L / 2 + 0.12 - i * 0.1, root));
-  tube([[3.62, 0.55, L / 2 + 0.28], [3.62, 1.9, L / 2 + 0.28]], 0.035, logam(), root, 3);
+    box(0.95, 0.09, 0.42, gelap(), 4.0, y, L / 2 + 0.12 - i * 0.1, root));
+  tube([[4.5, 0.55, L / 2 + 0.28], [4.5, 1.9, L / 2 + 0.28]], 0.035, logam(), root, 3);
 
   // ---------- INTERIOR BUS ----------
   const interior = new THREE.Group();
@@ -910,9 +917,9 @@ export function makeBus(warna = "#3a9a8a", aksen = "#e8f0f4"): Kendaraan {
     void gantung;
     pegangan.push(V3(x, 2.42, 0));
   }
-  // kursi penumpang 2+2 empat baris
-  for (let baris = 0; baris < 4; baris++) {
-    const x = 1.55 - baris * 1.35;
+  // kursi penumpang 2+2 LIMA baris = 20 penumpang duduk
+  for (let baris = 0; baris < 5; baris++) {
+    const x = 2.1 - baris * 1.28;
     [-0.88, -0.32, 0.32, 0.88].forEach((z) => {
       const k = makeKursiKendaraan("#35708a", "#8ac8d8", 0.52);
       k.position.set(x, lantaiY + 0.04, z);
@@ -924,17 +931,17 @@ export function makeBus(warna = "#3a9a8a", aksen = "#e8f0f4"): Kendaraan {
     });
   }
   const bangkuBelakang = makeBangku("#35708a", 2.1);
-  bangkuBelakang.position.set(-3.35, lantaiY + 0.04, 0);
-  interior.add(bangkuBelakang);
+  bangkuBelakang.position.set(-4.15, lantaiY + 0.04, 0);
+  interior.add(bangkuBelakang); // bangku cadangan, kapasitas terdaftar 20
   // sopir + setir + dashboard + kotak tarif
   const kursiSopir = makeKursiKendaraan("#33404e", "#5a6a7e", 0.72);
-  kursiSopir.position.set(3.0, lantaiY + 0.04, 0.72);
+  kursiSopir.position.set(3.85, lantaiY + 0.04, 0.72);
   interior.add(kursiSopir);
-  kursi.unshift({ duduk: V3(3.0, lantaiY + 0.68, 0.72), lantaiY: lantaiY + 0.04, hadap: Math.PI / 2, skala: 0.66, peran: "sopir" });
-  box(0.55, 0.5, 2.2, mat("#3a3f48", 0.7), 3.62, 1.45, 0, interior);
-  box(0.4, 0.85, 0.45, mat("#e8b45a", 0.65), 3.35, 1.05, -0.15, interior); // kotak tarif
+  kursi.unshift({ duduk: V3(3.85, lantaiY + 0.68, 0.72), lantaiY: lantaiY + 0.04, hadap: Math.PI / 2, skala: 0.66, peran: "sopir" });
+  box(0.55, 0.5, 2.2, mat("#3a3f48", 0.7), 4.45, 1.45, 0, interior);
+  box(0.4, 0.85, 0.45, mat("#e8b45a", 0.65), 4.15, 1.05, -0.15, interior); // kotak tarif
   const setirGrup = new THREE.Group();
-  setirGrup.position.set(3.38, 1.62, 0.72);
+  setirGrup.position.set(4.22, 1.62, 0.72);
   setirGrup.rotation.z = -0.5;
   interior.add(setirGrup);
   const lingkar = mesh(new THREE.TorusGeometry(0.36, 0.045, 10, 30), gelap(), 0, 0, 0, setirGrup);
@@ -955,8 +962,8 @@ export function makeBus(warna = "#3a9a8a", aksen = "#e8f0f4"): Kendaraan {
     roda.push(w);
     if (depan) rodaDepan.push(kemudi);
   };
-  pasangRoda(2.65, L / 2 - 0.15, true); pasangRoda(2.65, -(L / 2 - 0.15), true);
-  pasangRoda(-2.65, L / 2 - 0.15, false); pasangRoda(-2.65, -(L / 2 - 0.15), false);
+  pasangRoda(3.4, L / 2 - 0.15, true); pasangRoda(3.4, -(L / 2 - 0.15), true);
+  pasangRoda(-3.4, L / 2 - 0.15, false); pasangRoda(-3.4, -(L / 2 - 0.15), false);
 
   return {
     root, nama: "Bus", pintu, kursi, roda,
@@ -988,7 +995,7 @@ export function makeRel(panjangRel = 26) {
   return g;
 }
 
-export function makeKereta(warna = "#3a7ab0", aksen = "#e8eef4"): Kendaraan {
+export function makeKereta(warna = "#3a7ab0", aksen = "#e8eef4", jumlahGerbong = 8): Kendaraan { // total 8 gerbong x 30 = 240 penumpang + masinis
   const root = new THREE.Group();
   const kulit = new THREE.Group();
   root.add(kulit);
@@ -998,86 +1005,109 @@ export function makeKereta(warna = "#3a7ab0", aksen = "#e8eef4"): Kendaraan {
   const cat = catMat(warna), catAksen = catMat(aksen);
   const lantaiY = 1.05, L = 2.7, T = 3.55;
 
-  const bogie = (x: number) => {
-    box(1.9, 0.32, 2.0, gelap(), x, 0.55, 0, root);
+  const bogie = (x: number, parent: THREE.Object3D = root) => {
+    box(1.9, 0.32, 2.0, gelap(), x, 0.55, 0, parent);
     [-0.62, 0.62].forEach((dx) => [-0.75, 0.75].forEach((z) => {
       const w = rodaKendaraan(0.4, 0.18, "#5a606c");
       w.position.set(x + dx, 0.4, z);
-      root.add(w);
+      parent.add(w);
       roda.push(w);
     }));
   };
-  // ---- gerbong penumpang x -4.4..4.4 ----
-  box(8.8, 0.95, L, cat, 0, 1.5, 0, root); // bodi bawah
-  box(8.8, 0.3, L + 0.04, catAksen, 0, 1.12, 0, root);
-  const atap = cyl(L / 2, L / 2, 8.8, catAksen, 0, T - 0.55, 0, kulit, 24);
-  atap.rotation.z = Math.PI / 2;
-  atap.scale.set(1, 1, 0.42);
-  box(8.8, 0.55, L, cat, 0, T - 0.55, 0, kulit); // panel atas sisi kamera
-  box(0.16, T - 1.0, L, cat, 4.4, (T + 1.0) / 2, 0, root);
-  box(0.16, T - 1.0, L, cat, -4.4, (T + 1.0) / 2, 0, root);
-  // jendela besar berderet + pilar
-  for (let i = 0; i < 6; i++) {
-    const x = 2.9 - i * 1.16;
-    box(0.95, 1.1, 0.06, kacaMat("#bfe4f8", 0.6), x, 2.5, L / 2 + 0.01, kulit);
-    box(0.95, 1.1, 0.06, kacaMat("#bfe4f8", 0.6), x, 2.5, -(L / 2 + 0.01), root);
-    box(0.16, 1.2, 0.09, cat, x + 0.56, 2.5, L / 2, kulit);
-    box(0.16, 1.2, 0.09, cat, x + 0.56, 2.5, -L / 2, root);
-  }
-  // pintu geser kedua ujung sisi kamera + seberang
-  [3.85, -3.85].forEach((x) => {
-    [1, -1].forEach((s) => {
-      const p = makePintu({
-        lebar: 1.05, tinggi: 2.3, jenis: "geser",
-        warna: aksen, aksen: warna, handleY: 1.15,
+  const bagianRangkaian: { grup: THREE.Group; jarak: number }[] = [];
+  const kulitGerbong: THREE.Group[] = [];
+  for (let gi = 0; gi < jumlahGerbong; gi++) {
+    const ox = -gi * 13.1;
+    const gerbong = new THREE.Group();
+    gerbong.position.x = ox;
+    root.add(gerbong);
+    const kulitG = new THREE.Group();
+    gerbong.add(kulitG);
+    kulitGerbong.push(kulitG);
+    bagianRangkaian.push({ grup: gerbong, jarak: -ox });
+    // ---- gerbong penumpang x -4.4..4.4 ----
+    box(12.4, 0.95, L, cat, 0, 1.5, 0, gerbong); // bodi bawah
+    box(12.4, 0.3, L + 0.04, catAksen, 0, 1.12, 0, gerbong);
+    const atap = cyl(L / 2, L / 2, 12.4, catAksen, 0, T - 0.55, 0, kulit, 24);
+    atap.rotation.z = Math.PI / 2;
+    atap.scale.set(1, 1, 0.42);
+    box(12.4, 0.55, L, cat, 0, T - 0.55, 0, kulitG); // panel atas sisi kamera
+    box(0.16, T - 1.0, L, cat, 4.4, (T + 1.0) / 2, 0, gerbong);
+    box(0.16, T - 1.0, L, cat, -4.4, (T + 1.0) / 2, 0, gerbong);
+    // jendela besar berderet + pilar
+    for (let i = 0; i < 9; i++) {
+      const x = 4.7 - i * 1.16;
+      box(0.95, 1.1, 0.06, kacaMat("#bfe4f8", 0.6), x, 2.5, L / 2 + 0.01, kulitG);
+      box(0.95, 1.1, 0.06, kacaMat("#bfe4f8", 0.6), x, 2.5, -(L / 2 + 0.01), gerbong);
+      box(0.16, 1.2, 0.09, cat, x + 0.56, 2.5, L / 2, kulitG);
+      box(0.16, 1.2, 0.09, cat, x + 0.56, 2.5, -L / 2, gerbong);
+    }
+    // pintu geser kedua ujung sisi kamera + seberang
+    [5.55, -5.55].forEach((x) => {
+      [1, -1].forEach((s) => {
+        const p = makePintu({
+          lebar: 1.05, tinggi: 2.3, jenis: "geser",
+          warna: aksen, aksen: warna, handleY: 1.15,
+        });
+        p.pivot.position.set(x - 0.52, lantaiY, s * (L / 2 + 0.04));
+        if (s < 0) p.pivot.rotation.y = Math.PI;
+        gerbong.add(p.pivot);
+        pintu.push(p);
       });
-      p.pivot.position.set(x - 0.52, lantaiY, s * (L / 2 + 0.04));
-      if (s < 0) p.pivot.rotation.y = Math.PI;
-      root.add(p.pivot);
-      pintu.push(p);
+      // tangga naik peron
+      [0.35, 0.68].forEach((y) => box(1.0, 0.09, 0.4, gelap(), x, y, L / 2 + 0.22, gerbong));
     });
-    // tangga naik peron
-    [0.35, 0.68].forEach((y) => box(1.0, 0.09, 0.4, gelap(), x, y, L / 2 + 0.22, root));
-  });
-  bogie(3.2); bogie(-3.2);
-  // sambungan ke lokomotif
-  box(0.7, 0.24, 0.5, gelap(), 4.75, 0.95, 0, root);
+    bogie(4.7, gerbong); bogie(-4.7, gerbong);
+    // sambungan ke lokomotif
+    box(0.9, 0.24, 0.5, gelap(), 6.55, 0.95, 0, gerbong);
 
-  // ---------- INTERIOR GERBONG ----------
-  const interior = new THREE.Group();
-  root.add(interior);
-  box(8.6, 0.08, L - 0.25, mat("#6a7a86", 0.95), 0, lantaiY, 0, interior);
-  box(8.6, 0.04, 0.7, mat("#2e5a8a", 0.95), 0, lantaiY + 0.05, 0, interior);
-  // rak bagasi atas + koper warna-warni + lampu
-  [-1, 1].forEach((s) => {
-    box(7.4, 0.07, 0.72, logam(), 0, 3.08, s * 0.92, interior);
-    const warnaKoper = ["#c86a8a", "#5a9a6a", "#e8b45a", "#7ab0d8"];
-    for (let i = 0; i < 4; i++)
-      box(0.62, 0.42, 0.5, mat(warnaKoper[(i + (s > 0 ? 1 : 0)) % 4], 0.8),
-        -2.7 + i * 1.75, 3.33, s * 0.92, interior);
-    box(7.4, 0.06, 0.2, mat("#fff6dc", 0.3, "#ffedb8", 1.4), 0, 3.32, s * 0.4, interior);
-  });
-  // kursi berhadapan: pasangan hadap depan + hadap belakang + meja
-  const pasangan = (xTengah: number) => {
-    [-0.85, 0.85].forEach((z) => {
-      const depan = makeKursiKendaraan("#2e6a96", "#7ab0d8", 0.78);
-      depan.position.set(xTengah - 0.75, lantaiY + 0.04, z);
-      interior.add(depan);
-      kursi.push({ duduk: V3(xTengah - 0.75, lantaiY + 0.68, z), lantaiY: lantaiY + 0.04, hadap: Math.PI / 2, skala: 0.65, peran: "penumpang" });
-      const belakangK = makeKursiKendaraan("#2e6a96", "#7ab0d8", 0.78);
-      belakangK.position.set(xTengah + 0.75, lantaiY + 0.04, z);
-      belakangK.rotation.y = Math.PI;
-      interior.add(belakangK);
-      kursi.push({ duduk: V3(xTengah + 0.75, lantaiY + 0.68, z), lantaiY: lantaiY + 0.04, hadap: -Math.PI / 2, skala: 0.65, peran: "penumpang" });
-      box(0.85, 0.06, 0.72, mat("#e8eef4", 0.6), xTengah, lantaiY + 0.82, z, interior);
-      box(0.08, 0.78, 0.08, gelap(), xTengah, lantaiY + 0.42, z, interior);
+    // ---------- INTERIOR GERBONG ----------
+    const interiorG = new THREE.Group();
+    gerbong.add(interiorG);
+    box(12.2, 0.08, L - 0.25, mat("#6a7a86", 0.95), 0, lantaiY, 0, interiorG);
+    box(12.2, 0.04, 0.7, mat("#2e5a8a", 0.95), 0, lantaiY + 0.05, 0, interiorG);
+    // rak bagasi atas + koper warna-warni + lampu
+    [-1, 1].forEach((s) => {
+      box(10.8, 0.07, 0.72, logam(), 0, 3.08, s * 0.92, interiorG);
+      const warnaKoper = ["#c86a8a", "#5a9a6a", "#e8b45a", "#7ab0d8"];
+      for (let i = 0; i < 6; i++)
+        box(0.62, 0.42, 0.5, mat(warnaKoper[(i + (s > 0 ? 1 : 0)) % 4], 0.8),
+          -4.4 + i * 1.75, 3.33, s * 0.92, interiorG);
+      box(10.8, 0.06, 0.2, mat("#fff6dc", 0.3, "#ffedb8", 1.4), 0, 3.32, s * 0.4, interiorG);
     });
-  };
-  pasangan(1.85); pasangan(-0.55); pasangan(-2.95);
+    // kursi berhadapan: pasangan hadap depan + hadap belakang + meja
+    const pasangan = (xTengah: number) => {
+      [-1.02, -0.52, 0.52, 1.02].forEach((z) => {
+        const depan = makeKursiKendaraan("#2e6a96", "#7ab0d8", 0.48);
+        depan.position.set(xTengah - 0.75, lantaiY + 0.04, z);
+        interiorG.add(depan);
+        kursi.push({ duduk: V3(ox + xTengah - 0.75, lantaiY + 0.68, z), bagian: gerbong, dudukBagian: V3(xTengah - 0.75, lantaiY + 0.68, z), lantaiY: lantaiY + 0.04, hadap: Math.PI / 2, skala: 0.58, peran: "penumpang" });
+        const belakangK = makeKursiKendaraan("#2e6a96", "#7ab0d8", 0.48);
+        belakangK.position.set(xTengah + 0.75, lantaiY + 0.04, z);
+        belakangK.rotation.y = Math.PI;
+        interiorG.add(belakangK);
+        kursi.push({ duduk: V3(ox + xTengah + 0.75, lantaiY + 0.68, z), bagian: gerbong, dudukBagian: V3(xTengah + 0.75, lantaiY + 0.68, z), lantaiY: lantaiY + 0.04, hadap: -Math.PI / 2, skala: 0.58, peran: "penumpang" });
+      });
+      [-0.77, 0.77].forEach((z) => {
+        box(0.85, 0.06, 0.95, mat("#e8eef4", 0.6), xTengah, lantaiY + 0.82, z, interiorG);
+        box(0.08, 0.78, 0.08, gelap(), xTengah, lantaiY + 0.42, z, interiorG);
+      });
+    };
+    pasangan(3.6); pasangan(0); pasangan(-3.6); // 3 kelompok x 8 = 24
+    // bangku ujung 6 kursi = total 30 penumpang per gerbong
+    for (let i = 0; i < 6; i++) {
+      const z = -1.1 + i * 0.44;
+      const k = makeKursiKendaraan("#2e6a96", "#7ab0d8", 0.42);
+      k.position.set(-5.55, lantaiY + 0.04, z);
+      interiorG.add(k);
+      kursi.push({ duduk: V3(ox - 5.55, lantaiY + 0.68, z), bagian: gerbong, dudukBagian: V3(-5.55, lantaiY + 0.68, z), lantaiY: lantaiY + 0.04, hadap: Math.PI / 2, skala: 0.55, peran: "penumpang" });
+    }
 
+  }
   // ---- lokomotif di depan ----
   const loko = new THREE.Group();
-  loko.position.set(7.6, 0, 0);
+  loko.position.set(9.0, 0, 0);
+  bagianRangkaian.unshift({ grup: loko, jarak: -9.0 });
   root.add(loko);
   box(4.6, 1.5, L * 0.94, cat, 0, 1.75, 0, loko);
   box(4.6, 0.34, L * 0.98, catAksen, 0, 1.15, 0, loko);
@@ -1099,19 +1129,21 @@ export function makeKereta(warna = "#3a7ab0", aksen = "#e8eef4"): Kendaraan {
   pintu.push(pintuLoko);
   // interior kabin masinis: kursi + tuas kendali + panel
   const kursiMasinis = makeKursiKendaraan("#33404e", "#5a6a7e", 0.72);
-  kursiMasinis.position.set(6.55, 2.42, 0.55);
+  kursiMasinis.position.set(8.1, 2.42, 0.55);
   root.add(kursiMasinis);
-  kursi.unshift({ duduk: V3(6.55, 3.1, 0.55), lantaiY: 2.46, hadap: Math.PI / 2, skala: 0.64, peran: "masinis" });
-  box(0.4, 0.9, 1.9, mat("#2e3642", 0.65), 7.45, 2.95, 0, root);
-  tube([[7.2, 3.2, 0.55], [7.05, 3.55, 0.55]], 0.035, gelap(), root, 3);
-  sph(0.07, mat("#c85a5a", 0.5), 7.05, 3.58, 0.55, root, 10);
-  bogie(8.9); bogie(6.3);
+  kursi.unshift({ duduk: V3(8.1, 3.1, 0.55), bagian: loko, dudukBagian: V3(-0.9, 3.1, 0.55), lantaiY: 2.46, hadap: Math.PI / 2, skala: 0.64, peran: "masinis" });
+  box(0.4, 0.9, 1.9, mat("#2e3642", 0.65), 9.0, 2.95, 0, root);
+  tube([[8.75, 3.2, 0.55], [8.6, 3.55, 0.55]], 0.035, gelap(), root, 3);
+  sph(0.07, mat("#c85a5a", 0.5), 8.6, 3.58, 0.55, root, 10);
+  bogie(1.3, loko); bogie(-1.3, loko);
 
+  root.userData.bagianRangkaian = bagianRangkaian;
+  root.userData.kapasitasPenumpang = jumlahGerbong * 30;
   return {
     root, nama: "Kereta", pintu, kursi, roda,
-    pegangan: [V3(3.85, 2.5, L / 2 + 0.3), V3(-3.85, 2.5, L / 2 + 0.3)],
-    panjang: 14.5,
-    setCutaway: (k) => { kulit.visible = !k; },
+    pegangan: [V3(5.55, 2.5, L / 2 + 0.3), V3(-5.55, 2.5, L / 2 + 0.3)],
+    panjang: 17.5 + (jumlahGerbong - 1) * 13.1,
+    setCutaway: (k) => { kulit.visible = !k; kulitGerbong.forEach((g) => (g.visible = !k)); },
     update: (jarak, kecepatan, t) => {
       roda.forEach((w) => (w.rotation.z = -jarak / 0.4));
       root.position.y = Math.abs(Math.sin(jarak * 2.4)) * 0.02 * kecepatan;
@@ -1474,6 +1506,430 @@ export function ikutiJalur(
 }
 
 // ============================================================
+// KENDARAAN BESAR + UDARA + LUAR ANGKASA (user 2026-12-30)
+// Kapal besar 500 (5 tingkat x 25 baris x 2+2), pesawat besar 300
+// (50 baris 3+3), pesawat daerah 90 (15 baris 3+3), pesawat capung
+// 2 orang, heli kecil 2 orang, heli perang 8 tentara, pesawat
+// tempur 1 pilot, roket 5 astronaut. Semua gerak/belok 360 derajat
+// sesuai ide cerita lewat gerak360(). Kursi terdaftar penuh +
+// assert kapasitas; kursi visual instanced supaya ringan.
+// ============================================================
+function kursiInstanced(parent: THREE.Object3D, posisi: [number, number, number][], warna: string, lebar = 0.52) {
+  const jok = new THREE.InstancedMesh(new THREE.BoxGeometry(0.55, 0.14, lebar), mat(warna, 0.85), posisi.length);
+  const sandar = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.85, lebar), mat(warna, 0.85), posisi.length);
+  const m4 = new THREE.Matrix4();
+  posisi.forEach(([x, y, z], i) => {
+    m4.makeTranslation(x, y, z); jok.setMatrixAt(i, m4);
+    m4.makeTranslation(x - 0.3, y + 0.42, z); sandar.setMatrixAt(i, m4);
+  });
+  jok.castShadow = sandar.castShadow = true;
+  parent.add(jok, sandar);
+}
+function pintuKendaraan(root: THREE.Group, x: number, y: number, z: number, jenis: "mobil" | "geser" | "lipat" = "mobil") {
+  const p = makePintu({ lebar: 0.95, tinggi: 1.9, jenis, warna: "#e8eef4", aksen: "#3a7ab0", arahBuka: 1, handleY: 1.0 });
+  p.pivot.position.set(x, y, z);
+  p.pivot.rotation.y = Math.PI;
+  root.add(p.pivot);
+  return p;
+}
+
+export function makeKapalBesar500(warna = "#2e6a96", aksen = "#e8eef4"): Kendaraan {
+  const root = new THREE.Group();
+  const kulit = new THREE.Group(); root.add(kulit);
+  const kursi: Kursi[] = []; const pintu: Pintu[] = [];
+  const cat = catMat(warna), catA = catMat(aksen);
+  const P = 34, L = 7.5;
+  // lambung besar + haluan runcing + buritan
+  box(P, 2.2, L, cat, 0, 1.1, 0, root);
+  const haluan = mesh(new THREE.CylinderGeometry(0.2, L / 2, 2.2, 4), cat, P / 2 + 2.2, 1.1, 0, root);
+  haluan.rotation.y = Math.PI / 4; haluan.scale.set(1.4, 1, 1);
+  box(P, 0.5, L + 0.2, catA, 0, 2.35, 0, root);
+  const posisiKursi: [number, number, number][] = [];
+  // 5 tingkat, tiap tingkat 25 baris x (2+2) = 100, total 500
+  for (let dek = 0; dek < 5; dek++) {
+    const y = 2.6 + dek * 2.3;
+    const g = new THREE.Group(); root.add(g);
+    box(P - 4, 0.18, L - 0.6, mat("#d8e2ea", 0.9), -1, y, 0, g); // lantai dek
+    box(P - 4, 0.05, 1.1, mat("#35708a", 0.95), -1, y + 0.12, 0, g); // lorong
+    box(P - 4, 2.1, 0.18, catA, -1, y + 1.15, -(L / 2 - 0.3), g); // dinding seberang
+    const dindingKamera = box(P - 4, 0.7, 0.18, catA, -1, y + 0.45, L / 2 - 0.3, kulit);
+    void dindingKamera;
+    box(P - 4, 0.35, 0.18, catA, -1, y + 2.0, L / 2 - 0.3, kulit);
+    for (let i = 0; i < 14; i++) { // jendela bulat tiap tingkat
+      const x = 12.5 - i * 2.05;
+      const j = cyl(0.34, 0.34, 0.08, kacaMat("#bfe4f8", 0.65), x, y + 1.45, -(L / 2 - 0.18), g, 18);
+      j.rotation.x = Math.PI / 2;
+      const j2 = cyl(0.34, 0.34, 0.08, kacaMat("#bfe4f8", 0.65), x, y + 1.45, L / 2 - 0.18, kulit, 18);
+      j2.rotation.x = Math.PI / 2;
+    }
+    for (let baris = 0; baris < 25; baris++) {
+      const x = 11.5 - baris * 1.05;
+      [-1.75, -1.1, 1.1, 1.75].forEach((z) => {
+        posisiKursi.push([x, y + 0.55, z]);
+        kursi.push({ duduk: V3(x, y + 0.68, z), lantaiY: y + 0.15, hadap: Math.PI / 2, skala: 0.6, peran: "penumpang" });
+      });
+    }
+    // tangga antar tingkat di buritan
+    for (let i = 0; i < 6; i++) box(0.55, 0.12, 1.1, gelap(), -15.2 + i * 0.42, y + 0.3 + i * 0.36, 2.4, g);
+    tube([[-15.4, y + 1.1, 1.9], [-13.2, y + 2.9, 1.9]], 0.04, logam(), g, 3);
+  }
+  kursiInstanced(root, posisiKursi, "#35708a", 0.58);
+  // anjungan nakhoda di atas + cerobong + tiang
+  const yAtas = 2.6 + 5 * 2.3;
+  box(7, 2.2, 5.6, catA, 9, yAtas + 1.0, 0, root);
+  box(0.1, 1.0, 4.8, kacaMat("#a8d8f0", 0.6), 12.55, yAtas + 1.5, 0, root);
+  kursi.unshift({ duduk: V3(11.2, yAtas + 1.15, 0), lantaiY: yAtas + 0.2, hadap: Math.PI / 2, skala: 0.66, peran: "nakhoda" });
+  cyl(0.7, 0.85, 3.4, cat, -6, yAtas + 1.6, 0, root, 18);
+  cyl(0.09, 0.12, 6, logam(), 14.5, yAtas + 2.5, 0, root, 10);
+  pintu.push(pintuKendaraan(root, 13.8, 2.6, L / 2 - 0.2, "geser"));
+  if (kursi.filter((k) => k.peran === "penumpang").length !== 500) throw new Error("Kapal besar harus 500 penumpang");
+  root.userData.kapasitasPenumpang = 500;
+  return {
+    root, nama: "Kapal Besar 500", pintu, kursi, roda: [], pegangan: [V3(13.8, 4.2, L / 2)],
+    panjang: P + 6, setCutaway: (k) => { kulit.visible = !k; },
+    update: (jarak, kecepatan, t, belok = 0) => {
+      root.position.y = Math.sin(t * 0.9) * 0.08 * Math.max(0.3, kecepatan);
+      root.rotation.x = belok * 0.045 * kecepatan + Math.sin(t * 0.7) * 0.008;
+      void jarak;
+    },
+  };
+}
+
+function makePesawatKabin(baris: number, nama: string, warna: string, aksen: string): Kendaraan {
+  const root = new THREE.Group();
+  const kulit = new THREE.Group(); root.add(kulit);
+  const kursi: Kursi[] = []; const pintu: Pintu[] = []; const roda: THREE.Group[] = [];
+  const P = baris * 0.98 + 9, R = 2.25, lantaiY = 1.55;
+  const badan = cyl(R, R, P, catMat(warna), 0, 2.6, 0, root, 28);
+  badan.rotation.z = Math.PI / 2;
+  const hidung = sph(R, catMat(warna), P / 2, 2.6, 0, root, 24); hidung.scale.set(1.5, 1, 1);
+  const ekorBadan = cyl(0.5, R * 0.92, 4.5, catMat(warna), -P / 2 - 2, 3.0, 0, root, 24);
+  ekorBadan.rotation.z = Math.PI / 2 - 0.12;
+  box(P * 0.92, 0.5, 0.1, catMat(aksen), 0, 2.0, R - 0.05, kulit);
+  box(P * 0.92, 0.5, 0.1, catMat(aksen), 0, 2.0, -(R - 0.05), root);
+  // sayap + mesin + ekor
+  [-1, 1].forEach((s) => {
+    const sayap = box(3.4, 0.16, 7.5, catMat(aksen), -0.5, 1.7, s * 5.2, root);
+    sayap.rotation.y = s * 0.32;
+    const mesin = cyl(0.85, 0.95, 2.6, catMat(aksen), 0.6, 0.95, s * 4.6, root, 20);
+    mesin.rotation.z = Math.PI / 2;
+    const lubang = cyl(0.72, 0.72, 0.1, gelap(), 1.95, 0.95, s * 4.6, root, 20);
+    lubang.rotation.z = Math.PI / 2;
+    const ekorH = box(1.8, 0.14, 3.2, catMat(aksen), -P / 2 - 3.4, 3.9, s * 1.9, root);
+    ekorH.rotation.y = s * 0.3;
+  });
+  const sirip = box(2.4, 3.0, 0.18, catMat(aksen), -P / 2 - 3.2, 5.2, 0, root);
+  sirip.rotation.z = -0.35;
+  // interior kabin 3+3
+  box(P - 3, 0.14, 3.6, mat("#8a9aa8", 0.95), -0.5, lantaiY, 0, root);
+  box(P - 3, 0.05, 0.8, mat("#2e5a8a", 0.95), -0.5, lantaiY + 0.1, 0, root);
+  const posisi: [number, number, number][] = [];
+  for (let b = 0; b < baris; b++) {
+    const x = P / 2 - 5.2 - b * 0.98;
+    [-1.45, -0.92, -0.55, 0.55, 0.92, 1.45].forEach((z) => {
+      posisi.push([x, lantaiY + 0.5, z]);
+      kursi.push({ duduk: V3(x, lantaiY + 0.62, z), lantaiY: lantaiY + 0.1, hadap: Math.PI / 2, skala: 0.58, peran: "penumpang" });
+    });
+    // jendela bulat + meja lipat
+    [-1, 1].forEach((s) => {
+      const j = cyl(0.2, 0.2, 0.07, kacaMat("#bfe4f8", 0.65), x, 3.15, s * (R - 0.12), s > 0 ? kulit : root, 14);
+      j.rotation.x = Math.PI / 2;
+    });
+  }
+  kursiInstanced(root, posisi, "#2e6a96", 0.46);
+  const mejaPos: [number, number, number][] = posisi.map(([x, y, z]) => [x + 0.42, y + 0.32, z]);
+  const meja = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, 0.04, 0.42), mat("#e8eef4", 0.6), mejaPos.length);
+  const m4 = new THREE.Matrix4();
+  mejaPos.forEach(([x, y, z], i) => { m4.makeTranslation(x, y, z); meja.setMatrixAt(i, m4); });
+  root.add(meja);
+  // kokpit pilot + kopilot
+  box(0.1, 0.8, 2.6, kacaMat("#7ab8d8", 0.6), P / 2 + 1.9, 3.5, 0, root);
+  [-0.62, 0.62].forEach((z, i) => {
+    const k = makeKursiKendaraan("#33404e", "#5a6a7e", 0.66);
+    k.position.set(P / 2 - 0.6, lantaiY + 0.15, z); root.add(k);
+    kursi.unshift({ duduk: V3(P / 2 - 0.6, lantaiY + 0.78, z), lantaiY: lantaiY + 0.15, hadap: Math.PI / 2, skala: 0.62, peran: "pilot" });
+    void i;
+  });
+  box(0.5, 0.9, 2.2, mat("#2e3642", 0.65), P / 2 + 0.5, lantaiY + 0.85, 0, root);
+  pintu.push(pintuKendaraan(root, P / 2 - 3.4, lantaiY, R - 0.25, "mobil"));
+  // roda pendarat
+  [[P / 2 - 2, 0], [-1, 1.6], [-1, -1.6]].forEach(([x, z]) => {
+    tube([[x, 1.1, z], [x, 0.45, z]], 0.09, logam(), root, 2);
+    const w = rodaKendaraan(0.45, 0.3); w.position.set(x, 0.45, z); root.add(w); roda.push(w);
+  });
+  const kapasitas = baris * 6;
+  if (kursi.filter((k) => k.peran === "penumpang").length !== kapasitas) throw new Error(`${nama} kapasitas salah`);
+  root.userData.kapasitasPenumpang = kapasitas;
+  return {
+    root, nama, pintu, kursi, roda, pegangan: [], panjang: P + 8,
+    setCutaway: (k) => { kulit.visible = !k; badan.visible = !k; },
+    update: (jarak, kecepatan, t, belok = 0) => {
+      roda.forEach((w) => (w.rotation.z = -jarak / 0.45));
+      root.rotation.x = belok * 0.38 * kecepatan; // miring saat belok 360
+      root.position.y = Math.sin(t * 1.3) * 0.05 * kecepatan;
+    },
+  };
+}
+export const makePesawatBesar300 = () => makePesawatKabin(50, "Pesawat Besar 300", "#f2f6fa", "#2e6fd8");
+export const makePesawatDaerah90 = () => makePesawatKabin(15, "Pesawat Daerah 90", "#f2f6fa", "#3a9a8a");
+
+export function makePesawatCapung(warna = "#e8b45a"): Kendaraan {
+  const root = new THREE.Group(); const kulit = new THREE.Group(); root.add(kulit);
+  const kursi: Kursi[] = []; const pintu: Pintu[] = []; const roda: THREE.Group[] = [];
+  const badan = sph(0.85, catMat(warna), 0, 1.35, 0, root, 22); badan.scale.set(2.6, 1, 1);
+  const kanopi = sph(0.72, kacaMat("#a8d8f0", 0.5), 0.35, 1.75, 0, kulit, 22); kanopi.scale.set(1.5, 0.85, 0.95);
+  const sayap = box(1.15, 0.1, 6.4, catMat("#e8eef4"), 0.25, 2.35, 0, root);
+  void sayap;
+  tube([[0.25, 2.3, 2.6], [0.25, 1.2, 0.7]], 0.04, logam(), root, 2);
+  tube([[0.25, 2.3, -2.6], [0.25, 1.2, -0.7]], 0.04, logam(), root, 2);
+  box(0.85, 0.09, 2.2, catMat("#e8eef4"), -2.25, 1.65, 0, root);
+  box(0.8, 0.95, 0.1, catMat(warna), -2.3, 1.95, 0, root);
+  const baling = new THREE.Group(); baling.position.set(2.35, 1.35, 0); root.add(baling);
+  [0, Math.PI / 2].forEach((a) => { const b = box(0.06, 2.3, 0.22, gelap(), 0, 0, 0, baling); b.rotation.x = a; });
+  sph(0.2, logam(), 2.42, 1.35, 0, root, 14);
+  [-0.42, 0.42].forEach((z, i) => {
+    const k = makeKursiKendaraan("#7a5a3a", "#c8a87a", 0.62);
+    k.position.set(0.15, 0.85, z); root.add(k);
+    kursi.push({ duduk: V3(0.15, 1.48, z), lantaiY: 0.7, hadap: Math.PI / 2, skala: 0.6, peran: i === 0 ? "pilot" : "penumpang" });
+  });
+  box(0.35, 0.65, 1.5, mat("#2e3642", 0.65), 1.05, 1.35, 0, root);
+  pintu.push(pintuKendaraan(root, 0.15, 0.75, 0.82, "mobil"));
+  [[1.2, 0.75], [1.2, -0.75], [-1.6, 0]].forEach(([x, z]) => {
+    tube([[x, 0.85, z], [x, 0.32, z]], 0.05, logam(), root, 2);
+    const w = rodaKendaraan(0.32, 0.2); w.position.set(x, 0.32, z); root.add(w); roda.push(w);
+  });
+  root.userData.kapasitasPenumpang = 1;
+  return {
+    root, nama: "Pesawat Capung 2 Orang", pintu, kursi, roda, pegangan: [], panjang: 5.2,
+    setCutaway: (k) => { kulit.visible = !k; },
+    update: (jarak, kecepatan, t, belok = 0) => {
+      baling.rotation.x = t * (6 + kecepatan * 46);
+      roda.forEach((w) => (w.rotation.z = -jarak / 0.32));
+      root.rotation.x = belok * 0.42 * kecepatan;
+    },
+  };
+}
+
+function makeHeli(kapasitasTentara: number, nama: string, warna: string): Kendaraan {
+  const perang = kapasitasTentara > 1;
+  const root = new THREE.Group(); const kulit = new THREE.Group(); root.add(kulit);
+  const kursi: Kursi[] = []; const pintu: Pintu[] = [];
+  const P = perang ? 6.4 : 4.2, L = perang ? 2.3 : 1.7;
+  const badan = sph(1, catMat(warna), 0, 1.7, 0, root, 24); badan.scale.set(P / 2, 1.15, L / 2);
+  const kaca = sph(0.92, kacaMat("#a8d8f0", 0.5), P * 0.28, 1.95, 0, kulit, 22); kaca.scale.set(1.1, 0.95, L / 2.3);
+  const ekor = cyl(0.16, 0.42, 4.4, catMat(warna), -P / 2 - 2.0, 1.95, 0, root, 14);
+  ekor.rotation.z = Math.PI / 2 - 0.06;
+  box(0.75, 1.25, 0.1, catMat(warna), -P / 2 - 4.1, 2.35, 0, root);
+  box(0.7, 0.09, 1.9, catMat(warna), -P / 2 - 3.7, 2.0, 0, root);
+  const rotor = new THREE.Group(); rotor.position.set(0, 3.15, 0); root.add(rotor);
+  [0, Math.PI / 2].forEach((a) => { const b = box(perang ? 9.5 : 7, 0.06, 0.34, gelap(), 0, 0, 0, rotor); b.rotation.y = a; });
+  cyl(0.14, 0.18, 0.5, logam(), 0, 2.95, 0, root, 12);
+  const rotorEkor = new THREE.Group(); rotorEkor.position.set(-P / 2 - 4.1, 2.35, 0.14); root.add(rotorEkor);
+  [0, Math.PI / 2].forEach((a) => { const b = box(0.05, 1.25, 0.16, gelap(), 0, 0, 0, rotorEkor); b.rotation.z = a; });
+  // skid pendarat
+  [-0.85, 0.85].forEach((z) => {
+    tube([[P / 2 - 0.4, 0.22, z], [-P / 2 + 0.3, 0.22, z]], 0.06, logam(), root, 2);
+    tube([[1.1, 0.95, z * 0.7], [1.3, 0.22, z]], 0.05, logam(), root, 2);
+    tube([[-1.1, 0.95, z * 0.7], [-1.3, 0.22, z]], 0.05, logam(), root, 2);
+  });
+  box(P - 1.2, 0.12, L - 0.4, mat("#5a6a72", 0.95), 0, 0.92, 0, root);
+  if (!perang) {
+    [-0.42, 0.42].forEach((z, i) => {
+      const k = makeKursiKendaraan("#33404e", "#5a6a7e", 0.62);
+      k.position.set(0.75, 0.98, z); root.add(k);
+      kursi.push({ duduk: V3(0.75, 1.62, z), lantaiY: 0.98, hadap: Math.PI / 2, skala: 0.6, peran: i === 0 ? "pilot" : "penumpang" });
+    });
+    box(0.35, 0.7, 1.4, mat("#2e3642", 0.65), 1.6, 1.55, 0, root);
+    pintu.push(pintuKendaraan(root, 0.75, 0.95, L / 2 - 0.05, "mobil"));
+  } else {
+    // pilot + kopilot depan, 8 tentara bangku samping hadap tengah
+    [-0.55, 0.55].forEach((z) => {
+      const k = makeKursiKendaraan("#33404e", "#5a6a7e", 0.62);
+      k.position.set(2.15, 0.98, z); root.add(k);
+      kursi.push({ duduk: V3(2.15, 1.62, z), lantaiY: 0.98, hadap: Math.PI / 2, skala: 0.6, peran: "pilot" });
+    });
+    box(0.35, 0.75, 1.9, mat("#2e3642", 0.65), 3.0, 1.55, 0, root);
+    [-0.82, 0.82].forEach((z) => {
+      box(3.6, 0.14, 0.55, mat("#4a5a44", 0.9), -0.7, 1.28, z, root);
+      box(3.6, 0.8, 0.12, mat("#4a5a44", 0.9), -0.7, 1.75, z + Math.sign(z) * 0.3, root);
+      for (let i = 0; i < 4; i++) {
+        const x = 0.55 - i * 0.85;
+        kursi.push({ duduk: V3(x, 1.42, z), lantaiY: 0.98, hadap: z > 0 ? Math.PI : 0, skala: 0.58, peran: "penumpang" });
+      }
+    });
+    pintu.push(pintuKendaraan(root, -0.7, 0.95, L / 2 - 0.02, "geser"));
+    pintu.push(pintuKendaraan(root, -0.7, 0.95, -(L / 2 - 0.02), "geser"));
+  }
+  root.userData.kapasitasPenumpang = perang ? 8 : 1;
+  return {
+    root, nama, pintu, kursi, roda: [], pegangan: [V3(-0.7, 2.2, L / 2)], panjang: P + 5,
+    setCutaway: (k) => { kulit.visible = !k; badan.visible = !k; },
+    update: (jarak, kecepatan, t, belok = 0) => {
+      rotor.rotation.y = t * (4 + kecepatan * 30);
+      rotorEkor.rotation.z = t * (8 + kecepatan * 55);
+      root.rotation.x = belok * 0.3 * kecepatan;
+      root.rotation.z = -kecepatan * 0.1; // hidung turun saat maju
+      void jarak;
+    },
+  };
+}
+export const makeHeliKecil2 = () => makeHeli(1, "Heli Kecil 2 Orang", "#3a9a8a");
+export const makeHeliPerang8 = () => makeHeli(8, "Heli Perang 8 Tentara", "#5a6e4e");
+
+export function makePesawatTempur(warna = "#8a97a8"): Kendaraan {
+  const root = new THREE.Group(); const kulit = new THREE.Group(); root.add(kulit);
+  const kursi: Kursi[] = []; const pintu: Pintu[] = []; const roda: THREE.Group[] = [];
+  const cat = catMat(warna), catGelap = catMat("#5a6678");
+  // badan ramping + hidung runcing panjang
+  const badan = cyl(0.72, 0.95, 6.4, cat, -0.4, 1.55, 0, root, 24); badan.rotation.z = Math.PI / 2;
+  const hidung = mesh(new THREE.ConeGeometry(0.72, 3.4, 24), cat, 4.5, 1.5, 0, root);
+  hidung.rotation.z = -Math.PI / 2;
+  tube([[6.2, 1.5, 0], [7.0, 1.5, 0]], 0.025, logam(), root, 2); // pitot
+  // kanopi gelembung kaca (bisa dibuka: kulit)
+  const kanopi = sph(0.62, kacaMat("#7ab8d8", 0.45), 1.85, 2.25, 0, kulit, 24);
+  kanopi.scale.set(2.1, 0.95, 0.95);
+  box(2.3, 0.18, 1.15, catGelap, 1.85, 1.95, 0, root);
+  // sayap delta menyapu + sirip ekor kembar miring + ekor horizontal
+  [-1, 1].forEach((s) => {
+    const sayap = box(3.6, 0.13, 3.6, cat, -1.7, 1.25, s * 2.5, root);
+    sayap.rotation.y = s * 0.62;
+    const sirip = box(1.9, 1.9, 0.14, catGelap, -3.3, 2.6, s * 0.85, root);
+    sirip.rotation.z = -0.32; sirip.rotation.x = s * 0.22;
+    const ekorH = box(1.6, 0.11, 2.1, cat, -3.6, 1.35, s * 1.65, root);
+    ekorH.rotation.y = s * 0.45;
+    // intake udara samping kotak
+    box(2.2, 0.85, 0.55, catGelap, 0.1, 1.25, s * 1.05, root);
+    box(0.08, 0.68, 0.42, gelap(), 1.22, 1.25, s * 1.05, root);
+    // tangki/rudal bawah sayap generik
+    const rudal = cyl(0.14, 0.14, 1.9, catMat("#d8dee6"), -1.5, 0.95, s * 3.1, root, 12);
+    rudal.rotation.z = Math.PI / 2;
+  });
+  // nosel mesin + api afterburner
+  const nosel = cyl(0.52, 0.68, 0.9, logam(), -3.95, 1.55, 0, root, 20); nosel.rotation.z = Math.PI / 2;
+  const api = mesh(new THREE.ConeGeometry(0.48, 2.6, 20),
+    new THREE.MeshStandardMaterial({ color: "#7ac8f8", emissive: "#3a9ae8", emissiveIntensity: 2.2, transparent: true, opacity: 0.85 }),
+    -5.6, 1.55, 0, root);
+  api.rotation.z = Math.PI / 2;
+  // kokpit: kursi lontar, panel, tuas
+  const k = makeKursiKendaraan("#33404e", "#5a6a7e", 0.66);
+  k.position.set(1.7, 1.35, 0); root.add(k);
+  kursi.push({ duduk: V3(1.7, 2.0, 0), lantaiY: 1.3, hadap: Math.PI / 2, skala: 0.62, peran: "pilot" });
+  box(0.4, 0.85, 1.1, mat("#222a34", 0.6), 2.75, 2.0, 0, root);
+  box(0.06, 0.4, 0.7, mat("#7ae8c8", 0.3, "#3ac898", 1.2), 2.56, 2.3, 0, root);
+  tube([[2.25, 1.75, 0], [2.35, 2.1, 0]], 0.04, gelap(), root, 2);
+  sph(0.07, gelap(), 2.35, 2.12, 0, root, 10);
+  pintu.push(pintuKendaraan(root, 1.7, 1.1, 0.78, "mobil"));
+  [[2.6, 0], [-1.6, 1.15], [-1.6, -1.15]].forEach(([x, z]) => {
+    tube([[x, 0.95, z], [x, 0.38, z]], 0.06, logam(), root, 2);
+    const w = rodaKendaraan(0.38, 0.24); w.position.set(x, 0.38, z); root.add(w); roda.push(w);
+  });
+  root.userData.kapasitasPenumpang = 0;
+  return {
+    root, nama: "Pesawat Tempur 1 Pilot", pintu, kursi, roda, pegangan: [], panjang: 12,
+    setCutaway: (kk) => { kulit.visible = !kk; },
+    update: (jarak, kecepatan, t, belok = 0) => {
+      roda.forEach((w) => (w.rotation.z = -jarak / 0.38));
+      root.rotation.x = belok * 0.85 * kecepatan; // manuver miring tajam
+      api.scale.set(1, 0.4 + kecepatan * 1.1 + Math.sin(t * 31) * 0.08, 1);
+      api.visible = kecepatan > 0.05;
+    },
+  };
+}
+
+export function makeRoket5(): Kendaraan {
+  const root = new THREE.Group(); const kulit = new THREE.Group(); root.add(kulit);
+  const kursi: Kursi[] = []; const pintu: Pintu[] = [];
+  const putih = catMat("#f2f6fa"), aksen = catMat("#2e6fd8");
+  // tahap bawah + tahap atas (bisa lepas: userData.tahapBawah)
+  const tahapBawah = new THREE.Group(); root.add(tahapBawah);
+  cyl(1.35, 1.45, 7.5, putih, 0, 3.75, 0, tahapBawah, 28);
+  cyl(1.46, 1.46, 0.8, aksen, 0, 1.2, 0, tahapBawah, 28);
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    const sirip = box(0.14, 2.2, 1.15, aksen, Math.cos(a) * 1.55, 1.15, Math.sin(a) * 1.55, tahapBawah);
+    sirip.rotation.y = -a;
+  }
+  const nosel = cyl(0.55, 1.0, 1.1, logam(), 0, -0.45, 0, tahapBawah, 20);
+  void nosel;
+  const api = mesh(new THREE.ConeGeometry(0.95, 4.6, 22),
+    new THREE.MeshStandardMaterial({ color: "#ffd9a0", emissive: "#ff9a3a", emissiveIntensity: 2.4, transparent: true, opacity: 0.9 }),
+    0, -3.1, 0, tahapBawah);
+  api.rotation.x = Math.PI;
+  const asap: THREE.Mesh[] = [];
+  for (let i = 0; i < 10; i++) {
+    const s = sph(0.8 + i * 0.16, new THREE.MeshStandardMaterial({ color: "#eef4fa", transparent: true, opacity: 0.5, roughness: 1 }),
+      Math.sin(i * 2.4) * 1.3, -1.2 - i * 0.75, Math.cos(i * 2.4) * 1.3, tahapBawah, 14);
+    asap.push(s);
+  }
+  // kapsul kru 5 astronaut
+  const kapsul = new THREE.Group(); kapsul.position.y = 7.5; root.add(kapsul);
+  cyl(1.35, 1.35, 3.4, putih, 0, 1.7, 0, kapsul, 28);
+  const kerucut = mesh(new THREE.ConeGeometry(1.35, 2.3, 28), aksen, 0, 4.55, 0, kapsul);
+  void kerucut;
+  sph(0.32, aksen, 0, 5.85, 0, kapsul, 16);
+  for (let i = 0; i < 5; i++) { // jendela bulat lihat bumi/bintang
+    const a = (i / 5) * Math.PI * 2;
+    const j = cyl(0.3, 0.3, 0.09, kacaMat("#a8d8f0", 0.6), Math.cos(a) * 1.34, 2.55, Math.sin(a) * 1.34, kulit, 16);
+    j.rotation.z = Math.PI / 2; j.rotation.y = -a;
+    j.position.y += 7.5;
+  }
+  // interior: 5 kursi kapsul melingkar + panel kontrol
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const x = Math.cos(a) * 0.78, z = Math.sin(a) * 0.78;
+    const k = makeKursiKendaraan("#33404e", "#7ab0d8", 0.58);
+    k.position.set(x, 0.55, z); k.rotation.y = -a + Math.PI / 2; kapsul.add(k);
+    kursi.push({ duduk: V3(x, 8.72, z), bagian: kapsul, dudukBagian: V3(x, 1.22, z), lantaiY: 0.55, hadap: Math.atan2(-x, -z), skala: 0.58, peran: "pilot" });
+  }
+  cyl(0.42, 0.5, 1.15, mat("#2e3642", 0.6), 0, 1.15, 0, kapsul, 18);
+  sph(0.3, mat("#7ae8c8", 0.3, "#3ac898", 1.1), 0, 1.95, 0, kapsul, 16);
+  pintu.push(pintuKendaraan(root, 0, 8.1, 1.36, "mobil")); // hatch dipegang
+  root.userData.kapasitasPenumpang = 5;
+  root.userData.tahapBawah = tahapBawah;
+  root.userData.kapsul = kapsul;
+  return {
+    root, nama: "Roket 5 Astronaut", pintu, kursi, roda: [], pegangan: [V3(0, 9.6, 1.4)], panjang: 14,
+    setCutaway: (k) => { kulit.visible = !k; },
+    update: (jarak, kecepatan, t, belok = 0) => {
+      api.scale.set(1, 0.25 + kecepatan * 1.15 + Math.sin(t * 27) * 0.1, 1);
+      api.visible = kecepatan > 0.03;
+      asap.forEach((s, i) => { s.visible = kecepatan > 0.03; const sc = 1 + ((t * 0.7 + i * 0.13) % 1) * 0.9; s.scale.setScalar(sc); });
+      root.rotation.z = belok * 0.25 * kecepatan;
+      void jarak;
+    },
+  };
+}
+
+/** Gerak/belok 360 derajat SEMUA kendaraan sesuai ide cerita:
+ *  mengikuti kurva jalan/rel/laut/udara, heading bebas 0-360,
+ *  roda/setir/baling/rotor/lean lewat update kendaraan, rangkaian
+ *  kereta tiap gerbong mengikuti rel melengkung bersama. */
+export function gerak360(
+  kendaraan: Kendaraan, kurva: THREE.CatmullRomCurve3, u: number, t: number, kecepatan = 0.8,
+): { jarak: number; belok: number } {
+  const bagian = kendaraan.root.userData.bagianRangkaian as { grup: THREE.Group; jarak: number }[] | undefined;
+  const panjangKurva = kurva.getLength();
+  if (bagian && bagian.length > 1) {
+    let belokTotal = 0;
+    bagian.forEach(({ grup, jarak }) => {
+      const uu = clamp(u - jarak / panjangKurva, 0.001, 0.999);
+      const p = kurva.getPointAt(uu);
+      const tan = kurva.getTangentAt(uu);
+      grup.position.set(p.x, grup.position.y, p.z);
+      grup.rotation.y = Math.atan2(-tan.z, tan.x);
+    });
+    const tan = kurva.getTangentAt(clamp(u));
+    const tanDepan = kurva.getTangentAt(clamp(u + 0.02));
+    belokTotal = clamp((Math.atan2(-tanDepan.z, tanDepan.x) - Math.atan2(-tan.z, tan.x)) * 6, -1, 1);
+    kendaraan.update(u * panjangKurva, kecepatan, t, belokTotal);
+    return { jarak: u * panjangKurva, belok: belokTotal };
+  }
+  const hasil = ikutiJalur(kendaraan, kurva, u);
+  kendaraan.update(hasil.jarak, kecepatan, t, hasil.belok);
+  return hasil;
+}
+
+// ============================================================
 // KATALOG TRANSPORTASI — terhitung dari kode, dijaga assert
 // ============================================================
 export interface EntriKatalogTransportasi {
@@ -1491,18 +1947,26 @@ export const KATALOG_TRANSPORTASI: EntriKatalogTransportasi[] = [
   { nama: "Mobil MPV", buat: () => makeMobil("mpv", WARNA_MOBIL[2]), interior: ["jok 3 baris", "dashboard", "setang", "layar", "spion", "sabuk", "AC"], pintu: "4 pintu berengsel", bisaDinaiki: "keluarga duduk semua baris, jalan belok 360°" },
   { nama: "Mobil Pickup", buat: () => makeMobil("pickup", WARNA_MOBIL[5]), interior: ["jok kabin", "dashboard", "setang", "layar", "spion", "AC", "bak muatan"], pintu: "2 pintu kabin berengsel", bisaDinaiki: "sopir+penumpang kabin, muatan di bak" },
   { nama: "Mobil Van", buat: () => makeMobil("van", WARNA_MOBIL[1]), interior: ["jok 3 baris", "dashboard", "setang", "layar", "spion", "AC"], pintu: "pintu depan berengsel + pintu geser samping", bisaDinaiki: "naik lewat pintu geser, duduk baris belakang" },
-  { nama: "Bus", buat: () => makeBus(), interior: ["kursi penumpang 2+2", "pegangan gantung", "lorong", "kotak tarif", "dashboard sopir"], pintu: "pintu lipat depan + tangga naik", bisaDinaiki: "naik tangga, duduk, berdiri pegang gantungan" },
-  { nama: "Kereta", buat: () => makeKereta(), interior: ["kursi berhadapan + meja", "jendela besar", "rak bagasi + koper", "lorong", "lampu", "kabin masinis"], pintu: "pintu geser kedua ujung + tangga peron", bisaDinaiki: "naik dari peron, duduk berhadapan, ngintip jendela" },
+  { nama: "Bus 20 Penumpang", buat: () => makeBus(), interior: ["20 kursi penumpang 5 baris 2+2", "pegangan gantung", "lorong", "kotak tarif", "dashboard sopir"], pintu: "pintu lipat depan + tangga naik", bisaDinaiki: "20 penumpang duduk + sopir, gerak belok 360" },
+  { nama: "Kereta 8 Gerbong x30", buat: () => makeKereta(), interior: ["8 gerbong x 30 penumpang = 240", "kursi berhadapan + meja", "jendela besar", "rak bagasi + koper", "lorong", "kabin masinis"], pintu: "pintu geser kedua ujung tiap gerbong", bisaDinaiki: "240 penumpang + masinis, gerbong mengikuti rel melengkung 360" },
   { nama: "Truk", buat: () => makeTruk(), interior: ["kabin sopir jok+setang+dashboard+layar+AC", "bak box muatan"], pintu: "pintu kabin berengsel + pintu bak belakang ganda", bisaDinaiki: "naik tangga kabin, duduk sopir/penumpang" },
   { nama: "Sepeda", buat: () => makeSepeda(), interior: ["sadel", "setang + bel", "keranjang depan", "pedal berputar"], pintu: "-", bisaDinaiki: "duduk sadel, grip setang, kaki ikut pedal mengayuh" },
   { nama: "Becak", buat: () => makeBecak(), interior: ["bangku penumpang + kanopi", "pijakan kaki", "sadel pengayuh"], pintu: "-", bisaDinaiki: "penumpang duduk depan, pengayuh di belakang" },
   { nama: "Angkot", buat: () => makeAngkot(), interior: ["bangku samping hadap-hadapan", "jok sopir", "dashboard", "setang"], pintu: "pintu geser samping + pintu depan", bisaDinaiki: "naik pintu geser, duduk bangku samping" },
+  { nama: "Kapal Besar 500", buat: () => makeKapalBesar500(), interior: ["5 tingkat x 25 baris 2+2 = 500 kursi", "lorong tiap tingkat", "jendela bulat", "tangga antar tingkat", "anjungan nakhoda"], pintu: "pintu geser dek", bisaDinaiki: "500 penumpang duduk, berlayar belok 360" },
+  { nama: "Pesawat Besar 300", buat: () => makePesawatBesar300(), interior: ["50 baris 3+3 = 300 kursi", "lorong", "jendela bulat", "meja lipat", "kokpit pilot+kopilot"], pintu: "pintu kabin dipegang", bisaDinaiki: "300 penumpang, terbang belok 360 miring" },
+  { nama: "Pesawat Daerah 90", buat: () => makePesawatDaerah90(), interior: ["15 baris 3+3 = 90 kursi", "lorong", "jendela bulat", "meja lipat", "kokpit"], pintu: "pintu kabin dipegang", bisaDinaiki: "90 penumpang, terbang belok 360" },
+  { nama: "Pesawat Capung 2 Orang", buat: () => makePesawatCapung(), interior: ["pilot+penumpang", "kanopi kaca", "panel"], pintu: "pintu samping dipegang", bisaDinaiki: "2 orang, baling-baling berputar, belok 360" },
+  { nama: "Heli Kecil 2 Orang", buat: () => makeHeliKecil2(), interior: ["pilot+penumpang", "kokpit kaca", "panel"], pintu: "pintu samping dipegang", bisaDinaiki: "2 orang, rotor berputar, lepas landas vertikal belok 360" },
+  { nama: "Heli Perang 8 Tentara", buat: () => makeHeliPerang8(), interior: ["bangku 8 tentara hadap tengah", "kokpit pilot+kopilot"], pintu: "pintu geser samping dipegang", bisaDinaiki: "8 tentara duduk pas, vertikal belok 360" },
+  { nama: "Pesawat Tempur 1 Pilot", buat: () => makePesawatTempur(), interior: ["kursi lontar", "panel+tuas", "kanopi gelembung"], pintu: "kanopi/pintu kokpit dipegang", bisaDinaiki: "1 pilot helm masker, manuver belok 360 miring, afterburner" },
+  { nama: "Roket 5 Astronaut", buat: () => makeRoket5(), interior: ["5 kursi kapsul", "panel kontrol", "jendela bulat"], pintu: "hatch dipegang", bisaDinaiki: "5 astronaut, meluncur api asap, lepas tahap, melayang" },
   { nama: "Motor Biru", buat: () => makeKendaraanMotorBiru(), interior: ["jok bertingkat", "setang grip", "floorboard + footpeg", "grab rail penumpang"], pintu: "-", bisaDinaiki: "cara bermotor baik assets-motor, biru saja" },
 ];
 
-if (KATALOG_TRANSPORTASI.length !== 13)
-  throw new Error(`Katalog transportasi harus 13, dapat ${KATALOG_TRANSPORTASI.length}`);
-if (new Set(KATALOG_TRANSPORTASI.map((k) => k.nama)).size !== 13)
+if (KATALOG_TRANSPORTASI.length !== 21)
+  throw new Error(`Katalog transportasi harus 21, dapat ${KATALOG_TRANSPORTASI.length}`);
+if (new Set(KATALOG_TRANSPORTASI.map((k) => k.nama)).size !== 21)
   throw new Error("Nama katalog transportasi tidak unik");
 
 /** Pintu bangunan yang bisa dipegang: rumah/apartemen/kamar/gerbang
