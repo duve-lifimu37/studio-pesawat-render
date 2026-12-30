@@ -134,3 +134,7 @@ Tiap beat 8 detik dibagi 2–3 shot, potongan keras tiap ±2–4 detik:
 - Kamera dracin: close-up tracking push-in, side tracking rumah lewat,
   rear 3/4, front tracking, stop push-in di depan gerbang. Full film,
   tanpa tulisan adegan, tanpa musik latar, efek bunyi motor per adegan.
+- Rambut: katalog 100 model keren di `src/studio/engine/hair100.ts`
+  (`addHair100(actor, nomor, warna, aksen)`), geometri berbeda tiap model.
+  Wajah bersih tanpa jerawat, tanpa gigi tonggos, mimik dibedakan dari
+  referensi; aktor ganti-ganti model rambut.

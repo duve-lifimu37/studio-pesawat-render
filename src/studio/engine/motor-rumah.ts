@@ -11,6 +11,7 @@
 import * as THREE from "three";
 import { box, canvasTex, clamp, cyl, lerp, mat, mesh, sky, smooth, sph, texMat, tube } from "../original/util";
 import { makeStudioActor, type StudioActor } from "./character";
+import { addHair100 } from "./hair100";
 import { DEFAULT_FRIEND, DEFAULT_HERO, type Look } from "../catalog/looks";
 
 const V3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -154,7 +155,7 @@ export function makeScooter(paint = "#159a7c"): Scooter {
   tube([[0.05, 0.34, 0.22], [-0.7, 0.3, 0.28], [-1.3, 0.36, 0.3]], 0.055, chrome, root, 10);
   const muffler = cyl(0.09, 0.105, 0.52, chrome, -1.18, 0.37, 0.3, root, 16);
   muffler.rotation.z = Math.PI / 2 - 0.08;
-  const pegs: [THREE.Vector3, THREE.Vector3] = [V3(-0.52, 0.56, 0.32), V3(-0.52, 0.56, -0.32)];
+  const pegs: [THREE.Vector3, THREE.Vector3] = [V3(-0.36, 0.56, 0.32), V3(-0.36, 0.56, -0.32)];
   pegs.forEach((p) => {
     const peg = cyl(0.035, 0.035, 0.16, dark, p.x, p.y - 0.03, p.z, root, 10);
     peg.rotation.x = Math.PI / 2;
@@ -168,8 +169,8 @@ export function makeScooter(paint = "#159a7c"): Scooter {
   return {
     root, wheels, grips, pegs, kickstand,
     floorboards: [V3(0.42, 0.52, 0.27), V3(0.42, 0.52, -0.27)],
-    driverSeat: V3(0.0, 0.3, 0),
-    passengerSeat: V3(-0.68, 0.32, 0),
+    driverSeat: V3(0.05, 0.3, 0),
+    passengerSeat: V3(-0.52, 0.32, 0),
     exhaustTip: V3(-1.46, 0.39, 0.3),
     update(distance, speed, t) {
       wheels.forEach((w) => (w.rotation.z = -distance / 0.42));
@@ -185,11 +186,11 @@ export function makeHelmet(actor: StudioActor, color: string) {
   const g = new THREE.Group();
   actor.head.add(g);
   const shell = mat(color, 0.22, undefined, 1, 0.1);
-  const dome = mesh(new THREE.SphereGeometry(0.46, 32, 18, 0, Math.PI * 2, 0, 1.72), shell, 0, 0.045, -0.01, g);
+  const dome = mesh(new THREE.SphereGeometry(0.445, 32, 18, 0, Math.PI * 2, 0, 1.5), shell, 0, 0.07, -0.01, g);
   dome.rotation.x = -0.16;
-  const rim = mesh(new THREE.TorusGeometry(0.445, 0.032, 10, 36), mat("#f2ead8", 0.4), 0, 0.045, -0.01, g);
+  const rim = mesh(new THREE.TorusGeometry(0.435, 0.03, 10, 36), mat("#f2ead8", 0.4), 0, 0.07, -0.01, g);
   rim.rotation.x = Math.PI / 2 - 0.16;
-  rim.position.y = -0.055;
+  rim.position.y = -0.01;
   const peak = box(0.34, 0.03, 0.2, shell, 0, 0.2, 0.46, g);
   peak.rotation.x = 0.22;
   [-1, 1].forEach((s) => tube([[s * 0.4, -0.05, 0.05], [s * 0.34, -0.34, 0.12], [0, -0.44, 0.16]], 0.02, mat("#2a2c33", 0.6), g, 6));
@@ -251,8 +252,11 @@ export function makeRumah(o: { wall?: string; door?: string; gateX?: number; see
 
   // main house body + gable
   box(7.4, 3.1, 3.4, wall, 0, 1.55, -1.2, g);
-  const gable = extrude([[-3.7, 3.1], [3.7, 3.1], [0, 4.35]], 3.3, wall, g);
-  gable.position.z = -1.2;
+  [-3.68, 3.68].forEach((x) => {
+    const gable = extrude([[-1.7, 3.1], [1.7, 3.1], [0, 4.35]], 0.12, wall, g);
+    gable.rotation.y = Math.PI / 2;
+    gable.position.set(x, 0, -1.2);
+  });
   // tiled roof slopes
   const roofM = texMat(roofTex(), 0.85);
   [-1, 1].forEach((s) => {
@@ -345,6 +349,7 @@ export interface MotorTest {
 /** 16s proof clip: ride past houses dracin-style, stop at the gate. */
 export function createMotorTest(): MotorTest {
   const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#8ac8f2");
   scene.add(sky("#3a8ad8", "#8ac8f2", "#e4f2fc", "#ffffffcc", 70, 0, 7));
   scene.add(new THREE.HemisphereLight("#cfe6ff", "#7a6a52", 1.35));
   const sun = new THREE.DirectionalLight("#fff2dc", 2.4);
@@ -401,8 +406,12 @@ export function createMotorTest(): MotorTest {
   };
   const driver = makeStudioActor(driverLook);
   const passenger = makeStudioActor(passengerLook);
+  // Rambut dibedakan dari referensi + wajah bersih tanpa jerawat/tonggos:
+  // pengemudi model #6 Undercut Fade Fringe (poni terlihat di bawah helm),
+  // penumpang model #8 Pompadour Klasik tanpa helm seperti penumpang referensi.
+  addHair100(driver, 6, "#17110f");
+  addHair100(passenger, 8, "#35200f");
   makeHelmet(driver, "#c93a30");
-  makeHelmet(passenger, "#2e7fc2");
   const DS = 0.8, PS = 0.78;
   driver.root.scale.setScalar(DS);
   passenger.root.scale.setScalar(PS);
@@ -468,7 +477,7 @@ export function createMotorTest(): MotorTest {
       [scooter.grips[0], scooter.grips[1]],
       [scooter.floorboards[0].clone().lerp(footDown, stopped), scooter.floorboards[1]]);
     const wave = smooth(clamp((t - 13.8) / 0.7));
-    const waist: [THREE.Vector3, THREE.Vector3] = [V3(-0.18, 1.24, 0.27), V3(-0.18, 1.24, -0.27)];
+    const waist: [THREE.Vector3, THREE.Vector3] = [V3(-0.1, 1.26, 0.25), V3(-0.1, 1.26, -0.25)];
     const waveHand = V3(-0.78, 2.05 + Math.sin(t * 7) * 0.07, 0.42);
     poseRider(passenger, scooter.passengerSeat, PS, lean + 0.04,
       [waist[0].clone().lerp(waveHand, wave), waist[1]],
@@ -502,21 +511,21 @@ export function createMotorTest(): MotorTest {
     let cam: THREE.Vector3, look = focus.clone();
     if (t < 3) {
       const k = smooth(t / 3);
-      cam = V3(x + lerp(2.6, 1.9, k), lerp(1.95, 1.75, k), lerp(3.4, 2.7, k));
+      cam = V3(x + lerp(3.1, 2.4, k), lerp(2.05, 1.85, k), lerp(4.3, 3.6, k));
       look = V3(x + 0.15, 1.55, 0.4);
     } else if (t < 7) {
-      cam = V3(x + 0.15, 1.55, 5.6);
+      cam = V3(x + 0.15, 1.6, 7.0);
       look = V3(x - 0.1, 1.2, 0.4);
     } else if (t < 10) {
       const k = smooth((t - 7) / 3);
-      cam = V3(x + lerp(-3.4, -2.6, k), lerp(2.3, 1.95, k), lerp(4.2, 3.6, k));
+      cam = V3(x + lerp(-4.0, -3.2, k), lerp(2.4, 2.05, k), lerp(5.2, 4.5, k));
       look = V3(x + 0.3, 1.3, 0.4);
     } else if (t < 13) {
-      cam = V3(x + 3.6, 1.65, 3.9);
+      cam = V3(x + 4.2, 1.75, 4.8);
       look = V3(x - 0.2, 1.25, 0.4);
     } else {
       const k = smooth((t - 13) / 3);
-      cam = V3(x + lerp(3.1, 2.45, k), lerp(2.0, 1.8, k), lerp(5.6, 4.7, k));
+      cam = V3(x + lerp(3.6, 2.9, k), lerp(2.1, 1.9, k), lerp(6.8, 5.9, k));
       look = V3(x - 0.15, 1.3, 0.2);
     }
     camera.position.copy(cam);
