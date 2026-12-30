@@ -449,6 +449,8 @@ export function motifMaterial(
   if (!m) {
     m = new THREE.MeshStandardMaterial({
       map: motifTexture(id, opts), roughness: d.kasar, metalness: 0,
+      // motif baju/rok padat, tidak tembus pandang dari sudut mana pun
+      transparent: false, opacity: 1, depthWrite: true, side: THREE.DoubleSide,
     });
     cacheBahan.set(kunci, m);
   }

@@ -35,8 +35,13 @@ export interface Pose {
   talk?: number;
 }
 
+// Semua bahan pakaian/kaki PADAT: tidak transparan, opacity 1,
+// depthWrite aktif — celana/rok/kaki/sepatu tidak boleh tembus pandang.
 export const std = (color: string | number, roughness = 0.55, map?: THREE.Texture) =>
-  new THREE.MeshStandardMaterial({ color, roughness, map: map ?? null, metalness: 0 });
+  new THREE.MeshStandardMaterial({
+    color, roughness, map: map ?? null, metalness: 0,
+    transparent: false, opacity: 1, depthWrite: true, side: THREE.FrontSide,
+  });
 
 export function mesh(geo: THREE.BufferGeometry, mat: THREE.Material, pos?: V3, scale?: V3, rot?: V3) {
   const m = new THREE.Mesh(geo, mat);
@@ -216,11 +221,15 @@ export class Character {
       this.legs.push({ h, k, side, thigh, shin, shoe });
     }
 
-    if (spec.female) {
-      const prof = [[0.17, 0.12], [0.2, 0.14], [0.215, 0.4], [0.25, 0.7], [0.27, 0.86], [0.24, 0.98]].map(([x, y]) => new THREE.Vector2(x, y));
-      this.skirt = mesh(new THREE.LatheGeometry(prof, 40), skin, [0, 0, 0], [1.05, 1, 0.85]);
-      this.body.add(this.skirt);
-    }
+    // Rok SELALU dibuat untuk semua karakter (ditampilkan hanya bila
+    // outfit ber-rok). Bug lama: rok hanya dibuat bila female, jadi
+    // karakter non-female ber-outfit kebaya kakinya disembunyikan tanpa
+    // rok pengganti -> badan melayang tembus pandang, hanya sepatu.
+    // Profil dilebarkan sampai menutup betis, hem di atas sepatu.
+    const prof = [[0.255, 0.1], [0.27, 0.14], [0.255, 0.4], [0.27, 0.7], [0.28, 0.86], [0.24, 0.98]].map(([x, y]) => new THREE.Vector2(x, y));
+    this.skirt = mesh(new THREE.LatheGeometry(prof, 40), skin, [0, 0, 0], [1.05, 1, 0.88]);
+    this.skirt.visible = false;
+    this.body.add(this.skirt);
 
     this.buildHead();
     this.head.position.y = 1.09;
@@ -454,10 +463,19 @@ export class Character {
       (l.k.children[0] as THREE.Mesh).material = bare ? this.skinMat : o.shin;
       (l.shoe.children[0] as THREE.Mesh).material = bare ? this.skinMat : o.shoe;
       l.shoe.children[1].visible = !bare;
-      l.thigh.visible = l.shin.visible = !o.skirt;
-      l.k.children[0].visible = !o.skirt;
+      // Kaki/celana/sepatu selalu padat terlihat; rok panjang menutup
+      // kaki dari luar, tidak pernah kaki dihilangkan.
+      l.thigh.visible = l.shin.visible = true;
+      l.k.children[0].visible = true;
+      l.shoe.visible = true;
     }
-    if (this.skirt && o.skirt) this.skirt.material = o.skirt;
+    if (this.skirt) {
+      this.skirt.visible = !!o.skirt;
+      if (o.skirt) {
+        o.skirt.side = THREE.DoubleSide; // hem rok tidak tembus pandang dari bawah/samping
+        this.skirt.material = o.skirt;
+      }
+    }
   }
 
   pose(o: Pose, time: number) {

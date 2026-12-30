@@ -21,7 +21,10 @@ export interface MotifTest {
 
 const SKIN = ["#eaa878", "#d98a57", "#c98052", "#b86e44", "#f0c098", "#a86a42"];
 const RAMBUT: Spec["hairStyle"][] = ["swoop", "long", "curly", "bun", "short", "hijab"];
-const OUTFIT = ["green", "kebayaG", "plaid", "kebayaM", "navy", "mustard"];
+// Outfit disesuaikan: cowok celana panjang, cewek rok/kebaya —
+// tidak ada lagi karakter tanpa celana/rok (kaki tembus pandang).
+const OUTFIT_COWOK = ["green", "plaid", "navy", "jacket", "maroon", "brown"];
+const OUTFIT_CEWEK = ["kebayaG", "kebayaM", "mustard", "kebayaC"];
 // 30 motif pilihan diperlihatkan, dikelompokkan per adegan (semua beda)
 const ADEGAN: number[][] = [
   [1, 13, 25, 37, 49, 64],   // mega mendung, floral, flanel, denim, tribal, hijab bunga
@@ -76,7 +79,9 @@ export function createMotifTest(): MotifTest {
         skin: SKIN[(i + ai) % SKIN.length],
         hair: ["#17131a", "#2d1812", "#4a2d1a", "#1b1114", "#5d5558", "#24151a"][(i + ai * 2) % 6],
         hairStyle: hijab ? "hijab" : RAMBUT[(i + ai) % RAMBUT.length],
-        outfit: OUTFIT[(i + ai) % OUTFIT.length],
+        outfit: (cewek || hijab)
+          ? OUTFIT_CEWEK[(i + ai) % OUTFIT_CEWEK.length]
+          : OUTFIT_COWOK[(i + ai) % OUTFIT_COWOK.length],
         female: cewek || hijab,
         scale: 0.96 + (i % 3) * 0.04,
       });
