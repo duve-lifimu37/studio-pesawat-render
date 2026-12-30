@@ -26,15 +26,15 @@ export const TB_LINES: TbLine[] = [
   { start: 4.1, dur: 1.812, speaker: "bimo", text: "Aku mau mobil sport!" },
   { start: 6.2, dur: 2.015, speaker: "sinta", text: "Aku rumah tiga lantai!" },
   { start: 9.6, dur: 4.553, speaker: "roy", text: "Aku cuma mau Ayah pulang… tapi orang tak bisa diminta." },
-  { start: 17.6, dur: 3.051, speaker: "ibu", text: "Roy, keinginan hati harus diusahakan, Nak." },
-  { start: 25.6, dur: 2.943, speaker: "roy", text: "Aku nabung dari bantu warung. Buat tiket Ayah!" },
-  { start: 33.6, dur: 3.032, speaker: "laras", text: "Hujan deras, Roy! Tabungannya jangan basah!" },
-  { start: 41.6, dur: 2.792, speaker: "bimo", text: "Bus terakhir penuh… Ayah belum bisa pulang." },
-  { start: 49.6, dur: 3.767, speaker: "roy", text: "Nomor Ayah tidak aktif. Jaketnya masih kusimpan…" },
-  { start: 57.6, dur: 2.979, speaker: "laras", text: "Kita patungan, kita telepon terminal. Sama-sama!" },
-  { start: 65.6, dur: 3.619, speaker: "roy", text: "Jaket Ayah… boleh kupeluk sampai jam dua belas?" },
-  { start: 73.6, dur: 3.398, speaker: "ibu", text: "Sabar, usaha, doa. Lihat ke gerbang, Roy." },
-  { start: 79.0, dur: 2.051, speaker: "ayah", text: "Roy! Ayah pulang, Nak!" },
+  { start: 16.7, dur: 3.051, speaker: "ibu", text: "Roy, keinginan hati harus diusahakan, Nak." },
+  { start: 20.2, dur: 2.943, speaker: "roy", text: "Aku nabung dari bantu warung. Buat tiket Ayah!" },
+  { start: 24.7, dur: 3.032, speaker: "laras", text: "Hujan deras, Roy! Tabungannya jangan basah!" },
+  { start: 32.7, dur: 2.792, speaker: "bimo", text: "Bus terakhir penuh… Ayah belum bisa pulang." },
+  { start: 40.7, dur: 3.767, speaker: "roy", text: "Nomor Ayah tidak aktif. Jaketnya masih kusimpan…" },
+  { start: 48.7, dur: 2.979, speaker: "laras", text: "Kita patungan, kita telepon terminal. Sama-sama!" },
+  { start: 56.7, dur: 3.619, speaker: "roy", text: "Jaket Ayah… boleh kupeluk sampai jam dua belas?" },
+  { start: 64.7, dur: 3.398, speaker: "ibu", text: "Sabar, usaha, doa. Lihat ke gerbang, Roy." },
+  { start: 77.6, dur: 2.051, speaker: "ayah", text: "Roy! Ayah pulang, Nak!" },
   { start: 81.8, dur: 2.716, speaker: "roy", text: "Ayah! Ini hadiah Tahun Baru terbaik!" },
   { start: 85.0, dur: 2.394, speaker: "laras", text: "Selamat Tahun Baru! Subscribe ya!" },
 ];
@@ -239,11 +239,11 @@ export function createLamaranTahunBaru() {
     }, t);
   const pelukJaket = (a: Aktor, x: number, z: number, ry: number, t: number, extra: Partial<Pose> = {}) => {
     P0(a, x, z, ry, {
-      l: [0.26, 0.3, 0.44], r: [-0.26, 0.3, 0.44],
+      l: [0.24, 0.12, 0.42], r: [-0.24, 0.12, 0.42],
       lean: 0.12, head: [0.24, 0, 0.05], ...extra,
     }, t);
     jaket.visible = true;
-    jaket.position.set(x + Math.sin(ry) * 0.42, 1.28, z + Math.cos(ry) * 0.42);
+    jaket.scale.setScalar(0.68); jaket.position.set(x + Math.sin(ry) * 0.4, 1.02, z + Math.cos(ry) * 0.4);
     jaket.rotation.y = ry;
   };
   const jalanKe = (a: Aktor, x0: number, x1: number, z: number, u: number, t: number, dur = 2.8) => {
@@ -428,7 +428,7 @@ export function createLamaranTahunBaru() {
     const shot = CAM[beat][shotIdx];
     const su = shotIdx === 0 ? u / 2.7 : shotIdx === 1 ? (u - 2.7) / 2.6 : (u - 5.3) / 2.7;
     const look = new THREE.Vector3(...shot.look);
-    const pos = new THREE.Vector3(...shot.pos).sub(look).multiplyScalar(1.62 - su * 0.2).add(look);
+    const pos = new THREE.Vector3(...shot.pos).sub(look).multiplyScalar(1.4 - su * 0.18).add(look);
     pos.x += Math.sin(t * 0.7) * 0.05; pos.y += Math.sin(t * 0.9 + 1) * 0.03;
     camera.position.copy(pos);
     camera.lookAt(look);
