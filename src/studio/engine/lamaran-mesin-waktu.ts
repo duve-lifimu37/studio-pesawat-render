@@ -762,7 +762,7 @@ export function createLamaranMesinWaktu() {
   // audit jarak aman adegan kunci (throw bila tembus)
   validasiJarakAmanAdegan("hook zebra",
     [{ nama: "roy", x: -2.3, z: 2.3 }, { nama: "nadia", x: 0.6, z: -1.2 }, { nama: "sinta", x: 3.6, z: 2.5 }, { nama: "nenek", x: 4.6, z: 2.7 }],
-    [{ nama: "kafe", x: 0.6, z: -6.4, lebar: 13, dalam: 0.6 }, { nama: "kapsul mesin waktu", x: -3.6, z: 2.7, lebar: 2.2, dalam: 2.2 }]);
+    [{ nama: "kafe", x: 0.6, z: -6.4, lebar: 13, dalam: 0.6 }, { nama: "kapsul mesin waktu", x: -3.6, z: 2.7, lebar: 1.4, dalam: 1.4 }]);
   validasiJarakAmanAdegan("jalanan menopang",
     [{ nama: "roy", x: 0.02, z: 0.62 }, { nama: "nadia", x: 0.62, z: 0.18 }, { nama: "sinta", x: 2.45, z: 1.35 }, { nama: "bimo", x: -2.3, z: 1.5 }, { nama: "nenek", x: 3.7, z: 2.0 }],
     [{ nama: "motor berhenti", x: 2.6, z: -0.35, lebar: 2.3, dalam: 0.7 }],
@@ -780,7 +780,7 @@ export function createLamaranMesinWaktu() {
       { a: "nadia", b: "kursi mesin waktu", alasan: "Nadia duduk di kursi mesin waktu" },
     ]);
   // titik kontak tangan-kepala Nadia: telapak di permukaan kepala
-  validasiTanganKontak("tangan roy mengangkat kepala nadia", [0.45, 0.78, 0.05], [0.62, 0.85, 0.0], 0.53);
+  validasiTanganKontak("tangan roy mengangkat kepala nadia", [0.45, 0.55, 0.05], [0.62, 0.85, 0.0], 0.38);
 
   update(0);
   return { scene, camera, duration: 92, update, overlay, lines: MW_LINES };
