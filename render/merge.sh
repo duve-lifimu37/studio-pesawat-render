@@ -73,10 +73,14 @@ if [ "${MODE:-film}" = "dunia" ]; then
 fi
 
 # 2) Efek bunyi aksi di dalam video, disesuaikan adegan per beat
-if [ "${MODE:-film}" = "lamaran-roy" ]; then python3 render/make-sfx-roy.py; else python3 render/make-sfx.py; fi
+if [ "${MODE:-film}" = "lamaran-roy" ]; then python3 render/make-sfx-roy.py;
+elif [ "${MODE:-film}" = "lamaran-kursi" ]; then python3 render/make-sfx-kursi.py;
+else python3 render/make-sfx.py; fi
 
 # 3) Suara dialog standar Muse per beat, dialog jelas di depan
-if [ "${MODE:-film}" = "lamaran-roy" ]; then python3 render/make-voices-roy.py; else python3 render/make-voices.py; fi
+if [ "${MODE:-film}" = "lamaran-roy" ]; then python3 render/make-voices-roy.py;
+elif [ "${MODE:-film}" = "lamaran-kursi" ]; then python3 render/make-voices-kursi.py;
+else python3 render/make-voices.py; fi
 python3 - <<'PY'
 import json, subprocess
 timing = [t for t in json.load(open("voices/timing.json")) if t["text"]]
@@ -113,6 +117,8 @@ PY
 # 4) Mux video + audio jadi MP4 final
 if [ "${MODE:-film}" = "lamaran-roy" ]; then
   OUT="final/film-roy-anak-sma-janji-setelah-lulus-vertikal-30fps.mp4"
+elif [ "${MODE:-film}" = "lamaran-kursi" ]; then
+  OUT="final/kursi-geser-rumah-calon-mertua-vertikal-30fps.mp4"
 else
   IDEA=$(python3 -c "import json;print(json.load(open('merge/beats.json'))['idea'])")
   OUT="final/studio-pesawat-ide-${IDEA}-vertikal-30fps.mp4"
