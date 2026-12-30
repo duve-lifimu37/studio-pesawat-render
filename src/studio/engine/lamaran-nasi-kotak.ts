@@ -317,7 +317,7 @@ export function createLamaranNasi() {
 
   // properti aktor: tumpukan di tangan Raka + kotak jatuh + kotak makan
   const stackRaka = new THREE.Group(); scene.add(stackRaka);
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 2; i++) {
     const k = makeNasiKotak(false); k.position.set(0, i * 0.27, 0); stackRaka.add(k);
   }
   const kotakJatuh = makeNasiKotak(false); scene.add(kotakJatuh);
@@ -444,7 +444,7 @@ export function createLamaranNasi() {
     sets.forEach((s, i) => (s.visible = i === beat));
     all.forEach((a) => (a.c.root.visible = false));
     stackRaka.visible = beat === 0 || beat === 2;
-    kotakJatuh.visible = beat === 0 || beat === 10;
+    kotakJatuh.visible = beat === 0 || (beat === 10 && u > 5.6);
     kotakMakan.forEach((k) => (k.visible = beat === 10));
     airMakan.forEach((a) => (a.visible = beat === 10));
     confetti.forEach((c) => (c.visible = beat === 9 && u > 5.2));
@@ -462,13 +462,13 @@ export function createLamaranNasi() {
           p: [-0.9, u > 0.9 && u < 2 ? Math.abs(Math.sin(t * 10)) * 0.06 : 0, 0.7],
           head: [u > 0.9 ? 0.3 : 0, 0.15, 0],
         });
-        stackRaka.position.set(-0.82, 1.32, 1.18);
+        stackRaka.position.set(-0.72, 1.18, 1.18);
         stackRaka.rotation.y = 0.25;
         stackRaka.rotation.z = u < 0.9 ? Math.sin(u * 9) * 0.05 * u : 0.04;
         const jatuh = clamp((u - 0.55) / 0.85);
         kotakJatuh.position.set(
           lerp(-0.55, 0.15, jatuh),
-          lerp(2.15, 0.02, jatuh * jatuh),
+          lerp(1.95, 0.02, jatuh * jatuh),
           lerp(1.3, 1.75, jatuh));
         kotakJatuh.rotation.set(jatuh * 2.4, 0.4, jatuh * 1.6);
         if (u > 2.6) { // Sinta memungut kotak, pegang dua tangan
@@ -495,7 +495,7 @@ export function createLamaranNasi() {
       case 2: { // rencana bagi: susun kotak + air, antrian rapi
         talkPose(sinta, -1.5, 0.3, 0.35, t, "grin");
         pegangKotak(raka, 0.35, 0.65, -0.1, t, { mouth: "grin", lean: Math.sin(t * 3) * 0.05 });
-        stackRaka.position.set(0.42, 1.3, 1.12);
+        stackRaka.position.set(0.5, 1.16, 1.12);
         stackRaka.rotation.set(0, -0.1, Math.sin(t * 3) * 0.02);
         const antriWarga: [Aktor, number][] = [[nenek, 2.3], [bapak, 3.3], [sis, 4.3]];
         antriWarga.forEach(([a, x], i) => {
