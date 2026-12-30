@@ -1,0 +1,121 @@
+// ============================================================
+// KLIP UJI PARADE MOTIF BAJU — SKILL ADEGAN LAMARAN (sumber utama)
+// 20 detik vertikal: 5 adegan x 6 karakter lamaran, motif baju
+// SEMUA BERBEDA dalam satu adegan (30 dari 65 motif diperlihatkan),
+// rambut/skin/outfit berganti-ganti. Full film tanpa tulisan adegan,
+// tanpa musik latar. Disalin ke repo render
+// src/studio/engine/motif-baju-test.ts, mode=motif.
+// ============================================================
+import * as THREE from "three";
+import { mat, mesh, sky } from "../original/util";
+import { Character, type Spec } from "./lamaran-character";
+import { bubbleTree, makeRumah } from "./motor-rumah";
+import { applyMotifBaju, MOTIF_BAJU } from "./motif-baju";
+
+export interface MotifTest {
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  duration: number;
+  update: (t: number) => void;
+}
+
+const SKIN = ["#eaa878", "#d98a57", "#c98052", "#b86e44", "#f0c098", "#a86a42"];
+const RAMBUT: Spec["hairStyle"][] = ["swoop", "long", "curly", "bun", "short", "hijab"];
+const OUTFIT = ["green", "kebayaG", "plaid", "kebayaM", "navy", "mustard"];
+// 30 motif pilihan diperlihatkan, dikelompokkan per adegan (semua beda)
+const ADEGAN: number[][] = [
+  [1, 13, 25, 37, 49, 64],   // mega mendung, floral, flanel, denim, tribal, hijab bunga
+  [2, 14, 26, 38, 50, 65],   // parang, monstera, gingham, corduroy, kente, hijab geo
+  [5, 15, 27, 39, 51, 22],   // songket, sakura, houndstooth, rajut, ankara, hawaii
+  [3, 16, 28, 40, 52, 23],   // kawung, dress floral, argyle, renda, aztec, ceri
+  [12, 17, 29, 41, 53, 60],  // brokat, liberty, chevron, velvet, nordik, streetwear
+];
+
+export function createMotifTest(): MotifTest {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#8ac8f2");
+  scene.add(new THREE.HemisphereLight("#dff0ff", "#8a7a5e", 1.55));
+  const sun = new THREE.DirectionalLight("#fff2dc", 2.5);
+  sun.position.set(8, 14, 10);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.normalBias = 0.03;
+  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 0.5, far: 60 });
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight("#dcefff", 0.65);
+  fill.position.set(-7, 6, 12);
+  scene.add(fill);
+  const camera = new THREE.PerspectiveCamera(50, 720 / 1280, 0.1, 200);
+
+  // latar terang: langit, rumah, pohon bulat, halaman paving
+  scene.add(sky("#3a8ad8", "#8ac8f2", "#e4f2fc", "#ffffffcc", 50, 0, 9));
+  const rumah = makeRumah({ seed: 4 });
+  rumah.position.set(0, 0, -7.5);
+  scene.add(rumah);
+  for (const [x, z, s] of [[-5.4, -3.4, 1.25], [5.6, -3.8, 1.4], [-6.4, 0.6, 1.0], [6.6, 0.4, 1.05]] as const) {
+    const pohon = bubbleTree(s, x * 3);
+    pohon.position.set(x, 0, z);
+    scene.add(pohon);
+  }
+  const tanah = mesh(new THREE.CylinderGeometry(11, 11, 0.12, 40), mat("#d8cbb2", 0.95), 0, -0.06, 0);
+  tanah.receiveShadow = true;
+  scene.add(tanah);
+  const karpet = mesh(new THREE.CylinderGeometry(4.6, 4.6, 0.05, 40), mat("#b8d4e8", 0.9), 0, 0.025, 0.4);
+  karpet.receiveShadow = true;
+  scene.add(karpet);
+
+  interface Aktor { c: Character; motif: number; x: number; z: number; fase: number }
+  const grupAdegan: { grup: THREE.Group; aktor: Aktor[] }[] = ADEGAN.map((motifs, ai) => {
+    const grup = new THREE.Group();
+    grup.visible = false;
+    scene.add(grup);
+    const aktor = motifs.map((motif, i) => {
+      const cewek = i % 2 === 1;
+      const hijab = MOTIF_BAJU[motif - 1].target === "hijab";
+      const c = new Character({
+        skin: SKIN[(i + ai) % SKIN.length],
+        hair: ["#17131a", "#2d1812", "#4a2d1a", "#1b1114", "#5d5558", "#24151a"][(i + ai * 2) % 6],
+        hairStyle: hijab ? "hijab" : RAMBUT[(i + ai) % RAMBUT.length],
+        outfit: OUTFIT[(i + ai) % OUTFIT.length],
+        female: cewek || hijab,
+        scale: 0.96 + (i % 3) * 0.04,
+      });
+      const x = -3.1 + i * 1.24;
+      const z = i % 2 ? 1.15 : 0.1;
+      grup.add(c.root);
+      return { c, motif, x, z, fase: i * 1.31 + ai * 2.2 };
+    });
+    // penjaga aturan: motif dalam satu adegan tidak boleh ada yang sama
+    if (new Set(motifs).size !== motifs.length) throw new Error("Motif adegan harus berbeda semua");
+    return { grup, aktor };
+  });
+
+  const DURASI_ADEGAN = 4;
+  return {
+    scene, camera, duration: DURASI_ADEGAN * ADEGAN.length,
+    update(t: number) {
+      const ai = Math.min(ADEGAN.length - 1, Math.floor(t / DURASI_ADEGAN));
+      const u = (t - ai * DURASI_ADEGAN) / DURASI_ADEGAN;
+      grupAdegan.forEach((g, i) => { g.grup.visible = i === ai; });
+      for (const [i, a] of grupAdegan[ai].aktor.entries()) {
+        const masuk = Math.min(1, Math.max(0, (u * DURASI_ADEGAN - i * 0.22) / 0.7));
+        const e = 1 - Math.pow(1 - masuk, 3);
+        const lambai = i % 3 === 1;
+        a.c.pose({
+          p: [a.x, Math.abs(Math.sin(t * 2.6 + a.fase)) * 0.045 * e, a.z + (1 - e) * 2.6],
+          ry: Math.sin(t * 0.8 + a.fase) * 0.16,
+          head: [0, Math.sin(t * 0.9 + a.fase) * 0.22, Math.sin(t * 1.4 + a.fase) * 0.05],
+          l: lambai
+            ? [0.52, 0.72 + Math.sin(t * 6 + a.fase) * 0.09, 0.12]
+            : [0.44, -0.02 + Math.sin(t * 2.2 + a.fase) * 0.05, 0.1],
+          r: [-0.44, -0.02 + Math.cos(t * 2.2 + a.fase) * 0.05, 0.1],
+          mouth: i % 2 ? "grin" : "smile",
+        }, t);
+        applyMotifBaju(a.c, a.motif);
+      }
+      const geser = Math.sin(u * Math.PI);
+      camera.position.set(-1.6 + u * 3.2, 2.35 - geser * 0.35, 9.6 - geser * 1.5);
+      camera.lookAt(0, 1.35, 0.3);
+    },
+  };
+}
