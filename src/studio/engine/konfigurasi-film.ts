@@ -11,7 +11,8 @@ export const KONFIGURASI_FILM = {
   },
   kamera: {
     gaya: "ZOOM BERANI ala dracin sinematik (SeaDreams 2.5 diperketat, nine 2026-12-30 koreksi Tahun Baru: zoom tanggung kurang dekat)",
-    fov: 23, zoomAkting: "wajah MEMENUHI frame saat dialog/emosi; hook 1,5->1,15, medium close-up default 2,0->1,7, reaksi 1,45->1,25 bergantian 1,5-2,5 detik, extreme close-up 0,95->0,85 mata/alis/hidung/bibir, push-in dramatis 2,0->1,2, over-shoulder 1,9->1,65, wide HANYA establishing <=1,5 detik lalu potong tempat lain ala dracin (visibleHeight, preset lengkap assets/camera-settings.ts)",
+    fov: 23, zoomAkting: "wajah besar UTUH memenuhi frame saat dialog/emosi; hook 2,55->2,35, medium close-up default 2,5->2,32, reaksi 2,45->2,3 bergantian 1,5-2,5 detik, punch-in emosi 2,4->2,22 mata/alis/hidung/bibir, push-in dramatis 2,6->2,24, over-shoulder 2,6->2,4, wide HANYA establishing <=1,5 detik lalu potong tempat lain ala dracin (visibleHeight, preset lengkap assets/camera-settings.ts)",
+    kameraPembicara: "MENGIKAT (nine 2026-12-30): kamera semua adegan selalu terarah penuh ke karakter bicara/beremosi seperti Roy, wajah utuh tidak terpotong kiri/kanan/atas headroom aman, visibleHeight single minimal 2,22 (kepala lebar ~1,05m), shot list per pembicara mengikuti timing dialog, shot-reverse-shot dracin 2-4 detik reaksi 1,5-2,5, over-shoulder tidak menutup wajah pembicara, two-shot hanya bila dua wajah utuh, Ibu/Ayah sorotan penuh sama seperti pemeran utama, verifikasi frame semua pembicara dari MP4 jadi sebelum kirim",
     potonganDetik: [2, 4], reaksiDetik: [1.5, 2.5], punchIn: "punch-in/push-in dalam saat emosi memuncak, medium close-up default wajah besar",
     shot: ["hook wajah besar detik pertama", "over-shoulder dialog", "reaction close-up bergantian cepat", "extreme close-up mata/alis/hidung/bibir", "push-in dramatis klimaks", "wide establishing sangat singkat", "insert benda besar", "low-angle menengadah bulan bintang", "tracking kendaraan 360 rapat"],
     gerak: "push-in dalam easing halus, orbit drift rapat, pan easing, tidak diam kaku, tidak lompat",
@@ -66,7 +67,7 @@ export const KONFIGURASI_FILM = {
     kendaraan: "21 entri: bus 20, kereta 8x30=240, kapal besar 500, pesawat 300/90/capung2, heli 2/8, tempur 1, roket 5, semua gerak 360",
     dunia: "alam, hewan, ikan per habitat, pasar ikan, bangunan+ pemerintahan, komplek rumah+jalan, tata surya, langit malam (assets/assets-dunia.ts)",
     kegiatan: "semua kegiatan + profesi suasana pas + suasana keramaian demo/antri",
-    emosiGerakan: "preset emosi natural + katalog gerakan manusia data AI + preset emosi dalam orisinal (assets/preset-emosi.ts): takutDitinggal/sedihDalam/malu/marahDitahan/bahagiaHaru — pemicu kecil, diam membeku, detail benda bercerita, benda kesayangan, bisik polos, luluh; tunjukkan jangan jelaskan, jeda hening, close-up zoom, emosi naik bertahap",
+    emosiGerakan: "preset emosi natural + katalog gerakan manusia data AI + preset emosi dalam orisinal (assets/preset-emosi.ts): takutDitinggal/sedihDalam/malu/marahDitahan/bahagiaHaru — pemicu kecil, diam membeku, detail benda bercerita, benda kesayangan, bisik polos, luluh; tunjukkan jangan jelaskan, jeda hening, close-up zoom wajah utuh, emosi naik bertahap; BARU teriakMenahanLukaTersedu (nine 2026-12-30): tahan luka diam -> TERIAK satu kalimat inti suara keras pecah punch-in wajah utuh -> runtuh tersedu-sedu bahu naik-turun air mata deras isak -> orang dewasa reaksi penuh memeluk mengelus",
   },
   render: {
     lokal: "DILARANG render video di komputer lokal Muse",

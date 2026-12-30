@@ -197,3 +197,46 @@ export const POLA_SHORTS_EKSPRESI = {
   pertanyaanAkhir: "dua pilihan membelah komentar (mis. nikah dulu atau mapan dulu)",
   orisinal: "pola saja, jangan salin tokoh/dialog/kejadian referensi persis",
 } as const;
+
+// ============================================================
+// PRESET EMOSI BARU: TERIAK MENAHAN LUKA -> TERSEDU
+// (nine 2026-12-30: "mainkan lagi emosinya ada saat roy teriak
+// aku cuma mau ayah pulang lalu menangis terseduh seduh pasang
+// emosi ini di skill"). Bisa dipakai film lain, tokoh/dialog
+// ganti sesuai cerita. Urutan mengikat:
+// 1. TAHAN LUKA DIAM (0,5-1,5 dtk): tokoh diam membeku menahan,
+//    peluk benda kesayangan, mata berkaca, bibir rapat gemetar.
+//    Kamera two-shot/medium wajah utuh, hening.
+// 2. TERIAK SATU KALIMAT INTI (1,5-2,5 dtk): emosi meledak,
+//    satu kalimat inti keinginan hati diteriakkan suara keras
+//    pecah (suara tokoh yang sama, gain naik, bukan ganti suara),
+//    alis tegang berkerut, hidung kembang, mulut terbuka lebar,
+//    badan gemetar, air mata mulai jatuh. Kamera punch-in cepat
+//    ke wajah UTUH pembicara (visibleHeight >= 2,22, tidak
+//    terpotong tepi), shot-reverse-shot reaksi orang dewasa.
+// 3. RUNTUH TERSEDU-SEDU (1,5-2,5 dtk): langsung runtuh, bahu
+//    naik-turun tersedu berirama, kepala menunduk mengangguk
+//    isak, air mata deras, bibir gemetar, suara isak tersengal
+//    (efek bunyi isak, tanpa musik), peluk benda makin erat.
+//    Kamera tetap penuh ke tokoh, push-in pelan wajah utuh.
+// 4. DIHIBUR ORANG DEWASA: reaksi penuh tersorot (kaget ->
+//    luluh mata berkaca), lalu memeluk mengelus kepala sambil
+//    bicara lembut; isak mereda bertahap di pelukan. Kamera
+//    single penuh penghibur lalu two-shot dua wajah utuh.
+// Contoh pemakaian: Tahun Baru Roy kasur 56-65,6 dtk (diam ->
+// teriak "Aku cuma mau Ayah pulang!" -> tersedu peluk jaket
+// Ayah -> Ibu reaksi penuh memeluk mengelus).
+// ============================================================
+export const PRESET_TERIAK_MENAHAN_LUKA_TERSEDU = {
+  nama: "teriakMenahanLukaTersedu",
+  fase: [
+    { id: "tahanLukaDiam", detik: [0.5, 1.5], akting: "diam membeku, peluk benda kesayangan, mata berkaca, bibir rapat", kamera: "two-shot/medium wajah utuh, hening" },
+    { id: "teriakKalimatInti", detik: [1.5, 2.5], akting: "teriak satu kalimat inti suara keras pecah, alis tegang, hidung kembang, mulut terbuka, badan gemetar", kamera: "punch-in cepat wajah utuh pembicara + reaksi orang dewasa penuh" },
+    { id: "runtuhTersedu", detik: [1.5, 2.5], akting: "runtuh tersedu-sedu, bahu naik-turun, kepala menunduk isak, air mata deras, bibir gemetar, isak tersengal", kamera: "single penuh tokoh push-in pelan wajah utuh" },
+    { id: "dihiburDewasa", detik: [3, 5], akting: "orang dewasa kaget luluh mata berkaca, memeluk mengelus kepala, bicara lembut, isak mereda", kamera: "single penuh penghibur lalu two-shot dua wajah utuh" },
+  ],
+  suara: "teriak suara tokoh yang sama lebih keras/pecah (gain naik + limiter), isak tersengal efek bunyi, tanpa musik latar, subtitle karaoke kalimat teriak persis",
+  poseTeriak: { emosi: "marahDitahan", alis: "marah", hidung: "kembang", mouth: "open", talk: 1, tear: true, lids: 0.35, lean: 0.05, head: [-0.1, 0, 0.03] } as Partial<Pose>,
+  poseTersedu: { emosi: "takutDitinggal", alis: "sedih", hidung: "kerut", mouth: "o", tear: true, lids: 0.55, lean: 0.22, head: [0.4, 0, 0.07] } as Partial<Pose>,
+  catatan: "bahu naik-turun tersedu = hipY + posisi badan berosilasi |sin| ~1,75 Hz amplitudo 0,03; gemetar teriak = jitter x sin 29 Hz amplitudo 0,013; jangan pakai ekspresi menangis saat teriak karena menimpa alis tegang+mulut terbuka",
+} as const;

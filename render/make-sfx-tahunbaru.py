@@ -69,8 +69,20 @@ noise_burst(44.6,0.5,0.12,decay=8,lp=0.5); clink(45.2,0.08,3000)
 # 6 patungan sorak + telepon
 sorak(48.2,7.6,0.12); claps(50.0,55.5,0.16)
 for k in range(3): clink(52.0+k*0.35,0.12,2400)
-# 7 titik sedih: hening, napas pelan saja
-noise_burst(58.0,5.5,0.035,decay=0.7,lp=0.08)
+# 7 titik sedih teriak->tersedu: hening sebelum teriak, lalu isak
+# tersedu-sedu (napas tersengal berirama + dengung tangis pelan,
+# bukan musik) 58,95-60,4 keras lalu mereda di pelukan Ibu s/d 62,5.
+def isak(t0, length, vol=0.16):
+    state=[0.0]
+    def fn(t,q):
+        sob = max(0.0, math.sin(2*math.pi*1.75*t)) ** 2  # sengal ~1,75x/detik
+        state[0] += 0.18*(rnd.uniform(-1,1)-state[0])
+        dengung = math.sin(2*math.pi*(520+140*math.sin(2*math.pi*1.75*t))*t)*0.25
+        return (state[0]*1.6 + dengung) * sob * (1-q*0.55)
+    add(t0,length,fn,vol)
+noise_burst(56.0,0.55,0.03,decay=0.7,lp=0.08)  # hening menahan luka
+isak(58.95,1.55,0.20)   # runtuh tersedu-sedu setelah teriak
+isak(60.5,2.1,0.09)     # isak mereda dipeluk Ibu
 # 8 papan langkah: ketuk papan
 for k in range(3): thud(66.0+k*1.1,0.2,140)
 # 9 payoff jam 12 kembang api + sorak besar

@@ -23,7 +23,7 @@
   },
   {
     "index": 2,
-    "start": 6.2,
+    "start": 5.85,
     "speaker": "sinta",
     "voice": "avocado_v2:vg_id_f37",
     "speed": 116,
@@ -99,6 +99,17 @@
     "label": "roy"
   },
   {
+    "index": 10,
+    "start": 44.6,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 92,
+    "text": "Jaket Ayah… boleh kupeluk sampai jam dua belas?",
+    "duration": 3.35,
+    "file": "voices/voice-10.mp3",
+    "label": "roy"
+  },
+  {
     "index": 9,
     "start": 48.7,
     "speaker": "laras",
@@ -110,15 +121,15 @@
     "label": "laras"
   },
   {
-    "index": 10,
-    "start": 56.7,
+    "index": 16,
+    "start": 56.6,
     "speaker": "roy",
     "voice": "avocado_v2:vg_id_m41",
-    "speed": 92,
-    "text": "Jaket Ayah… boleh kupeluk sampai jam dua belas?",
-    "duration": 3.619,
-    "file": "voices/voice-10.mp3",
-    "label": "roy"
+    "speed": 104,
+    "text": "Aku cuma mau Ayah pulang!",
+    "duration": 2.32,
+    "file": "voices/voice-16.mp3",
+    "label": "roy-teriak"
   },
   {
     "index": 15,
@@ -133,7 +144,7 @@
   },
   {
     "index": 11,
-    "start": 65.6,
+    "start": 65.8,
     "speaker": "ibu",
     "voice": "avocado_v2:vg_id_f32",
     "speed": 104,
