@@ -20,7 +20,7 @@
 // lama). Ditegakkan DI KODE lewat ANTI_SILAU di bawah, bukan
 // catatan saja: TIDAK ADA flash putih menyilaukan; opacity glow
 // maks 0,52, partikel maks 0,55 dan jumlahnya dipangkas 55%,
-// ukuran partikel x0,72, cahaya titik maks 3,0 (dulu update()
+// ukuran partikel x0,72, cahaya titik maks 1,6 (dulu update()
 // menyetel 10-20 tanpa batas = sumber silau utama), emissive
 // maks 0,45, warna glow dilembutkan pastel (putih murni dilarang),
 // gerak/osilasi efek diperlambat x0,55, fade-in/out lembut di
@@ -97,7 +97,7 @@ export const ANTI_SILAU = {
   opacityBahanMaks: 0.62,
   faktorJumlahPartikel: 0.45,
   faktorUkuranPartikel: 0.72,
-  cahayaTitikMaks: 3.0,
+  cahayaTitikMaks: 1.6,
   emissiveMaks: 0.45,
   /** osilasi/gerak efek diperlambat supaya jelas terbaca */
   faktorKecepatan: 0.55,
@@ -158,7 +158,7 @@ function cahaya(color: string, intensity: number, dist: number, parent: THREE.Gr
   let nilai = l.intensity;
   Object.defineProperty(l, "intensity", {
     get: () => nilai,
-    set: (v: number) => { nilai = Math.max(0, Math.min(v * 0.18, ANTI_SILAU.cahayaTitikMaks)); },
+    set: (v: number) => { nilai = Math.max(0, Math.min(v * 0.1, ANTI_SILAU.cahayaTitikMaks)); }, // lampu dekat wajah tidak memutihkan muka
   });
   l.position.set(0, y, 0.6); parent.add(l); return l;
 }
@@ -653,8 +653,8 @@ function portal(o: OpsiEfek): Efek {
 // ---------- 17. AURA KEKUATAN ----------
 function auraKekuatan(o: OpsiEfek): Efek {
   const g = new THREE.Group(); const warna = o.warna ?? "#1fb0e8"; const inten = o.intensitas ?? 1;
-  const selubung = mesh(new THREE.ConeGeometry(1.02, 3.3, 26, 1, true), glowAdd(warna, 0.17), 0, 1.75, 0, g, false);
-  const selubung2 = mesh(new THREE.ConeGeometry(0.82, 2.9, 22, 1, true), glowAdd("#7fd4ff", 0.13), 0, 1.6, 0, g, false);
+  const selubung = mesh(new THREE.ConeGeometry(1.02, 3.3, 26, 1, true), glowAdd(warna, 0.1), 0, 1.75, 0, g, false);
+  const selubung2 = mesh(new THREE.ConeGeometry(0.82, 2.9, 22, 1, true), glowAdd("#7fd4ff", 0.07), 0, 1.6, 0, g, false);
   const ring = cincinTanah(1.2, 0.06, warna, 0.9, g, 0.05);
   const naik = partikel(Math.round(150 * inten), 0.1, warna, 0.95); g.add(naik.points);
   const percik = partikel(60, 0.09, "#ffffff", 0.9); g.add(percik.points);
@@ -710,7 +710,7 @@ function hujanDeras(o: OpsiEfek, badaiMode = false): Efek {
   awanPuff(g, -1.4, 4.9, -0.8, 1.5, badaiMode ? "#7186a8" : "#93a9c4");
   awanPuff(g, 1.3, 5.05, -0.9, 1.65, badaiMode ? "#647aa0" : "#829cbc");
   awanPuff(g, 0, 5.3, -1.1, 1.4, badaiMode ? "#7d94b8" : "#a3b8d2");
-  const hujan = partikel(Math.round((badaiMode ? 340 : 280) * inten), 0.075, "#cfeaff", 0.9); g.add(hujan.points);
+  const hujan = partikel(Math.round((badaiMode ? 340 : 280) * inten), 0.105, "#cfeaff", 0.9); g.add(hujan.points);
   const garisHujan: THREE.Mesh[] = []; const r = rnd(o.seed ?? 29);
   for (let i = 0; i < 42; i++) {
     const m = mesh(new THREE.BoxGeometry(0.022, 0.5, 0.022), glow("#dff2ff", 0.55), 0, 0, 0, g, false);
@@ -764,7 +764,7 @@ function salju(o: OpsiEfek): Efek {
   // gundukan salju + manusia salju kecil di samping
   [[-2.2, 0.5, 0.75], [2.3, 0.2, 0.6], [-1.7, -1.1, 0.55]].forEach(([x, z, s]) =>
     mesh(new THREE.SphereGeometry(s, 16, 10), mat("#ffffff", 0.95), x, s * 0.32, z, g, false).scale.y = 0.55);
-  const sm = new THREE.Group(); sm.position.set(1.95, 0, 0.75); g.add(sm);
+  const sm = new THREE.Group(); sm.position.set(1.32, 0, 0.55); g.add(sm);
   mesh(new THREE.SphereGeometry(0.52, 18, 12), mat("#ffffff", 0.9), 0, 0.48, 0, sm);
   mesh(new THREE.SphereGeometry(0.36, 16, 11), mat("#ffffff", 0.9), 0, 1.22, 0, sm);
   mesh(new THREE.ConeGeometry(0.09, 0.42, 10), mat("#f2a56b", 0.8), 0, 1.22, 0.42, sm).rotation.x = Math.PI / 2;
@@ -807,10 +807,10 @@ function kabut(o: OpsiEfek): Efek {
 // ---------- 23. KEMBANG API ----------
 function kembangApi(o: OpsiEfek): Efek {
   const g = new THREE.Group(); const inten = o.intensitas ?? 1;
-  const warnaLedak = ["#f28ab8", "#5db9e8", "#f2c14b", "#6fd68a", "#b88ae8"];
+  const warnaLedak = ["#e86aa8", "#3fa8de", "#e8a83b", "#4fc46a", "#9a6fe8"];
   const pusat: [number, number, number][] = [[-1.9, 3.9, -2.2], [1.8, 4.4, -2.5], [0.0, 4.9, -2.9]];
   const ledak = pusat.map((p, idx) => {
-    const part = partikel(Math.round(130 * inten), 0.26, warnaLedak[idx % 5], 0.95);
+    const part = partikel(Math.round(190 * inten), 0.42, warnaLedak[idx % 5], 0.95);
     part.points.position.set(...p); g.add(part.points); return part;
   });
   const ekor = partikel(90, 0.09, "#ffe2a8", 0.9); g.add(ekor.points);

@@ -155,7 +155,8 @@ export function createEfekParadeTest() {
     (scene.background as THREE.Color).set(latar.langit);
     tanahMat.color.set(latar.tanah);
     bulan.visible = !!latar.malam;
-    rumah.visible = id !== "gunung-meletus" && id !== "ombak-kencang" && id !== "terbang";
+    bulan.position.set(id === "kembang-api" ? -2.1 : -3.4, id === "kembang-api" ? 5.3 : 6.4, -9); bulan.scale.setScalar(id === "kembang-api" ? 0.75 : 1);
+    rumah.visible = id !== "gunung-meletus" && id !== "ombak-kencang" && id !== "terbang" && id !== "kembang-api"; // kembang api melawan langit malam, bukan atap
     pohonDekat.visible = id === "angin-kencang" || id === "badai";
     pohonDekat.rotation.z = (id === "angin-kencang" || id === "badai") ? -(0.16 + Math.sin(t * 5.2) * 0.09) : 0;
     mobil.visible = id === "kekuatan-super";
@@ -419,7 +420,7 @@ export function createEfekParadeTest() {
       // berdesakan di tepi frame (dulu terpotong/susah dibaca)
       laras.c.root.visible = false;
       if (id === "portal") { roy.c.root.position.x = -0.85; fx.group.position.x = 0.5; fx.group.scale.setScalar(0.8); }
-      if (id === "jurus-cahaya") { roy.c.root.position.x = -0.9; fx.group.position.x = -0.9; fx.group.scale.setScalar(0.6); batuSasaran.position.x = 1.12; batuSasaran.scale.setScalar(0.72); }
+      if (id === "jurus-cahaya") { roy.c.root.position.x = -0.88; fx.group.position.set(-0.6, 0.7, 0.1); fx.group.scale.setScalar(0.52); batuSasaran.position.x = 1.12; batuSasaran.scale.setScalar(0.72); } // sinar setinggi tangan/dada, terbaca
     } else if (roy.c.root.visible && laras.c.root.visible) {
       const dx = laras.c.root.position.x - roy.c.root.position.x;
       const dz = laras.c.root.position.z - roy.c.root.position.z;
@@ -435,7 +436,7 @@ export function createEfekParadeTest() {
     if (id === "portal" || id === "ledakan-lembut" || id === "mesin-waktu") lookX = 0;
     if (id === "perpindahan-waktu") fx.group.scale.setScalar(0.85);
     if (id === "mesin-waktu") fx.group.scale.setScalar(1.05);
-    if (id === "kembang-api") fx.group.scale.setScalar(0.74);
+    if (id === "kembang-api") fx.group.scale.setScalar(0.85);
     if (id === "slow-motion") fx.group.scale.set(0.62, 1, 1);
     if (id === "petir") fx.group.scale.setScalar(0.9);
     if (id === "api") fx.group.position.z = 1.0;
