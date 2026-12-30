@@ -71,7 +71,7 @@ function buatMobil() {
 export function createEfekParadeTest() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#a8d4f2");
-  scene.fog = new THREE.Fog("#cfe8f8", 14, 34);
+  scene.fog = new THREE.Fog("#cfe8f8", 30, 68);
   scene.add(new THREE.HemisphereLight("#eef6ff", "#8a9a7a", 1.3));
   const sun = new THREE.DirectionalLight("#fff4e0", 2.05);
   sun.position.set(6, 12, 9); sun.castShadow = true;
@@ -83,7 +83,7 @@ export function createEfekParadeTest() {
   scene.add(sky("#4a9ad8", "#a8d4f2", "#eaf6fc", "#ffffffcc", 46, 0, 6));
 
   const tanahMat = new THREE.MeshStandardMaterial({ color: "#cfe3c8", roughness: 0.95 });
-  const tanah = mesh(new THREE.CylinderGeometry(15, 15, 0.12, 44), tanahMat, 0, -0.06, 0, scene, false);
+  const tanah = mesh(new THREE.CylinderGeometry(42, 42, 0.12, 44), tanahMat, 0, -0.06, 0, scene, false);
   tanah.receiveShadow = true;
   const karpet = mesh(new THREE.CylinderGeometry(3.6, 3.6, 0.05, 38), mat("#bcd8ea", 0.9), 0, 0.025, 0.2, scene, false);
   karpet.receiveShadow = true;
@@ -220,7 +220,7 @@ export function createEfekParadeTest() {
         break;
       }
       case "ombak-kencang": {
-        fx.group.position.set(0, 0, -0.55);
+        fx.group.position.set(0, 0, -0.15);
         P(roy, -1.0, 1.05, 0.3, t, { ekspresi: "kaget", mouth: "o", alis: "kaget",
           l: [0.6, 0.8, 0.2], r: [-0.6, 0.8, 0.2], head: [-0.15, 0.3, 0] });
         P(laras, 0.85, 0.95, -0.3, t, { ekspresi: "kaget", mouth: "grin", alis: "kaget",

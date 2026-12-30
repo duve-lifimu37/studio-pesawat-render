@@ -79,7 +79,7 @@ if (new Set(KATALOG_EFEK.map((e) => e.id)).size !== 26) throw new Error("id efek
 const glow = (color: string, opacity: number) =>
   new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
 const glowAdd = (color: string, opacity: number) =>
-  new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
 
 interface Partikel { points: THREE.Points; pos: Float32Array; n: number; set: (i: number, x: number, y: number, z: number) => void; commit: () => void }
 function partikel(n: number, size: number, color: string, opacity = 0.9, additive = true): Partikel {
@@ -87,7 +87,7 @@ function partikel(n: number, size: number, color: string, opacity = 0.9, additiv
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   const m = new THREE.PointsMaterial({ color, size, transparent: true, opacity, depthWrite: false, sizeAttenuation: true,
-    blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending });
+    blending: THREE.NormalBlending });
   const points = new THREE.Points(geo, m);
   points.frustumCulled = false;
   return { points, pos, n,
@@ -265,7 +265,7 @@ function gunungMeletus(o: OpsiEfek): Efek {
   const lava: THREE.Mesh[] = [];
   for (let i = 0; i < 3; i++) {
     const a = -0.5 + i * 0.5;
-    const m = mesh(new THREE.BoxGeometry(0.34 - i * 0.05, 3.4, 0.1), lavaMat, Math.sin(a) * 1.55, 2.75, Math.cos(a) * 1.55, g, false);
+    const m = mesh(new THREE.BoxGeometry(0.24 - i * 0.04, 3.4, 0.12), lavaMat, Math.sin(a) * 1.55, 2.75, Math.cos(a) * 1.55, g, false);
     m.rotation.x = 0.62; m.rotation.y = a; lava.push(m);
   }
   mesh(new THREE.CylinderGeometry(1.5, 1.8, 0.16, 24), lavaMat, 0, 0.08, 2.6, g, false); // kolam lava lembut di kaki
@@ -750,15 +750,15 @@ function kembangApi(o: OpsiEfek): Efek {
   const warnaLedak = ["#f28ab8", "#5db9e8", "#f2c14b", "#6fd68a", "#b88ae8"];
   const pusat: [number, number, number][] = [[-1.9, 3.9, -2.2], [1.8, 4.4, -2.5], [0.0, 4.9, -2.9]];
   const ledak = pusat.map((p, idx) => {
-    const part = partikel(Math.round(120 * inten), 0.17, warnaLedak[idx % 5], 0.95);
+    const part = partikel(Math.round(130 * inten), 0.26, warnaLedak[idx % 5], 0.95);
     part.points.position.set(...p); g.add(part.points); return part;
   });
   const ekor = partikel(90, 0.09, "#ffe2a8", 0.9); g.add(ekor.points);
   const light = cahaya("#ffd9ec", 10 * inten, 13, g, 4.4);
   return { id: "kembang-api", group: g, update: (u, t) => {
     ledak.forEach((part, idx) => {
-      const k = frac(t * 0.42 + idx * 0.37);
-      const rad = 0.25 + smooth(k) * 1.65;
+      const k = frac(u * 1.35 + idx * 0.37);
+      const rad = 0.3 + smooth(k) * 2.1;
       for (let i = 0; i < part.n; i++) {
         const th = i * 2.39996; const ph = Math.acos(1 - 2 * frac(i * 0.618));
         part.set(i, Math.sin(ph) * Math.cos(th) * rad, Math.cos(ph) * rad * 0.92 - k * k * 0.55, Math.sin(ph) * Math.sin(th) * rad * 0.5);
@@ -766,7 +766,7 @@ function kembangApi(o: OpsiEfek): Efek {
       part.commit();
       (part.points.material as THREE.PointsMaterial).opacity = 0.95 * (1 - k * 0.75);
     });
-    for (let i = 0; i < ekor.n; i++) { const p = pusat[i % 3]!; const k = frac(i / ekor.n + t * 0.42 + (i % 3) * 0.37);
+    for (let i = 0; i < ekor.n; i++) { const p = pusat[i % 3]!; const k = frac(i / ekor.n + u * 1.35 + (i % 3) * 0.37);
       ekor.set(i, p[0] + Math.sin(i * 3.1) * 0.12, p[1] - 2.6 + k * 2.6, p[2]); }
     ekor.commit(); light.intensity = (8 + Math.max(0, Math.sin(t * 2.6)) ** 3 * 8) * inten;
   } };
