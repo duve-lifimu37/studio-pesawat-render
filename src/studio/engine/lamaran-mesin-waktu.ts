@@ -171,10 +171,10 @@ export function createLamaranMesinWaktu() {
     P.streetLamp(jalanan, -4.9, 2.9, false, true);
     P.streetLamp(jalanan, 5.9, 2.9, false, true);
     // rambu penyeberangan
-    cyl(0.045, 0.05, 2.9, mat("#8a94a4", 0.5), 2.1, 1.45, 2.15, jalanan, 10);
-    box(0.72, 0.72, 0.06, mat("#2e6fd8", 0.55), 2.1, 2.95, 2.15, jalanan);
-    box(0.5, 0.12, 0.07, mat("#ffffff", 0.6), 2.1, 2.82, 2.15, jalanan);
-    box(0.12, 0.34, 0.07, mat("#ffffff", 0.6), 2.1, 3.08, 2.15, jalanan);
+    cyl(0.045, 0.05, 2.9, mat("#8a94a4", 0.5), 3.9, 1.45, 2.15, jalanan, 10);
+    box(0.72, 0.72, 0.06, mat("#2e6fd8", 0.55), 3.9, 2.95, 2.15, jalanan);
+    box(0.5, 0.12, 0.07, mat("#ffffff", 0.6), 3.9, 2.82, 2.15, jalanan);
+    box(0.12, 0.34, 0.07, mat("#ffffff", 0.6), 3.9, 3.08, 2.15, jalanan);
   }
 
   // ===== SET MASA DEPAN: ruang mesin waktu + kursi + rumah hangat =====
@@ -252,7 +252,7 @@ export function createLamaranMesinWaktu() {
   const [roy, nadia, sinta, bimo, pengemudi, nenek] = castAnti.map((_, i) => mk(i));
   const all = [roy, nadia, sinta, bimo, pengemudi, nenek];
   const LAYER: Record<string, Pose["layer"]> = {
-    roy: "hoodie", nadia: "cardigan", sinta: "sweaterVest", bimo: "jaketDenim", pengemudi: "seragam", nenek: "none",
+    roy: "jaketDenim", nadia: "cardigan", sinta: "sweaterVest", bimo: "hoodie", pengemudi: "seragam", nenek: "none",
   };
   const namaAktor = new Map<Aktor, string>([[roy, "roy"], [nadia, "nadia"], [sinta, "sinta"], [bimo, "bimo"], [pengemudi, "pengemudi"], [nenek, "nenek"]]);
   const P0 = (a: Aktor, x: number, z: number, ry: number, extra: Partial<Pose>, t: number) => {
@@ -372,8 +372,8 @@ export function createLamaranMesinWaktu() {
     const isak = Math.abs(Math.sin(t * 5.4));
     // Nadia miring ditopang: badan rebah, kepala terangkat jelas
     // dari jalanan di pangkuan Roy (kepala ~y0,78).
-    P0(nadia, 0.62, 0.18, 0.5, {
-      p: [0.62, 0.06, 0.18], rx: -0.92, hipY: 0.42, lean: -0.12,
+    P0(nadia, 0.78, -0.05, 2.35, {
+      p: [0.78, 0.06, -0.05], rx: -0.85, hipY: 0.42, lean: -0.12,
       lf: [0.16, 0.06, 0.78], rf: [-0.16, 0.06, 0.72],
       l: [0.4, 0.02, 0.42], r: [-0.38, 0.1, 0.36],
       mouth: bicaraNadia ? "open" : "flat", talk: bicaraNadia ? 0.7 : 0,
@@ -383,8 +383,8 @@ export function createLamaranMesinWaktu() {
       head: [0.18, -0.35, 0.22],
     }, t);
     // Roy berlutut di samping, badan condong ke Nadia.
-    P0(roy, 0.02, 0.62, 1.05, {
-      p: [0.02 + Math.sin(t * 21) * 0.006, isak * 0.02, 0.62], hipY: 0.48, lean: 0.34,
+    P0(roy, -0.12, 0.58, 1.15, {
+      p: [-0.12 + Math.sin(t * 21) * 0.006, isak * 0.02, 0.58], hipY: 0.48, lean: 0.34,
       lf: [0.2, 0.06, -0.42], rf: [-0.22, 0.06, 0.3], // berlutut satu kaki
       // tangan KANAN mengangkat kepala Nadia: telapak di bawah
       // sisi kepala Nadia (titik kontak permukaan kepala).
@@ -435,9 +435,9 @@ export function createLamaranMesinWaktu() {
     { t0: 6.2, t1: 9.4, x: -2.3, hy: K, z: 2.3, vh: [2.5, 2.3], yaw: 0.3, siapa: "roy tiga puluh detik pegang tanganku" },
     { t0: 9.4, t1: 10.6, x: 0.6, hy: 1.8, z: -0.4, vh: [4.6, 4.2], yaw: 0.05, siapa: "motor ngebut makin dekat" },
     { t0: 10.6, t1: 12.0, x: -1.7, hy: K, z: 1.9, vh: [2.45, 2.22], yaw: 0.45, siapa: "roy TERIAK nadia jangan tangan meraih" },
-    { t0: 12.0, t1: 13.4, x: 0.6, hy: 1.1, z: 0.2, vh: [3.9, 3.6], yaw: 0.25, low: 0.55, siapa: "nadia terbaring roy berlutut menopang" },
-    { t0: 13.4, t1: 16.8, x: 0.62, hy: 0.95, z: 0.1, vh: [2.6, 2.3], yaw: 0.55, low: 0.8, siapa: "low angle wajah nadia tolong aku mata tertutup" },
-    { t0: 16.8, t1: 20, x: 0.02, hy: 1.45, z: 0.62, vh: [2.55, 2.28], yaw: 0.95, low: 0.35, siapa: "roy menangis bangun jangan tinggalkan" },
+    { t0: 12.0, t1: 13.4, x: 0.35, hy: 1.15, z: 0.25, vh: [3.7, 3.4], yaw: 0.4, low: 0.25, siapa: "nadia terbaring roy berlutut menopang" },
+    { t0: 13.4, t1: 16.8, x: 0.42, hy: 1.0, z: 0.15, vh: [2.85, 2.5], yaw: 0.55, low: 0.4, siapa: "low angle wajah nadia tolong aku mata tertutup" },
+    { t0: 16.8, t1: 20, x: -0.12, hy: 1.45, z: 0.58, vh: [2.55, 2.28], yaw: 0.85, low: 0.2, siapa: "roy menangis bangun jangan tinggalkan" },
     { t0: 20, t1: 23, x: -1.25, hy: 1.62, z: -0.72, vh: [2.6, 2.3], yaw: 0.15, siapa: "kursi masa depan tertunduk menangis" },
     { t0: 23, t1: 26.2, x: -1.25, hy: 1.68, z: -0.72, vh: [2.5, 2.32], yaw: 0.12, siapa: "roy sekali lagi tekad bangkit" },
     { t0: 26.2, t1: 28, x: -0.7, hy: 1.7, z: -0.9, vh: [4.8, 4.4], yaw: 0, siapa: "wide kursi reset jam 00:30" },
@@ -445,7 +445,7 @@ export function createLamaranMesinWaktu() {
     { t0: 30.5, t1: 33.2, x: -0.9, hy: K, z: 1.7, vh: [2.55, 2.34], yaw: 0.35, siapa: "roy berhenti percaya sama aku" },
     { t0: 33.2, t1: 36.4, x: 0.6, hy: K, z: 0.2, vh: [2.55, 2.38], yaw: -0.2, siapa: "nadia kenapa menangis lepas menyeberang" },
     { t0: 36.4, t1: 39.6, x: -1.8, hy: K, z: 0.4, vh: [2.55, 2.34], yaw: 0.5, siapa: "roy tahan motor kehilangan dua kali" },
-    { t0: 39.6, t1: 42, x: 0.6, hy: 1.15, z: 0.2, vh: [3.8, 3.5], yaw: 0.3, low: 0.5, siapa: "motor lain lolos nadia terbaring lagi" },
+    { t0: 39.6, t1: 42, x: 0.35, hy: 1.15, z: 0.25, vh: [3.7, 3.4], yaw: 0.4, low: 0.25, siapa: "motor lain lolos nadia terbaring lagi" },
     { t0: 42, t1: 47, x: -1.25, hy: 1.6, z: -0.72, vh: [2.55, 2.26], yaw: 0.18, siapa: "kursi terdalam menangis tertunduk" },
     { t0: 47, t1: 50, x: 0.6, hy: 1.5, z: -0.6, vh: [4.2, 3.9], yaw: 0.1, siapa: "detail bunga jatuh kucing pengemudi ngantuk" },
     { t0: 50, t1: 54, x: -1.25, hy: 1.68, z: -0.72, vh: [2.5, 2.3], yaw: 0.12, siapa: "roy tekad bangkit percobaan ketiga" },
@@ -617,7 +617,7 @@ export function createLamaranMesinWaktu() {
         lf: [0.19, 0.07, 0.48], rf: [-0.19, 0.07, 0.48],
         mouth: t >= 83 && t < 86.2 ? "open" : "grin", talk: t >= 83 && t < 86.2 ? 0.9 : 0,
         ekspresi: "menangis", alis: "senang", hidung: "kerut", tear: t < 88, lean: 0.1,
-        l: [0.56, 0.08 + isak * 0.012, 0.34], // tangan kiri terpegang tangan Nadia
+        l: [0.58, 0.24 + isak * 0.012, 0.4], // tangan kiri terpegang tangan Nadia
         r: [-0.44, 0.02, 0.3], head: [0.12, 0.42, 0.05],
       }, t);
       P0(nadia, -0.05, -0.72, -0.15, {
@@ -627,7 +627,7 @@ export function createLamaranMesinWaktu() {
         talk: (t >= 79.5 && t < 81.1) || t >= 87.5 ? 0.9 : 0,
         ekspresi: t >= 87.5 ? "tertawa" : "jatuhCinta", alis: "senang", tear: t < 87, lean: 0.1,
         l: [0.44, 0.02, 0.3],
-        r: [-0.56, 0.08 + isak * 0.012, 0.34], // tangan kanan terpegang tangan Roy
+        r: [-0.58, 0.24 + isak * 0.012, 0.4], // tangan kanan terpegang tangan Roy
         head: [0.1, -0.42, -0.05],
       }, t);
       bunga.visible = true; bunga.position.set(0.55, 1.0, -0.25); bunga.rotation.set(0.3, 0, -0.3);
@@ -673,8 +673,8 @@ export function createLamaranMesinWaktu() {
     if (hudAlpha > 0.02) {
       const kritis = sisa <= 5.5 && sisa > 1.05;
       const pulse = kritis ? 1 + Math.sin(time * 9) * 0.035 : 1 + Math.sin(time * 2.2) * 0.008;
-      const pw = 372 * pulse, ph = 158 * pulse;
-      const px = W / 2 - pw / 2, py = 54;
+      const pw = 332 * pulse, ph = 132 * pulse;
+      const px = W / 2 - pw / 2, py = 34;
       c.save();
       c.globalAlpha = hudAlpha;
       // panel kaca transparan
@@ -690,7 +690,7 @@ export function createLamaranMesinWaktu() {
       c.save();
       c.globalAlpha = hudAlpha;
       // ring berputar kiri + arc progres sisa waktu
-      const cx = px + 82, cy = py + ph / 2, rr = 52;
+      const cx = px + 70, cy = py + ph / 2, rr = 42;
       c.lineWidth = 7; c.strokeStyle = "rgba(150,220,245,0.35)";
       c.beginPath(); c.arc(cx, cy, rr, 0, Math.PI * 2); c.stroke();
       c.strokeStyle = kritis ? "rgba(255,170,150,0.95)" : "rgba(120,225,250,0.95)";
@@ -705,7 +705,7 @@ export function createLamaranMesinWaktu() {
       // angka digital besar
       const det = Math.ceil(sisa);
       const teks = `00:${String(det).padStart(2, "0")}`;
-      c.font = "800 96px 'Courier New', monospace";
+      c.font = "800 80px 'Courier New', monospace";
       c.textAlign = "center"; c.textBaseline = "middle";
       c.shadowColor = kritis ? "rgba(255,150,130,0.65)" : "rgba(90,200,245,0.65)";
       c.shadowBlur = 16;
