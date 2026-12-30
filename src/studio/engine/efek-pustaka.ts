@@ -99,7 +99,7 @@ function cincinTanah(r: number, tube: number, color: string, opacity: number, pa
   m.rotation.x = Math.PI / 2; return m;
 }
 function cahaya(color: string, intensity: number, dist: number, parent: THREE.Group, y = 1.6) {
-  const l = new THREE.PointLight(color, intensity, dist, 1.6);
+  const l = new THREE.PointLight(color, intensity * 0.32, dist, 1.6);
   l.position.set(0, y, 0.6); parent.add(l); return l;
 }
 function awanPuff(parent: THREE.Group, x: number, y: number, z: number, s: number, color: string, opacity = 0.92) {
@@ -113,11 +113,11 @@ const frac = (x: number) => x - Math.floor(x);
 
 // ---------- 1. LARI FLASH ----------
 function lariFlash(o: OpsiEfek): Efek {
-  const g = new THREE.Group(); const warna = o.warna ?? "#7fd4ff"; const inten = o.intensitas ?? 1;
+  const g = new THREE.Group(); const warna = o.warna ?? "#1fa8e0"; const inten = o.intensitas ?? 1;
   // afterimage: siluet tembus cahaya tertinggal di belakang (-x)
   const ghosts: THREE.Group[] = [];
   for (let i = 0; i < 3; i++) {
-    const gh = new THREE.Group(); const m = glowAdd(warna, 0.34 - i * 0.09);
+    const gh = new THREE.Group(); const m = glowAdd(warna, 0.30 - i * 0.08);
     mesh(new THREE.CapsuleGeometry(0.34, 0.85, 6, 12), m, 0, 1.15, 0, gh, false);
     mesh(new THREE.SphereGeometry(0.42, 14, 10), m, 0.06, 2.0, 0, gh, false);
     gh.position.x = -0.85 * (i + 1); g.add(gh); ghosts.push(gh);
@@ -146,7 +146,7 @@ function lariFlash(o: OpsiEfek): Efek {
 
 // ---------- 2. KEKUATAN SUPER ----------
 function kekuatanSuper(o: OpsiEfek): Efek {
-  const g = new THREE.Group(); const warna = o.warna ?? "#ffd98a"; const inten = o.intensitas ?? 1;
+  const g = new THREE.Group(); const warna = o.warna ?? "#e8a83b"; const inten = o.intensitas ?? 1;
   const ring = cincinTanah(1.15, 0.05, warna, 0.85, g);
   const ring2 = cincinTanah(1.55, 0.035, "#fff3d6", 0.6, g, 0.03);
   // retak tanah kecil menjalar dari kaki
@@ -176,8 +176,8 @@ function kekuatanSuper(o: OpsiEfek): Efek {
 
 // ---------- 3. TELEPORT ----------
 function teleport(o: OpsiEfek): Efek {
-  const g = new THREE.Group(); const warna = o.warna ?? "#9fe8ff"; const inten = o.intensitas ?? 1;
-  const kolom = mesh(new THREE.CylinderGeometry(0.85, 0.95, 3.1, 24, 1, true), glowAdd(warna, 0.30), 0, 1.55, 0, g, false);
+  const g = new THREE.Group(); const warna = o.warna ?? "#1fb0e8"; const inten = o.intensitas ?? 1;
+  const kolom = mesh(new THREE.CylinderGeometry(0.85, 0.95, 3.1, 24, 1, true), glowAdd(warna, 0.20), 0, 1.55, 0, g, false);
   const ringB = cincinTanah(0.95, 0.06, warna, 0.9, g, 0.06);
   const ringA = cincinTanah(0.8, 0.05, "#ffffff", 0.8, g, 2.9);
   const spiral = partikel(Math.round(150 * inten), 0.1, warna, 0.95); g.add(spiral.points);
@@ -185,7 +185,7 @@ function teleport(o: OpsiEfek): Efek {
   const light = cahaya(warna, 18 * inten, 8, g);
   return { id: "teleport", group: g, update: (u, t) => {
     const pulsa = Math.sin(clamp(u) * Math.PI); // kuat di tengah transisi
-    (kolom.material as THREE.MeshBasicMaterial).opacity = 0.14 + pulsa * 0.30;
+    (kolom.material as THREE.MeshBasicMaterial).opacity = 0.10 + pulsa * 0.20;
     kolom.rotation.y = t * 3.2;
     const rb = 0.8 + pulsa * 0.55; ringB.scale.set(rb, rb, 1); ringA.scale.set(1.5 - pulsa * 0.5, 1.5 - pulsa * 0.5, 1);
     ringA.position.y = 0.4 + pulsa * 2.5;
@@ -232,11 +232,11 @@ function petir(o: OpsiEfek): Efek {
 // ---------- 5. ANGIN KENCANG ----------
 function anginKencang(o: OpsiEfek): Efek {
   const g = new THREE.Group(); const inten = o.intensitas ?? 1;
-  const daun = partikel(Math.round(130 * inten), 0.16, "#8fce6e", 0.95, false); g.add(daun.points);
-  const daun2 = partikel(70, 0.13, "#c9e89a", 0.9, false); g.add(daun2.points);
+  const daun = partikel(Math.round(130 * inten), 0.23, "#4da63e", 0.95, false); g.add(daun.points);
+  const daun2 = partikel(70, 0.19, "#7cc45e", 0.9, false); g.add(daun2.points);
   const garis: THREE.Mesh[] = []; const r = rnd(o.seed ?? 9);
   for (let i = 0; i < 16; i++) {
-    const m = mesh(new THREE.TorusGeometry(0.9 + r() * 1.1, 0.028, 8, 32, 1.9), glow("#ffffff", 0.5), 0, 0, 0, g, false);
+    const m = mesh(new THREE.TorusGeometry(0.9 + r() * 1.1, 0.028, 8, 32, 1.9), glow("#5db9e8", 0.8), 0, 0, 0, g, false);
     m.userData = { y: 0.5 + r() * 2.4, z: (r() - 0.5) * 2.2, off: r(), sp: 0.55 + r() * 0.5 };
     garis.push(m);
   }
@@ -257,11 +257,11 @@ function anginKencang(o: OpsiEfek): Efek {
 // ---------- 6. GUNUNG MELETUS ----------
 function gunungMeletus(o: OpsiEfek): Efek {
   const g = new THREE.Group(); const inten = o.intensitas ?? 1;
-  const gunung = mesh(new THREE.ConeGeometry(3.4, 4.6, 26), mat("#8a7a68", 1), 0, 2.3, 0, g);
+  const gunung = mesh(new THREE.ConeGeometry(3.4, 4.6, 26), mat("#77644f", 1), 0, 2.3, 0, g);
   mesh(new THREE.ConeGeometry(1.15, 1.5, 20), mat("#a08a72", 1), 0, 4.15, 0, g);
   mesh(new THREE.CylinderGeometry(0.62, 0.8, 0.35, 18), mat("#6e5c4c", 1), 0, 4.72, 0, g);
   // lava lembut oranye-persik (BUKAN merah jenuh) mengalir di lereng depan
-  const lavaMat = new THREE.MeshStandardMaterial({ color: "#f2a56b", emissive: "#e88a4e", emissiveIntensity: 0.85, roughness: 0.6 });
+  const lavaMat = new THREE.MeshStandardMaterial({ color: "#e87f45", emissive: "#d96f32", emissiveIntensity: 1.05, roughness: 0.6 });
   const lava: THREE.Mesh[] = [];
   for (let i = 0; i < 3; i++) {
     const a = -0.5 + i * 0.5;
@@ -270,7 +270,7 @@ function gunungMeletus(o: OpsiEfek): Efek {
   }
   mesh(new THREE.CylinderGeometry(1.5, 1.8, 0.16, 24), lavaMat, 0, 0.08, 2.6, g, false); // kolam lava lembut di kaki
   const asap: THREE.Group[] = [];
-  for (let i = 0; i < 7; i++) asap.push(awanPuff(g, 0, 5.2, 0, 0.8 + i * 0.16, i % 2 ? "#b9bec9" : "#9aa3b5", 0.9));
+  for (let i = 0; i < 7; i++) asap.push(awanPuff(g, 0, 5.2, 0, 0.8 + i * 0.16, i % 2 ? "#98a2b2" : "#7e8a9c", 0.9));
   const abu = partikel(Math.round(160 * inten), 0.09, "#cfd4de", 0.85, false); g.add(abu.points);
   const batu: THREE.Mesh[] = []; const r = rnd(o.seed ?? 3);
   for (let i = 0; i < 10; i++) {
@@ -298,17 +298,17 @@ function gunungMeletus(o: OpsiEfek): Efek {
 // ---------- 7. OMBAK KENCANG ----------
 function ombakKencang(o: OpsiEfek): Efek {
   const g = new THREE.Group(); const inten = o.intensitas ?? 1;
-  const airMat = new THREE.MeshStandardMaterial({ color: "#3f9fd8", roughness: 0.25, transparent: true, opacity: 0.92, emissive: "#1d6fa8", emissiveIntensity: 0.25 });
+  const airMat = new THREE.MeshStandardMaterial({ color: "#1f8fd0", roughness: 0.25, transparent: true, opacity: 0.92, emissive: "#1d6fa8", emissiveIntensity: 0.25 });
   // dinding gelombang melengkung (silinder terbuka) di belakang tokoh
   const gelombang = mesh(new THREE.CylinderGeometry(2.6, 2.6, 5.6, 28, 1, true, Math.PI * 0.72, Math.PI * 0.62),
-    new THREE.MeshStandardMaterial({ color: "#4db2e8", roughness: 0.2, transparent: true, opacity: 0.9, side: THREE.DoubleSide, emissive: "#2277b5", emissiveIntensity: 0.3 }),
+    new THREE.MeshStandardMaterial({ color: "#2a9ede", roughness: 0.2, transparent: true, opacity: 0.9, side: THREE.DoubleSide, emissive: "#2277b5", emissiveIntensity: 0.3 }),
     0, 1.9, -3.1, g, false);
   gelombang.rotation.z = Math.PI / 2; gelombang.rotation.y = Math.PI / 2;
-  const badan = mesh(new THREE.BoxGeometry(5.6, 2.5, 1.1), airMat, 0, 1.05, -2.55, g, false);
+  const badan = mesh(new THREE.BoxGeometry(5.6, 3.1, 1.1), airMat, 0, 1.35, -2.55, g, false);
   badan.rotation.x = -0.18;
   const buih: THREE.Mesh[] = []; const r = rnd(o.seed ?? 6);
   for (let i = 0; i < 26; i++) {
-    const m = mesh(new THREE.SphereGeometry(0.2 + r() * 0.26, 12, 9), mat("#ffffff", 0.55), -2.7 + (i / 25) * 5.4, 2.45 + Math.sin(i * 1.7) * 0.22, -2.15 + (r() - 0.5) * 0.5, g, false);
+    const m = mesh(new THREE.SphereGeometry(0.15 + r() * 0.2, 12, 9), mat("#ffffff", 0.55), -2.7 + (i / 25) * 5.4, 2.95 + Math.sin(i * 1.7) * 0.22, -2.15 + (r() - 0.5) * 0.5, g, false);
     m.userData = { x: m.position.x, y: m.position.y, ph: r() * 7 }; buih.push(m);
   }
   const lantaiBuih = mesh(new THREE.CylinderGeometry(3.1, 3.4, 0.14, 30), mat("#eaf7ff", 0.4), 0, 0.07, -0.7, g, false);
@@ -316,18 +316,18 @@ function ombakKencang(o: OpsiEfek): Efek {
   return { id: "ombak-kencang", group: g, update: (u, t) => {
     const maju = Math.sin(clamp(u) * Math.PI) * 0.85;
     badan.position.z = -2.55 + maju; gelombang.position.z = -3.1 + maju;
-    badan.position.y = 1.05 + Math.sin(t * 2.6) * 0.12;
+    badan.position.y = 1.35 + Math.sin(t * 2.6) * 0.12;
     buih.forEach((m) => { m.position.y = m.userData.y + Math.sin(t * 4.2 + m.userData.ph) * 0.16; m.position.z = -2.15 + maju; });
     lantaiBuih.scale.set(1 + maju * 0.22, 1, 1 + maju * 0.3);
     for (let i = 0; i < ciprat.n; i++) { const k = frac(i / ciprat.n + t * 0.85);
-      ciprat.set(i, Math.sin(i * 2.8) * 2.8, 2.3 + Math.sin(k * Math.PI) * 1.15 - k * 1.7, -1.95 + maju + Math.cos(i * 1.9) * 0.45); }
+      ciprat.set(i, Math.sin(i * 2.8) * 2.8, 2.85 + Math.sin(k * Math.PI) * 1.15 - k * 1.7, -1.95 + maju + Math.cos(i * 1.9) * 0.45); }
     ciprat.commit();
   } };
 }
 
 // ---------- 8. MESIN WAKTU ----------
 function mesinWaktu(o: OpsiEfek): Efek {
-  const g = new THREE.Group(); const warna = o.warna ?? "#8fd8ff"; const inten = o.intensitas ?? 1;
+  const g = new THREE.Group(); const warna = o.warna ?? "#1fb0e8"; const inten = o.intensitas ?? 1;
   mesh(new THREE.CylinderGeometry(1.25, 1.45, 0.42, 26), mat("#5a7fa8", 0.45, undefined, 1, 0.35), 0, 0.21, 0, g);
   mesh(new THREE.CylinderGeometry(1.05, 1.2, 0.3, 26), mat("#7fa8cc", 0.4, undefined, 1, 0.3), 0, 0.57, 0, g);
   const kubah = mesh(new THREE.SphereGeometry(1.12, 26, 18, 0, Math.PI * 2, 0, Math.PI * 0.62),
@@ -349,7 +349,7 @@ function mesinWaktu(o: OpsiEfek): Efek {
   // cincin cahaya berputar mengelilingi kapsul
   const cincin: THREE.Mesh[] = [];
   for (let i = 0; i < 3; i++) {
-    const m = mesh(new THREE.TorusGeometry(1.55 + i * 0.22, 0.045, 10, 52), glowAdd(i % 2 ? "#ffd98a" : warna, 0.85), 0, 1.55, 0, g, false);
+    const m = mesh(new THREE.TorusGeometry(1.55 + i * 0.22, 0.045, 10, 52), glowAdd(i % 2 ? "#e8a83b" : "#1fb0e8", 0.75), 0, 1.55, 0, g, false);
     cincin.push(m);
   }
   const percik = partikel(Math.round(110 * inten), 0.09, warna, 0.95); g.add(percik.points);
@@ -369,17 +369,17 @@ function mesinWaktu(o: OpsiEfek): Efek {
 // ---------- 9. PERPINDAHAN WAKTU ----------
 function perpindahanWaktu(o: OpsiEfek): Efek {
   const g = new THREE.Group(); const inten = o.intensitas ?? 1;
-  const ringJam = mesh(new THREE.TorusGeometry(1.85, 0.09, 12, 56), glowAdd("#ffd98a", 0.9), 0, 2.05, -0.55, g, false);
-  const muka = mesh(new THREE.CircleGeometry(1.8, 40), glow("#fff6e0", 0.20), 0, 2.05, -0.58, g, false);
+  const ringJam = mesh(new THREE.TorusGeometry(1.85, 0.09, 12, 56), glowAdd("#e8a83b", 0.9), 0, 2.05, -0.55, g, false);
+  const muka = mesh(new THREE.CircleGeometry(1.8, 40), glow("#f7e3b0", 0.28), 0, 2.05, -0.58, g, false);
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2;
-    mesh(new THREE.BoxGeometry(0.09, 0.3, 0.05), glowAdd("#ffe9b8", 0.95), Math.sin(a) * 1.58, 2.05 + Math.cos(a) * 1.58, -0.5, g, false).rotation.z = -a; }
+    mesh(new THREE.BoxGeometry(0.09, 0.3, 0.05), glowAdd("#e8a83b", 0.95), Math.sin(a) * 1.58, 2.05 + Math.cos(a) * 1.58, -0.5, g, false).rotation.z = -a; }
   const jarum = new THREE.Group(); jarum.position.set(0, 2.05, -0.45); g.add(jarum);
   mesh(new THREE.BoxGeometry(0.11, 1.45, 0.05), glowAdd("#ffffff", 0.95), 0, 0.6, 0, jarum, false);
   const jarum2 = new THREE.Group(); jarum2.position.set(0, 2.05, -0.42); g.add(jarum2);
   mesh(new THREE.BoxGeometry(0.15, 1.0, 0.05), glowAdd("#ffb8d0", 0.95), 0, 0.4, 0, jarum2, false);
-  const spiralEmas = partikel(Math.round(110 * inten), 0.1, "#ffd98a", 0.95); g.add(spiralEmas.points);
-  const spiralBiru = partikel(Math.round(110 * inten), 0.1, "#8fd8ff", 0.95); g.add(spiralBiru.points);
-  const ringTanah = cincinTanah(1.35, 0.055, "#ffd98a", 0.85, g, 0.05);
+  const spiralEmas = partikel(Math.round(110 * inten), 0.12, "#f2b84b", 0.95); g.add(spiralEmas.points);
+  const spiralBiru = partikel(Math.round(110 * inten), 0.12, "#2fb9e8", 0.95); g.add(spiralBiru.points);
+  const ringTanah = cincinTanah(1.35, 0.055, "#e8a83b", 0.85, g, 0.05);
   const light = cahaya("#ffe2a8", 15 * inten, 9, g, 2);
   return { id: "perpindahan-waktu", group: g, update: (u, t) => {
     // jarum berputar makin cepat lalu melambat (perjalanan waktu)
@@ -430,10 +430,10 @@ function api(o: OpsiEfek): Efek {
   for (let i = 0; i < 4; i++) { const m = mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.05, 10), mat("#7a5230", 1), 0, 0.16, 0, g);
     m.rotation.z = Math.PI / 2; m.rotation.y = (i / 4) * Math.PI; }
   const lidah: THREE.Mesh[] = [];
-  const warnaApi = ["#f6b26b", "#f8c98a", "#fce3ae", "#f2a56b"] as const;
+  const warnaApi = ["#f08a3c", "#f6a54e", "#fbc06a", "#ee7f38"] as const;
   for (let i = 0; i < 9; i++) {
     const m = mesh(new THREE.ConeGeometry(0.3 - (i % 3) * 0.06, 1.25, 12),
-      new THREE.MeshStandardMaterial({ color: warnaApi[i % 4], emissive: "#ee9a52", emissiveIntensity: 0.9, transparent: true, opacity: 0.88, roughness: 0.5 }),
+      new THREE.MeshStandardMaterial({ color: warnaApi[i % 4], emissive: "#e87f35", emissiveIntensity: 0.95, transparent: true, opacity: 0.88, roughness: 0.5 }),
       Math.sin(i * 2.4) * 0.3, 0.85, Math.cos(i * 2.4) * 0.3, g, false);
     m.userData = { ph: i * 1.37, x: m.position.x, z: m.position.z }; lidah.push(m);
   }
@@ -453,7 +453,7 @@ function api(o: OpsiEfek): Efek {
 // ---------- 12. ES BEKU ----------
 function esBeku(o: OpsiEfek): Efek {
   const g = new THREE.Group(); const inten = o.intensitas ?? 1;
-  const esMat = new THREE.MeshStandardMaterial({ color: "#bfeaff", transparent: true, opacity: 0.82, roughness: 0.15, emissive: "#7fc4e8", emissiveIntensity: 0.35 });
+  const esMat = new THREE.MeshStandardMaterial({ color: "#6fc8f2", transparent: true, opacity: 0.9, roughness: 0.15, emissive: "#3fa8de", emissiveIntensity: 0.5 });
   mesh(new THREE.CylinderGeometry(2.1, 2.35, 0.13, 30), new THREE.MeshStandardMaterial({ color: "#dff4ff", roughness: 0.3, emissive: "#a8d8f2", emissiveIntensity: 0.2 }), 0, 0.065, 0, g, false);
   const kristal: THREE.Mesh[] = []; const r = rnd(o.seed ?? 17);
   for (let i = 0; i < 14; i++) {
@@ -538,13 +538,13 @@ function tanahRetak(o: OpsiEfek): Efek {
 // ---------- 15. LEDAKAN LEMBUT ----------
 function ledakanLembut(o: OpsiEfek): Efek {
   const g = new THREE.Group(); const inten = o.intensitas ?? 1;
-  const bola = mesh(new THREE.SphereGeometry(1, 26, 18), glowAdd("#ffd9ae", 0.5), 0, 1.7, -0.4, g, false);
-  const inti = mesh(new THREE.SphereGeometry(0.62, 22, 16), glowAdd("#fff3d6", 0.75), 0, 1.7, -0.4, g, false);
+  const bola = mesh(new THREE.SphereGeometry(1, 26, 18), glowAdd("#f2a56b", 0.42), 0, 1.7, -0.4, g, false);
+  const inti = mesh(new THREE.SphereGeometry(0.62, 22, 16), glowAdd("#ffd9ae", 0.65), 0, 1.7, -0.4, g, false);
   const asap: THREE.Group[] = [];
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2;
-    const p = awanPuff(g, Math.cos(a) * 1.2, 1.7 + Math.sin(a) * 0.8, -0.4, 0.75, i % 2 ? "#e8d9c9" : "#d9c9b8", 0.92);
+    const p = awanPuff(g, Math.cos(a) * 1.2, 1.7 + Math.sin(a) * 0.8, -0.4, 0.75, i % 2 ? "#d9bfa8" : "#c4a88e", 0.92);
     p.userData = { a }; asap.push(p); }
-  const gelombang = cincinTanah(1, 0.07, "#ffd9ae", 0.8, g, 0.06);
+  const gelombang = cincinTanah(1, 0.07, "#f2a56b", 0.8, g, 0.06);
   const serpih = partikel(Math.round(130 * inten), 0.1, "#ffe2b8", 0.95); g.add(serpih.points);
   const light = cahaya("#ffd9ae", 15 * inten, 11, g, 1.8);
   return { id: "ledakan-lembut", group: g, update: (u, t) => {
@@ -567,11 +567,11 @@ function ledakanLembut(o: OpsiEfek): Efek {
 
 // ---------- 16. PORTAL ----------
 function portal(o: OpsiEfek): Efek {
-  const g = new THREE.Group(); const warna = o.warna ?? "#8fd8ff"; const warna2 = o.warna2 ?? "#c9a7f2"; const inten = o.intensitas ?? 1;
+  const g = new THREE.Group(); const warna = o.warna ?? "#1fb0e8"; const warna2 = o.warna2 ?? "#9a6fe8"; const inten = o.intensitas ?? 1;
   const ring = mesh(new THREE.TorusGeometry(1.35, 0.13, 14, 52), glowAdd(warna, 0.95), 0, 1.85, 0, g, false);
   const ring2 = mesh(new THREE.TorusGeometry(1.58, 0.06, 10, 52), glowAdd(warna2, 0.8), 0, 1.85, -0.06, g, false);
   const isi = mesh(new THREE.CircleGeometry(1.32, 40),
-    new THREE.MeshBasicMaterial({ color: "#a8c8f2", transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }), 0, 1.85, -0.04, g, false);
+    new THREE.MeshBasicMaterial({ color: "#5d9fe8", transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide }), 0, 1.85, -0.04, g, false);
   const spiral = partikel(Math.round(150 * inten), 0.1, "#ffffff", 0.95); g.add(spiral.points);
   const tersedot = partikel(80, 0.09, warna2, 0.9); g.add(tersedot.points);
   const light = cahaya(warna, 15 * inten, 9, g, 1.9);
@@ -592,9 +592,9 @@ function portal(o: OpsiEfek): Efek {
 
 // ---------- 17. AURA KEKUATAN ----------
 function auraKekuatan(o: OpsiEfek): Efek {
-  const g = new THREE.Group(); const warna = o.warna ?? "#8fd8ff"; const inten = o.intensitas ?? 1;
-  const selubung = mesh(new THREE.ConeGeometry(1.02, 3.3, 26, 1, true), glowAdd(warna, 0.30), 0, 1.75, 0, g, false);
-  const selubung2 = mesh(new THREE.ConeGeometry(0.82, 2.9, 22, 1, true), glowAdd("#ffffff", 0.20), 0, 1.6, 0, g, false);
+  const g = new THREE.Group(); const warna = o.warna ?? "#1fb0e8"; const inten = o.intensitas ?? 1;
+  const selubung = mesh(new THREE.ConeGeometry(1.02, 3.3, 26, 1, true), glowAdd(warna, 0.17), 0, 1.75, 0, g, false);
+  const selubung2 = mesh(new THREE.ConeGeometry(0.82, 2.9, 22, 1, true), glowAdd("#7fd4ff", 0.13), 0, 1.6, 0, g, false);
   const ring = cincinTanah(1.2, 0.06, warna, 0.9, g, 0.05);
   const naik = partikel(Math.round(150 * inten), 0.1, warna, 0.95); g.add(naik.points);
   const percik = partikel(60, 0.09, "#ffffff", 0.9); g.add(percik.points);
@@ -616,9 +616,9 @@ function auraKekuatan(o: OpsiEfek): Efek {
 // ---------- 18. SLOW MOTION ----------
 function slowMotion(o: OpsiEfek): Efek {
   const g = new THREE.Group(); const inten = o.intensitas ?? 1;
-  const ring = mesh(new THREE.TorusGeometry(1.9, 0.05, 10, 52), glowAdd("#bfe3ff", 0.65), 0, 2.0, -0.6, g, false);
+  const ring = mesh(new THREE.TorusGeometry(1.9, 0.05, 10, 52), glowAdd("#2fb9e8", 0.8), 0, 2.0, -0.6, g, false);
   const jarum = new THREE.Group(); jarum.position.set(0, 2.0, -0.55); g.add(jarum);
-  mesh(new THREE.BoxGeometry(0.09, 1.5, 0.04), glowAdd("#dff2ff", 0.8), 0, 0.65, 0, jarum, false);
+  mesh(new THREE.BoxGeometry(0.09, 1.5, 0.04), glowAdd("#2fb9e8", 0.9), 0, 0.65, 0, jarum, false);
   // benda jatuh sangat lambat: apel, bola, daun dengan jejak
   const benda: THREE.Mesh[] = []; const r = rnd(o.seed ?? 23);
   const warnaBenda = ["#e88a9a", "#8fc4e8", "#a8d89a", "#f2c98a", "#c9a7f2"];
@@ -626,7 +626,7 @@ function slowMotion(o: OpsiEfek): Efek {
     const m = i % 3 === 2
       ? mesh(new THREE.ConeGeometry(0.16, 0.34, 8), mat(warnaBenda[i % 5]!, 0.8), 0, 0, 0, g, false)
       : mesh(new THREE.SphereGeometry(0.17, 14, 10), mat(warnaBenda[i % 5]!, 0.55), 0, 0, 0, g, false);
-    m.userData = { x: -1.9 + (i % 3) * 1.9 + (r() - 0.5) * 0.5, z: -0.3 + Math.floor(i / 3) * 0.55, off: r(), ph: r() * 7 };
+    m.userData = { x: [-2.4, -1.35, 1.7, 2.5, -2.0, 2.1, -2.7, 1.25, -0.95][i]!, z: -0.5 + (i % 3) * 0.5, off: r(), ph: r() * 7 };
     benda.push(m);
   }
   const jejak = partikel(Math.round(90 * inten), 0.08, "#bfe3ff", 0.8); g.add(jejak.points);
@@ -747,10 +747,10 @@ function kabut(o: OpsiEfek): Efek {
 // ---------- 23. KEMBANG API ----------
 function kembangApi(o: OpsiEfek): Efek {
   const g = new THREE.Group(); const inten = o.intensitas ?? 1;
-  const warnaLedak = ["#f6b8d0", "#a8d8f2", "#ffe2a8", "#b8e6c3", "#d3b8f2"];
-  const pusat: [number, number, number][] = [[-1.7, 4.3, -2.2], [1.6, 4.9, -2.5], [0.1, 5.5, -2.9]];
+  const warnaLedak = ["#f28ab8", "#5db9e8", "#f2c14b", "#6fd68a", "#b88ae8"];
+  const pusat: [number, number, number][] = [[-1.9, 3.9, -2.2], [1.8, 4.4, -2.5], [0.0, 4.9, -2.9]];
   const ledak = pusat.map((p, idx) => {
-    const part = partikel(Math.round(110 * inten), 0.13, warnaLedak[idx % 5], 0.95);
+    const part = partikel(Math.round(120 * inten), 0.17, warnaLedak[idx % 5], 0.95);
     part.points.position.set(...p); g.add(part.points); return part;
   });
   const ekor = partikel(90, 0.09, "#ffe2a8", 0.9); g.add(ekor.points);
@@ -774,15 +774,15 @@ function kembangApi(o: OpsiEfek): Efek {
 
 // ---------- 24. CAHAYA PENYEMBUH ----------
 function cahayaPenyembuh(o: OpsiEfek): Efek {
-  const g = new THREE.Group(); const warna = o.warna ?? "#a8e6b8"; const inten = o.intensitas ?? 1;
-  const kolom = mesh(new THREE.CylinderGeometry(1.0, 1.25, 3.6, 24, 1, true), glowAdd(warna, 0.26), 0, 1.8, 0, g, false);
+  const g = new THREE.Group(); const warna = o.warna ?? "#35c46a"; const inten = o.intensitas ?? 1;
+  const kolom = mesh(new THREE.CylinderGeometry(1.0, 1.25, 3.6, 24, 1, true), glowAdd(warna, 0.18), 0, 1.8, 0, g, false);
   const ring = cincinTanah(1.25, 0.06, warna, 0.9, g, 0.05);
   const ring2 = cincinTanah(0.9, 0.045, "#fff3d6", 0.8, g, 0.06);
   const plus: THREE.Group[] = [];
   for (let i = 0; i < 7; i++) {
     const p = new THREE.Group();
-    mesh(new THREE.BoxGeometry(0.3, 0.1, 0.05), glowAdd("#d8ffd8", 0.95), 0, 0, 0, p, false);
-    mesh(new THREE.BoxGeometry(0.1, 0.3, 0.05), glowAdd("#d8ffd8", 0.95), 0, 0, 0, p, false);
+    mesh(new THREE.BoxGeometry(0.3, 0.1, 0.05), glowAdd("#35c46a", 0.95), 0, 0, 0, p, false);
+    mesh(new THREE.BoxGeometry(0.1, 0.3, 0.05), glowAdd("#35c46a", 0.95), 0, 0, 0, p, false);
     p.userData = { a: (i / 7) * Math.PI * 2, off: i / 7 }; g.add(p); plus.push(p);
   }
   const daunCahaya = partikel(Math.round(110 * inten), 0.1, "#c9f2c9", 0.95); g.add(daunCahaya.points);
@@ -802,9 +802,9 @@ function cahayaPenyembuh(o: OpsiEfek): Efek {
 
 // ---------- 25. PERISAI ENERGI ----------
 function perisaiEnergi(o: OpsiEfek): Efek {
-  const g = new THREE.Group(); const warna = o.warna ?? "#8fd8ff"; const inten = o.intensitas ?? 1;
+  const g = new THREE.Group(); const warna = o.warna ?? "#1fb0e8"; const inten = o.intensitas ?? 1;
   const kubah = mesh(new THREE.SphereGeometry(1.42, 30, 20, 0, Math.PI * 2, 0, Math.PI * 0.58),
-    new THREE.MeshBasicMaterial({ color: warna, transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide }), 0, 0.55, 0, g, false);
+    new THREE.MeshBasicMaterial({ color: warna, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide }), 0, 0.55, 0, g, false);
   const pita: THREE.Mesh[] = [];
   [0.55, 1.15, 1.7].forEach((y, i) => {
     const rad = Math.sqrt(Math.max(0.2, 1.42 * 1.42 - (y - 0.55) ** 2));
@@ -819,7 +819,7 @@ function perisaiEnergi(o: OpsiEfek): Efek {
   const light = cahaya(warna, 13 * inten, 9, g, 1.7);
   return { id: "perisai-energi", group: g, update: (u, t) => {
     const s = 1 + Math.sin(t * 3.6) * 0.025; kubah.scale.set(s, s, s);
-    (kubah.material as THREE.MeshBasicMaterial).opacity = 0.2 + Math.sin(t * 4.4) * 0.06;
+    (kubah.material as THREE.MeshBasicMaterial).opacity = 0.3 + Math.sin(t * 4.4) * 0.07;
     pita.forEach((m, i) => { m.rotation.z = t * (0.7 + i * 0.35) * (i % 2 ? -1 : 1); });
     const rs = 1 + Math.sin(t * 3) * 0.06; ringTanah.scale.set(rs, rs, 1);
     for (let i = 0; i < kilau.n; i++) { const a = i * 2.5 + t * 1.4; const y = 0.5 + frac(i / kilau.n + t * 0.25) * 1.9;
@@ -839,11 +839,11 @@ function perisaiEnergi(o: OpsiEfek): Efek {
 
 // ---------- 26. JURUS CAHAYA ----------
 function jurusCahaya(o: OpsiEfek): Efek {
-  const g = new THREE.Group(); const warna = o.warna ?? "#ffe2a8"; const inten = o.intensitas ?? 1;
+  const g = new THREE.Group(); const warna = o.warna ?? "#f2a83b"; const inten = o.intensitas ?? 1;
   // bola energi di depan tangan (x +0,75 dari pusat tokoh) + sinar ke +x
   const bola = mesh(new THREE.SphereGeometry(0.34, 20, 14), glowAdd("#fff6e0", 0.95), 0.78, 1.62, 0, g, false);
   const haloBola = mesh(new THREE.SphereGeometry(0.52, 20, 14), glowAdd(warna, 0.4), 0.78, 1.62, 0, g, false);
-  const sinar = mesh(new THREE.CylinderGeometry(0.21, 0.3, 3.1, 18, 1, true), glowAdd(warna, 0.75), 2.45, 1.62, 0, g, false);
+  const sinar = mesh(new THREE.CylinderGeometry(0.16, 0.24, 3.1, 18, 1, true), glowAdd(warna, 0.6), 2.45, 1.62, 0, g, false);
   sinar.rotation.z = Math.PI / 2;
   const intiSinar = mesh(new THREE.CylinderGeometry(0.1, 0.15, 3.1, 14, 1, true), glowAdd("#ffffff", 0.95), 2.45, 1.62, 0, g, false);
   intiSinar.rotation.z = Math.PI / 2;
