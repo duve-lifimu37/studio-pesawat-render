@@ -24,6 +24,13 @@ export interface Pose {
   lids?: number;
   look?: [number, number];
   brow?: number;
+  // Akting alis (nine 2026-12-30 "main di alis hidung juga"):
+  // kaget alis naik, marah berkerut ke dalam, sedih ujung dalam naik,
+  // curiga satu alis naik, senang naik lembut.
+  alis?: "netral" | "kaget" | "marah" | "sedih" | "curiga" | "senang";
+  // Akting hidung: kembang cuping mengembang (marah/napas lega),
+  // kerut hidung berkerut (jijik/lucu), cium hidung bergerak cium bau.
+  hidung?: "netral" | "kembang" | "kerut" | "cium";
   hold?: PropName;
   holdAt?: V3;
   outfit?: string;
@@ -70,7 +77,9 @@ export interface Spec {
   // validasiCastAntiKembar / pilihCastAntiKembar).
   hairVariant?: number;  // bentuk/volume/belah rambut dalam look asli
   smileVariant?: number; // lebar senyum, jumlah gigi, lesung pipi
-  mimicVariant?: number; // alis, mata, iris, blush, hidung baseline
+  mimicVariant?: number; // mata, iris, blush baseline
+  browVariant?: number;  // bentuk alis: tebal/tipis, lurus/melengkung, jarak, warna ikut rambut/uban
+  noseVariant?: number;  // bentuk hidung: mancung/pesek, lebar cuping, panjang, ujung bulat/runcing
   keriput?: number;      // 0 muda mulus, 1 orang tua agak keriput, 2-3 nenek/kakek keriput jelas (hangat berwibawa)
   outfit: string;
   female?: boolean;
@@ -155,7 +164,11 @@ export class Character {
   private torsoMesh!: THREE.Mesh;
   private skirt?: THREE.Mesh;
   private eyes: { g: THREE.Group; iris: THREE.Group; lid: THREE.Mesh; open: THREE.Group; closed: THREE.Mesh }[] = [];
-  private brows: THREE.Mesh[] = [];
+  private brows: { m: THREE.Mesh; x: number; y: number; z: number; rz: number; side: number }[] = [];
+  private nose = new THREE.Group();
+  private noseWings: THREE.Mesh[] = [];
+  private noseTip!: THREE.Mesh;
+  private noseWrinkle = new THREE.Group();
   private mouths = {} as Record<Mouth, THREE.Object3D>;
   private helmets: Record<string, THREE.Group> = {};
   private flower?: THREE.Object3D;
@@ -164,8 +177,8 @@ export class Character {
   private skinMat: THREE.MeshStandardMaterial;
   private spec: Spec;
   private outfit = "";
-  get headGroup() { return this.head; }
 
+  get headGroup() { return this.head; }
   constructor(spec: Spec) {
     this.spec = spec;
     this.skinMat = std(spec.skin, 0.52);
@@ -266,8 +279,18 @@ export class Character {
     const irisM = std(IRIS[mv % IRIS.length], 0.2);
     const eyeScale = 0.92 + (mv % 5) * 0.04;          // ukuran mata beda
     const eyeGap = 0.16 + (mv % 4) * 0.006;           // jarak mata beda
-    const browThick = (s.female ? 0.012 : 0.019) + (mv % 4) * 0.0025;
-    const browLift = ((mv * 7) % 5 - 2) * 0.008;      // tinggi alis baseline
+    // Alis bervariasi tiap pemeran (browVariant 0-23): tebal/tipis,
+    // panjang, melengkung/lurus, tinggi, jarak antar alis, kemiringan.
+    const bv = ((s.browVariant ?? mv) % 24 + 24) % 24;
+    const browThick = (s.female ? 0.009 : 0.015) + (bv % 4) * 0.0032;
+    const browLift = ((bv * 7) % 5 - 2) * 0.009;
+    const browLen = 0.095 + (bv % 5) * 0.007;
+    const browArc = 1.15 + ((bv * 3) % 5) * 0.16;     // busur: kecil=lurus, besar=melengkung
+    const browGap = (bv % 3) * 0.008;                  // jarak antar alis
+    const browTilt = ((bv * 5) % 5 - 2) * 0.045;
+    const uban = s.hairStyle === "gray" || s.hairStyle === "grayTipis" || (s.keriput ?? 0) >= 2;
+    const browColor = uban ? ["#6b6266", "#7d7478", "#5d5558", "#8a8286"][bv % 4]
+      : new THREE.Color(s.hair).lerp(new THREE.Color("#000000"), 0.25).getStyle();
     const blushOp = (s.female ? 0.14 : 0.06) + (mv % 4) * 0.035;
     const black = std("#160c08", 0.2);
     const shine = new THREE.MeshBasicMaterial({ color: "#ffffff" });
@@ -291,9 +314,12 @@ export class Character {
       h.add(g);
       this.eyes.push({ g, iris, lid, open, closed });
 
-      const brow = mesh(new THREE.TorusGeometry(0.105 + (mv % 3) * 0.008, browThick, 8, 18, 1.5), std(s.hairStyle === "gray" || s.hairStyle === "grayTipis" ? "#4a4446" : "#1c1210", 0.6), [x, 0.045 + browLift, surf(x, 0.145, 0.012)], [1, 1, 1], [0, Math.asin(x / R) * 0.8, Math.PI / 2 - 0.75 + ((mv % 5) - 2) * 0.05]);
+      const bx = x + side * browGap;
+      const brow = mesh(new THREE.TorusGeometry(browLen, browThick, 8, 20, browArc), std(browColor, 0.65),
+        [bx, 0.045 + browLift, surf(bx, 0.145, 0.014)], [1, s.female ? 1.12 : 0.92, 1],
+        [0, Math.asin(bx / R) * 0.8, Math.PI / 2 - browArc / 2 + side * browTilt]);
       h.add(brow);
-      this.brows.push(brow);
+      this.brows.push({ m: brow, x: bx, y: 0.045 + browLift, z: brow.position.z, rz: brow.rotation.z, side });
 
       h.add(ball(0.095, skin, [side * 0.475, -0.04, -0.03], [0.55, 1.15, 0.85]));
       h.add(ball(0.045, std("#b96a48", 0.6), [side * 0.515, -0.04, -0.005], [0.35, 1.1, 0.8]));
@@ -314,7 +340,36 @@ export class Character {
       }
     }
     h.add(this.tears);
-    h.add(ball(0.066 + (mv % 4) * 0.004, std(new THREE.Color(s.skin).multiplyScalar(0.93).getStyle(), 0.45), [0, -0.105, surf(0, -0.1, 0.015)], [0.95 + (mv % 3) * 0.09, 0.95, 0.9]));
+    // Hidung bervariasi tiap pemeran (noseVariant 0-23), tetap
+    // ganteng/cantik bersih patokan lamaran: mancung sedang/pesek
+    // lucu, lebar cuping, panjang batang, ujung bulat/runcing.
+    const nv = ((s.noseVariant ?? mv) % 24 + 24) % 24;
+    const noseMat = std(new THREE.Color(s.skin).multiplyScalar(0.94).getStyle(), 0.45);
+    const noseDark = std(new THREE.Color(s.skin).multiplyScalar(0.78).getStyle(), 0.6);
+    const mancung = 0.82 + (nv % 5) * 0.11;            // 0.82 pesek .. 1.26 mancung
+    const cupingW = 0.85 + ((nv * 3) % 5) * 0.1;       // lebar cuping
+    const noseLen = 0.85 + ((nv * 7) % 5) * 0.09;      // panjang batang hidung
+    const tipR = 0.052 + (nv % 4) * 0.005;
+    const tipPointy = (nv % 3) * 0.12;                 // ujung bulat -> runcing
+    this.nose.position.set(0, -0.105, surf(0, -0.1, 0.012));
+    // batang hidung dari antara mata turun ke ujung
+    const bridge = ball(0.042, noseMat, [0, 0.075 * noseLen, -0.012], [0.72 * cupingW, 1.9 * noseLen, 0.75 * mancung]);
+    this.nose.add(bridge);
+    this.noseTip = ball(tipR, noseMat, [0, 0, 0.028 * mancung], [1.02 - tipPointy * 0.5, 0.92 + tipPointy, 0.95 * mancung]);
+    this.nose.add(this.noseTip);
+    for (const sx of [-1, 1]) {
+      const wing = ball(0.034, noseMat, [sx * 0.045 * cupingW, -0.018, 0.012], [1.05, 0.8, 0.85]);
+      wing.userData.base = wing.scale.clone();
+      this.nose.add(wing); this.noseWings.push(wing);
+      this.nose.add(ball(0.013, noseDark, [sx * 0.026 * cupingW, -0.032, 0.038 * mancung], [1.15, 0.65, 0.5]));
+    }
+    // garis kerut hidung (muncul saat akting kerut/jijik/lucu)
+    for (let i = 0; i < 2; i++)
+      this.noseWrinkle.add(mesh(new THREE.TorusGeometry(0.045 - i * 0.008, 0.0045, 6, 18, 1.7), noseDark,
+        [0, 0.085 + i * 0.032, 0.03], [1, 0.55, 1], [0.3, 0, Math.PI / 2 - 0.85]));
+    this.noseWrinkle.visible = false;
+    this.nose.add(this.noseWrinkle);
+    h.add(this.nose);
 
     // mouths
     const sv = ((s.smileVariant ?? 0) % 24 + 24) % 24;
@@ -642,12 +697,37 @@ export class Character {
       e.lid.rotation.x = THREE.MathUtils.lerp(-0.95, 1.05, lids);
       e.iris.position.set(look[0] * 0.036, look[1] * 0.025, 0);
     }
+    // Akting alis: preset emosi + brow numerik lama tetap jalan.
     const b = o.brow ?? 0;
-    this.brows.forEach((m, i) => {
-      const side = i === 0 ? -1 : 1;
-      m.position.y = 0.05 + Math.max(0, b) * 0.035;
-      m.rotation.z = Math.PI / 2 - 0.75 + side * b * -0.22;
-    });
+    const alis = o.alis ?? "netral";
+    for (const br of this.brows) {
+      let dy = Math.max(0, b) * 0.035, drz = br.side * b * -0.22, dx = 0, sy = 1;
+      if (alis === "kaget") { dy += 0.052; sy = 1.25; }
+      else if (alis === "senang") { dy += 0.02; sy = 1.1; }
+      else if (alis === "marah") { dy -= 0.018; drz += br.side * 0.42; dx = -br.side * 0.014; }
+      else if (alis === "sedih") { dy += 0.012; drz -= br.side * 0.38; dx = -br.side * 0.006; }
+      else if (alis === "curiga" && br.side > 0) { dy += 0.055; drz -= 0.18; }
+      else if (alis === "curiga") { dy -= 0.008; drz += br.side * 0.15; }
+      br.m.position.set(br.x + dx, br.y + dy, br.z);
+      br.m.rotation.z = br.rz + drz;
+      br.m.scale.y = (this.spec.female ? 1.12 : 0.92) * sy;
+    }
+    // Akting hidung: cuping kembang, kerut, cium bau + napas halus.
+    const hid = o.hidung ?? "netral";
+    const napas = 1 + Math.sin(time * 2.1 + phase) * 0.03;
+    let wingS = napas, tipY = 0, wrinkle = false, noseX = 0, noseRz = 0, noseSy = 1;
+    if (hid === "kembang") { wingS = 1.38; tipY = 0.008; }
+    else if (hid === "kerut") { wingS = 0.92; tipY = 0.016; wrinkle = true; noseSy = 0.88; }
+    else if (hid === "cium") {
+      const sniff = Math.sin(time * 16 + phase);
+      wingS = 1.18 + sniff * 0.14; noseX = sniff * 0.006; noseRz = sniff * 0.05; tipY = 0.006 + Math.abs(sniff) * 0.006;
+    }
+    this.noseWings.forEach((w) => { const bs = w.userData.base as THREE.Vector3; w.scale.set(bs.x * wingS, bs.y * wingS, bs.z); });
+    this.noseTip.position.y = tipY;
+    this.noseWrinkle.visible = wrinkle;
+    this.nose.position.x = noseX;
+    this.nose.rotation.z = noseRz;
+    this.nose.scale.y = noseSy;
     this.helmets.red.visible = o.helmet === "red";
     this.helmets.blue.visible = o.helmet === "blue";
     if (o.helmet === "lap") {

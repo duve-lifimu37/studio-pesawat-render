@@ -2,8 +2,10 @@
 // KLIP UJI PARADE ANTI-KEMBAR — SKILL ADEGAN LAMARAN
 // Bukti aturan nine 2026-12-30: satu adegan/film dilarang rambut,
 // skin, gigi-ketawa, mimik, motif kembar. Cast dipilih WAJIB lewat
-// pilihCastAntiKembar (assert gagal keras bila kembar). 20 detik,
-// 5 adegan x 6 pemeran, adegan terakhir close-up wajah ketawa.
+// pilihCastAntiKembar (assert gagal keras bila kembar, termasuk
+// alis+hidung unik dan rambut perempuan campur panjang+sanggul).
+// 20 detik, 5 adegan x 6 pemeran, akting alis/hidung berganti emosi
+// tiap detik, adegan terakhir close-up zoom wajah.
 // ============================================================
 import * as THREE from "three";
 import { mat, mesh, sky } from "../original/util";
@@ -72,12 +74,15 @@ export function createAntiKembarTest(): AntiKembarTest {
           l: i % 3 === 1 ? [0.52, 0.72 + Math.sin(t * 6 + a.fase) * 0.09, 0.12] : [0.44, -0.02 + Math.sin(t * 2.2 + a.fase) * 0.05, 0.1],
           r: [-0.44, -0.02 + Math.cos(t * 2.2 + a.fase) * 0.05, 0.1],
           mouth: i % 2 ? "grin" : "smile", // gigi ketawa terlihat, varian beda
+          // akting alis+hidung berganti tiap detik, beda fase tiap pemeran
+          alis: (["kaget", "marah", "sedih", "curiga", "senang"] as const)[(Math.floor(u * DUR) + i) % 5],
+          hidung: (["kembang", "kembang", "netral", "cium", "kerut"] as const)[(Math.floor(u * DUR) + i) % 5],
         }, t);
         applyMotifBaju(a.c, a.motif);
       }
       const geser = Math.sin(u * Math.PI);
-      if (ai === ADEGAN.length - 1) { camera.position.set(Math.sin(u * Math.PI * 2) * 0.4, 1.95 - geser * 0.1, 7.6 - geser * 1.2); camera.lookAt(0, 1.35, 0.6); }
-      else { camera.position.set(Math.sin(u * Math.PI * 2) * 0.6, 2.1 - geser * 0.2, 11.0 - geser * 1.8); camera.lookAt(0, 1.15, 0.3); }
+      if (ai === ADEGAN.length - 1) { camera.position.set(Math.sin(u * Math.PI * 2) * 0.35, 1.9 - geser * 0.08, 6.9 - geser * 1.1); camera.lookAt(0, 1.42, 0.6); }
+      else { camera.position.set(Math.sin(u * Math.PI * 2) * 0.5, 2.0 - geser * 0.15, 9.6 - geser * 1.6); camera.lookAt(0, 1.25, 0.3); }
     },
   };
 }

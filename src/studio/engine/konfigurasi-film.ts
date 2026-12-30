@@ -44,7 +44,7 @@ export const KONFIGURASI_FILM = {
   penampilan: {
     aturan: "ATURAN PENAMPILAN DI FILM (nine 2026-12-30) mengikat, lihat SKILL.md",
     patokan: "look asli pemeran lamaran ganteng/cantik bersih tanpa jerawat/tonggos, model animasi tidak diganti",
-    antiKembar: "DILARANG rambut/skin/gigi-ketawa/mimik/motif/suara kembar antar pemeran satu film; wajib pilihCastAntiKembar() assert gagal keras",
+    antiKembar: "DILARANG rambut/skin/gigi-ketawa/mimik/alis/hidung/motif/suara kembar; rambut perempuan campur panjang+sanggul; akting alis (kaget/marah/sedih/curiga/senang) + hidung (kembang/kerut/cium); wajib pilihCastAntiKembar() assert gagal keras",
     rambut: "katalog 34 gaya rambut dunia data AI, disesuaikan gender/umur/profesi/adegan jangan sembarangan (SMA rapi, tua uban, hijab/sanggul sesuai)",
     skin: "bermacam natural terang-kuning langsat-sawo-cokelat, gelap sedikit saja, mayoritas ganteng/cantik",
     pakaian: "65 motif fashion dunia beda tiap pemeran, seragam profesi dikenali, celana/rok/kaki/sepatu padat tidak tembus",

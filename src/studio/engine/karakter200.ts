@@ -129,7 +129,9 @@ export const KARAKTER200: Karakter200[] = BASIS.flatMap((basis, bi) =>
       outfit: basis.outfit[(bi + v) % basis.outfit.length],
       hairVariant: v + bi * 3,                    // bentuk rambut beda tiap varian
       smileVariant: (v * 5 + bi * 7) % 24,        // gigi/senyum/lesung beda
-      mimicVariant: (v * 11 + bi * 5) % 24,       // alis/mata/iris/blush beda
+      mimicVariant: (v * 11 + bi * 5) % 24,       // mata/iris/blush beda
+      browVariant: (v * 7 + bi * 11) % 24,        // bentuk alis beda (tebal/lengkung/jarak/warna)
+      noseVariant: (v * 13 + bi * 7) % 24,        // bentuk hidung beda (mancung/pesek/cuping/ujung)
       // orang tua agak keriput, nenek/kakek (varian akhir basis tua) keriput jelas; muda mulus
       keriput: basis.kelompok.endsWith("tua") ? (v >= JUMLAH_PER_BASIS[bi] - 5 ? 3 : v >= 8 ? 2 : 1) : 0,
       freckles: false, // wajah bersih tanpa jerawat
@@ -168,6 +170,8 @@ export const KARAKTER_CADANGAN: Karakter200[] = KARAKTER200.slice(0, 100).map((k
     spec: { ...k.spec, hairStyle: gaya, hairVariant: ((k.spec.hairVariant ?? 0) + 9) % 24,
       smileVariant: ((k.spec.smileVariant ?? 0) + 11) % 24,
       mimicVariant: ((k.spec.mimicVariant ?? 0) + 13) % 24,
+      browVariant: ((k.spec.browVariant ?? 0) + 9) % 24,
+      noseVariant: ((k.spec.noseVariant ?? 0) + 15) % 24,
       skin: geserKulit(campurSkin(k.spec.skin, "#f0c098", 0.18), 201 + i) } };
 });
 export const TOTAL_SLOT_KARAKTER = 300; // 200 utama + 100 cadangan
@@ -180,7 +184,7 @@ export function karakter200(id: number): Karakter200 {
 /** Spec siap Character; skin/rambut/outfit bisa diganti sesuai kebutuhan film. */
 export function specKarakter200(
   id: number,
-  ganti: Partial<Pick<Spec, "skin" | "hair" | "hairStyle" | "outfit" | "scale" | "hairVariant" | "smileVariant" | "mimicVariant">> = {},
+  ganti: Partial<Pick<Spec, "skin" | "hair" | "hairStyle" | "outfit" | "scale" | "hairVariant" | "smileVariant" | "mimicVariant" | "browVariant" | "noseVariant">> = {},
 ): Spec {
   return { ...karakter200(id).spec, ...ganti, freckles: false };
 }
@@ -217,6 +221,10 @@ export function validasiCastAntiKembar(cast: CastAntiKembar[]): true {
       masalah.push(`gigi/senyum ketawa kembar: ${a.nama} & ${b.nama}`);
     if ((sa.mimicVariant ?? 0) % 24 === (sb.mimicVariant ?? 0) % 24)
       masalah.push(`mimik muka kembar: ${a.nama} & ${b.nama}`);
+    if ((sa.browVariant ?? 0) % 24 === (sb.browVariant ?? 0) % 24)
+      masalah.push(`alis kembar: ${a.nama} & ${b.nama}`);
+    if ((sa.noseVariant ?? 0) % 24 === (sb.noseVariant ?? 0) % 24)
+      masalah.push(`hidung kembar: ${a.nama} & ${b.nama}`);
     if (a.motif != null && a.motif === b.motif)
       masalah.push(`motif baju kembar: ${a.nama} & ${b.nama} (motif ${a.motif})`);
   }
@@ -240,6 +248,10 @@ export function pilihCastAntiKembar(
     while (pakaiSmile.has((s.smileVariant ?? 0) % 24)) s.smileVariant = ((s.smileVariant ?? 0) + 1) % 24;
     const pakaiMimic = new Set(sebelum.map((a) => (a.spec.mimicVariant ?? 0) % 24));
     while (pakaiMimic.has((s.mimicVariant ?? 0) % 24)) s.mimicVariant = ((s.mimicVariant ?? 0) + 1) % 24;
+    const pakaiAlis = new Set(sebelum.map((a) => (a.spec.browVariant ?? 0) % 24));
+    while (pakaiAlis.has((s.browVariant ?? 0) % 24)) s.browVariant = ((s.browVariant ?? 0) + 1) % 24;
+    const pakaiHidung = new Set(sebelum.map((a) => (a.spec.noseVariant ?? 0) % 24));
+    while (pakaiHidung.has((s.noseVariant ?? 0) % 24)) s.noseVariant = ((s.noseVariant ?? 0) + 1) % 24;
     // rambut: gaya harus beda dari semua pemeran lain; bila bentrok,
     // ambil gaya lain dari daftar basisnya (tetap sesuai gender/umur,
     // jangan sembarangan), lalu varian/warna ikut dibedakan
@@ -264,6 +276,39 @@ export function pilihCastAntiKembar(
     while (cast[j].motif != null && sebelum.some((a) => a.motif === cast[j].motif))
       cast[j].motif = (cast[j].motif! % 65) + 1;
   }
+  // rambut perempuan campur: pastikan ada panjang + ada sanggul
+  const cewekIdx = cast.map((c, i) => c.spec.female ? i : -1).filter((i) => i >= 0);
+  if (cewekIdx.length >= 2) {
+    const gayaDipakai = () => new Set(cast.map((c) => c.spec.hairStyle));
+    const pasang = (idx: number, daftar: readonly string[]) => {
+      const basis = BASIS.find((b) => b.nama === karakter200(pilihan[idx].id).basis)!;
+      const gaya = daftar.find((g) => basis.rambut.includes(g as Spec["hairStyle"]) && !gayaDipakai().has(g as Spec["hairStyle"]))
+        ?? daftar.find((g) => !gayaDipakai().has(g as Spec["hairStyle"]));
+      if (gaya) cast[idx].spec.hairStyle = gaya as Spec["hairStyle"];
+    };
+    if (!cewekIdx.some((i) => (RAMBUT_PANJANG as readonly string[]).includes(cast[i].spec.hairStyle)))
+      pasang(cewekIdx[0], RAMBUT_PANJANG);
+    if (!cewekIdx.some((i) => (RAMBUT_SANGGUL as readonly string[]).includes(cast[i].spec.hairStyle)))
+      pasang(cewekIdx[cewekIdx.length - 1], RAMBUT_SANGGUL);
+  }
   validasiCastAntiKembar(cast);
+  validasiRambutPerempuanCampur(cast);
   return cast;
+}
+
+// Rambut perempuan CAMPUR dalam satu film (nine 2026-12-30: "rambut
+// perempuan ada yang panjang ada yang di sanggul juga"): bila cast
+// berisi >=2 perempuan, wajib ada rambut panjang terurai DAN
+// sanggul/bun, sisanya bob/ponytail/kepang/hijab sesuai tokoh.
+export const RAMBUT_PANJANG = ["long", "waves"] as const;
+export const RAMBUT_SANGGUL = ["sanggul", "bun", "bunTinggi"] as const;
+export function validasiRambutPerempuanCampur(cast: CastAntiKembar[]): true {
+  const cewek = cast.filter((c) => c.spec.female);
+  if (cewek.length >= 2) {
+    if (!cewek.some((c) => (RAMBUT_PANJANG as readonly string[]).includes(c.spec.hairStyle)))
+      throw new Error("RAMBUT PEREMPUAN: wajib ada yang panjang terurai dalam satu film");
+    if (!cewek.some((c) => (RAMBUT_SANGGUL as readonly string[]).includes(c.spec.hairStyle)))
+      throw new Error("RAMBUT PEREMPUAN: wajib ada yang disanggul/bun dalam satu film");
+  }
+  return true;
 }

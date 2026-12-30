@@ -19,7 +19,9 @@ export interface SetinganKarakter {
   keriput: 0 | 1 | 2 | 3; // muda 0 mulus, tua 1-2 agak, nenek/kakek 3 jelas
   gayaRambut: Spec["hairStyle"]; warnaRambut: string; varianRambut: number;
   gigiSenyum: number;   // smileVariant: lebar senyum, gigi 2-4, lesung
-  mimik: number;        // mimicVariant: alis/mata/iris/blush/hidung
+  mimik: number;        // mimicVariant: mata/iris/blush
+  alis: number;         // browVariant: tebal/tipis, lurus/melengkung, jarak, warna ikut rambut/uban
+  hidung: number;       // noseVariant: mancung/pesek, lebar cuping, panjang, ujung bulat/runcing
   motif: number;        // 1..65 motif fashion dunia
   aksesoris: string[];  // kacamata/kumis/peci/hijab/pins sesuai tokoh
   antiKembar: true;     // selalu aktif, tidak bisa dimatikan
@@ -32,6 +34,9 @@ export const SETINGAN_KARAKTER_DEFAULT = {
   keriput: { muda: 0, tua: "1-2 agak keriput halus", nenekKakek: "3 keriput jelas hangat berwibawa" },
   skin: "bermacam natural, gelap sedikit saja, tangga nada berjarak rata",
   sesuaikan: "gender/umur/profesi/adegan, jangan sembarangan",
+  alis: "24 bentuk beda tiap pemeran + akting kaget/marah/sedih/curiga satu alis/senang",
+  hidung: "24 bentuk beda tiap pemeran + akting cuping kembang/kerut/cium bau",
+  rambutPerempuan: "campur dalam satu film: ada panjang terurai, ada sanggul/bun, bob/ponytail/kepang/hijab sesuai tokoh",
 } as const;
 
 export function setinganKarakter(id: number, ganti: Partial<SetinganKarakter> = {}): SetinganKarakter {
@@ -49,6 +54,7 @@ export function setinganKarakter(id: number, ganti: Partial<SetinganKarakter> = 
     skin: s.skin, keriput: (s.keriput ?? 0) as 0 | 1 | 2 | 3,
     gayaRambut: s.hairStyle, warnaRambut: s.hair, varianRambut: s.hairVariant ?? 0,
     gigiSenyum: s.smileVariant ?? 0, mimik: s.mimicVariant ?? 0,
+    alis: s.browVariant ?? 0, hidung: s.noseVariant ?? 0,
     motif: k.motif, aksesoris, antiKembar: true, ...ganti,
   };
 }
@@ -58,7 +64,8 @@ export function specDariSetingan(st: SetinganKarakter, outfit?: string): Spec {
   const basis = karakter200(st.id).spec;
   return { ...basis, skin: st.skin, keriput: st.keriput, hairStyle: st.gayaRambut,
     hair: st.warnaRambut, hairVariant: st.varianRambut, smileVariant: st.gigiSenyum,
-    mimicVariant: st.mimik, ...(outfit ? { outfit } : {}), freckles: false };
+    mimicVariant: st.mimik, browVariant: st.alis, noseVariant: st.hidung,
+    ...(outfit ? { outfit } : {}), freckles: false };
 }
 
 export { pilihCastAntiKembar };
