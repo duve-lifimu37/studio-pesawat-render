@@ -140,11 +140,15 @@ PYEOF
   exit 0
 fi
 
+DUR=88
+if [ "${MODE:-film}" = "lamaran-mesinwaktu" ]; then DUR=92; fi
+export DUR
 # 2) Efek bunyi aksi di dalam video, disesuaikan adegan per beat
 if [ "${MODE:-film}" = "lamaran-roy" ]; then python3 render/make-sfx-roy.py;
 elif [ "${MODE:-film}" = "lamaran-kursi" ]; then python3 render/make-sfx-kursi.py;
 elif [ "${MODE:-film}" = "lamaran-nasi" ]; then python3 render/make-sfx-nasi.py;
 elif [ "${MODE:-film}" = "lamaran-tahunbaru" ]; then python3 render/make-sfx-tahunbaru.py;
+elif [ "${MODE:-film}" = "lamaran-mesinwaktu" ]; then python3 render/make-sfx-mesinwaktu.py;
 else python3 render/make-sfx.py; fi
 
 # 3) Suara dialog standar Muse per beat, dialog jelas di depan
@@ -152,9 +156,10 @@ if [ "${MODE:-film}" = "lamaran-roy" ]; then python3 render/make-voices-roy.py;
 elif [ "${MODE:-film}" = "lamaran-kursi" ]; then python3 render/make-voices-kursi.py;
 elif [ "${MODE:-film}" = "lamaran-nasi" ]; then python3 render/make-voices-nasi.py;
 elif [ "${MODE:-film}" = "lamaran-tahunbaru" ]; then python3 render/make-voices-tahunbaru.py;
+elif [ "${MODE:-film}" = "lamaran-mesinwaktu" ]; then python3 render/make-voices-mesinwaktu.py;
 else python3 render/make-voices.py; fi
 python3 - <<'PY'
-import json, subprocess
+import json, subprocess, os
 timing = [t for t in json.load(open("voices/timing.json")) if t["text"]]
 inputs = ["-i", "final/sfx.wav"]
 for t in timing:
@@ -171,7 +176,7 @@ filters.append("[0:a]volume=0.62[sfxraw]")
 filters.append("[sfxraw][sc]sidechaincompress=threshold=0.02:ratio=6:attack=60:release=500[ducked]")
 filters.append("[ducked][voice]amix=inputs=2:duration=first:normalize=0[aout]")
 cmd = ["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filters),
-       "-map", "[aout]", "-t", "88", "-c:a", "pcm_s16le", "final/premix.wav"]
+       "-map", "[aout]", "-t", os.environ.get("DUR","88"), "-c:a", "pcm_s16le", "final/premix.wav"]
 subprocess.run(cmd, check=True)
 # loudnorm dua pass terukur: -14 LUFS, true peak -1 dB
 import re
@@ -181,7 +186,7 @@ m = json.loads(re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", meas, re.S).group(0))
 ln = (f"loudnorm=I=-12:TP=-3:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}"
       f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}"
       f":offset={m['target_offset']}:linear=true,aresample=48000,volume=-2dB,alimiter=limit=0.8")
-subprocess.run(["ffmpeg","-y","-i","final/premix.wav","-af",ln,"-ar","48000","-t","88",
+subprocess.run(["ffmpeg","-y","-i","final/premix.wav","-af",ln,"-ar","48000","-t",os.environ.get("DUR","88"),
                 "-c:a","pcm_s16le","final/audio.wav"], check=True)
 print("loudnorm measured", m)
 PY
@@ -195,13 +200,15 @@ elif [ "${MODE:-film}" = "lamaran-nasi" ]; then
   OUT="final/demo-nasi-kotak-vertikal-30fps.mp4"
 elif [ "${MODE:-film}" = "lamaran-tahunbaru" ]; then
   OUT="final/tahun-baru-roy-mau-ayah-pulang-vertikal-30fps.mp4"
+elif [ "${MODE:-film}" = "lamaran-mesinwaktu" ]; then
+  OUT="final/roy-menjemput-nadia-mesin-waktu-30-detik-vertikal-30fps.mp4"
 else
   IDEA=$(python3 -c "import json;print(json.load(open('merge/beats.json'))['idea'])")
   OUT="final/studio-pesawat-ide-${IDEA}-vertikal-30fps.mp4"
 fi
 ffmpeg -y -i final/video.mp4 -i final/audio.wav \
   -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -ar 48000 -ac 2 \
-  -movflags +faststart -t 88 "$OUT"
+  -movflags +faststart -t "$DUR" "$OUT"
 ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,channels \
   -of default=noprint_wrappers=1 "$OUT"
 ls -la final
