@@ -1,0 +1,167 @@
+[
+  {
+    "index": 0,
+    "start": 0.7,
+    "speaker": "laras",
+    "voice": "avocado_v2:vg_id_f31",
+    "speed": 112,
+    "text": "Jam dua belas, semua dapat barang paling diinginkan!",
+    "duration": 3.229,
+    "file": "voices/voice-0.mp3",
+    "label": "laras"
+  },
+  {
+    "index": 1,
+    "start": 4.1,
+    "speaker": "bimo",
+    "voice": "avocado_v2:vg_id_m31",
+    "speed": 118,
+    "text": "Aku mau mobil sport!",
+    "duration": 1.812,
+    "file": "voices/voice-1.mp3",
+    "label": "bimo"
+  },
+  {
+    "index": 2,
+    "start": 6.2,
+    "speaker": "sinta",
+    "voice": "avocado_v2:vg_id_f37",
+    "speed": 116,
+    "text": "Aku rumah tiga lantai!",
+    "duration": 2.015,
+    "file": "voices/voice-2.mp3",
+    "label": "sinta"
+  },
+  {
+    "index": 3,
+    "start": 9.6,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 96,
+    "text": "Aku cuma mau Ayah pulang… tapi orang tak bisa diminta.",
+    "duration": 4.553,
+    "file": "voices/voice-3.mp3",
+    "label": "roy"
+  },
+  {
+    "index": 4,
+    "start": 17.6,
+    "speaker": "ibu",
+    "voice": "avocado_v2:vg_id_f32",
+    "speed": 104,
+    "text": "Roy, keinginan hati harus diusahakan, Nak.",
+    "duration": 3.051,
+    "file": "voices/voice-4.mp3",
+    "label": "ibu"
+  },
+  {
+    "index": 5,
+    "start": 25.6,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 112,
+    "text": "Aku nabung dari bantu warung. Buat tiket Ayah!",
+    "duration": 2.943,
+    "file": "voices/voice-5.mp3",
+    "label": "roy"
+  },
+  {
+    "index": 6,
+    "start": 33.6,
+    "speaker": "laras",
+    "voice": "avocado_v2:vg_id_f31",
+    "speed": 118,
+    "text": "Hujan deras, Roy! Tabungannya jangan basah!",
+    "duration": 3.032,
+    "file": "voices/voice-6.mp3",
+    "label": "laras"
+  },
+  {
+    "index": 7,
+    "start": 41.6,
+    "speaker": "bimo",
+    "voice": "avocado_v2:vg_id_m31",
+    "speed": 108,
+    "text": "Bus terakhir penuh… Ayah belum bisa pulang.",
+    "duration": 2.792,
+    "file": "voices/voice-7.mp3",
+    "label": "bimo"
+  },
+  {
+    "index": 8,
+    "start": 49.6,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 98,
+    "text": "Nomor Ayah tidak aktif. Jaketnya masih kusimpan…",
+    "duration": 3.767,
+    "file": "voices/voice-8.mp3",
+    "label": "roy"
+  },
+  {
+    "index": 9,
+    "start": 57.6,
+    "speaker": "laras",
+    "voice": "avocado_v2:vg_id_f31",
+    "speed": 112,
+    "text": "Kita patungan, kita telepon terminal. Sama-sama!",
+    "duration": 2.979,
+    "file": "voices/voice-9.mp3",
+    "label": "laras"
+  },
+  {
+    "index": 10,
+    "start": 65.6,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 92,
+    "text": "Jaket Ayah… boleh kupeluk sampai jam dua belas?",
+    "duration": 3.619,
+    "file": "voices/voice-10.mp3",
+    "label": "roy"
+  },
+  {
+    "index": 11,
+    "start": 73.6,
+    "speaker": "ibu",
+    "voice": "avocado_v2:vg_id_f32",
+    "speed": 104,
+    "text": "Sabar, usaha, doa. Lihat ke gerbang, Roy.",
+    "duration": 3.398,
+    "file": "voices/voice-11.mp3",
+    "label": "ibu"
+  },
+  {
+    "index": 12,
+    "start": 79.0,
+    "speaker": "ayah",
+    "voice": "avocado_v2:vg_id_m22",
+    "speed": 106,
+    "text": "Roy! Ayah pulang, Nak!",
+    "duration": 2.051,
+    "file": "voices/voice-12.mp3",
+    "label": "ayah"
+  },
+  {
+    "index": 13,
+    "start": 81.8,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 114,
+    "text": "Ayah! Ini hadiah Tahun Baru terbaik!",
+    "duration": 2.716,
+    "file": "voices/voice-13.mp3",
+    "label": "roy"
+  },
+  {
+    "index": 14,
+    "start": 85.0,
+    "speaker": "laras",
+    "voice": "avocado_v2:vg_id_f31",
+    "speed": 116,
+    "text": "Selamat Tahun Baru! Subscribe ya!",
+    "duration": 2.394,
+    "file": "voices/voice-14.mp3",
+    "label": "laras"
+  }
+]

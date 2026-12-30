@@ -7,6 +7,7 @@ import { createMotorTest } from "../src/studio/engine/motor-rumah";
 import { createLamaranRoy, ROY_BEATS } from "../src/studio/engine/lamaran-roy";
 import { createLamaranKursi, KURSI_BEATS } from "../src/studio/engine/lamaran-kursi-geser";
 import { createLamaranNasi, NASI_BEATS } from "../src/studio/engine/lamaran-nasi-kotak";
+import { createLamaranTahunBaru, TB_BEATS } from "../src/studio/engine/lamaran-tahun-baru";
 // Pustaka aset bangunan+50 profesi: sumber utama di skill adegan_lamaran/assets/, disalin ke engine untuk render.
 import { createPustakaTest } from "../src/studio/engine/assets-pustaka-test";
 // Pustaka motif baju: sumber utama di skill adegan_lamaran/assets/motif-baju.ts.
@@ -144,6 +145,28 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Demo Nasi Kotak",
     beats: NASI_BEATS,
+    duration: film.duration,
+    frame(t: number): string {
+      film.update(t);
+      gl.renderer.render(film.scene, film.camera);
+      film.overlay(overlay, t);
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(gl.canvas, 0, 0, W, H);
+      ctx.drawImage(ui, 0, 0, W, H);
+      return out.toDataURL("image/jpeg", 0.87).split(",")[1];
+    },
+    async makeScore() { return { rate: 48000, length: 0, channels: 2, duration: 0 }; },
+    scoreChunk(): string { return ""; },
+  };
+} else if (MODE === "lamaran-tahunbaru") {
+  const film = createLamaranTahunBaru();
+  const ui = document.createElement("canvas");
+  ui.width = W; ui.height = H;
+  const overlay = ui.getContext("2d")!;
+  (window as any).__film = {
+    idea: { number: 0 },
+    title: "Tahun Baru Roy — Mau Ayah Pulang",
+    beats: TB_BEATS,
     duration: film.duration,
     frame(t: number): string {
       film.update(t);
