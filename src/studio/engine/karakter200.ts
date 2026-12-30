@@ -156,8 +156,25 @@ for (const basis of BASIS) {
     throw new Error(`Varian ${basis.nama} harus unik semua`);
 }
 
+// Slot cadangan (izin tetap nine 2026-12-30: "kalau kurang tambah
+// saja slot skin dan karakter,dan rambut sesuai kebutuhan"):
+// 100 karakter cadangan 201-300, basis/look sama, varian digeser,
+// supaya cast besar tidak kehabisan slot anti-kembar.
+export const KARAKTER_CADANGAN: Karakter200[] = KARAKTER200.slice(0, 100).map((k, i) => {
+  const basis = BASIS.find((b) => b.nama === k.basis)!;
+  const gaya = basis.rambut[(basis.rambut.indexOf(k.spec.hairStyle) + 3) % basis.rambut.length];
+  return { ...k, id: 201 + i, nama: `${k.basis} cadangan ${i + 1}`,
+    motif: ((k.motif + 32) % 65) + 1,
+    spec: { ...k.spec, hairStyle: gaya, hairVariant: ((k.spec.hairVariant ?? 0) + 9) % 24,
+      smileVariant: ((k.spec.smileVariant ?? 0) + 11) % 24,
+      mimicVariant: ((k.spec.mimicVariant ?? 0) + 13) % 24,
+      skin: geserKulit(campurSkin(k.spec.skin, "#f0c098", 0.18), 201 + i) } };
+});
+export const TOTAL_SLOT_KARAKTER = 300; // 200 utama + 100 cadangan
+
 export function karakter200(id: number): Karakter200 {
-  return KARAKTER200[Math.max(1, Math.min(200, Math.round(id))) - 1];
+  const n = Math.max(1, Math.min(TOTAL_SLOT_KARAKTER, Math.round(id)));
+  return n <= 200 ? KARAKTER200[n - 1] : KARAKTER_CADANGAN[n - 201];
 }
 
 /** Spec siap Character; skin/rambut/outfit bisa diganti sesuai kebutuhan film. */
