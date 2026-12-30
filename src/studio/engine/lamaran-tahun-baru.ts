@@ -60,7 +60,7 @@ export const TB_LINES: TbLine[] = [
   { start: 40.7, dur: 3.767, speaker: "roy", text: "Nomor Ayah tidak aktif. Jaketnya masih kusimpan…" },
   { start: 44.6, dur: 3.39, speaker: "roy", text: "Jaket Ayah… boleh kupeluk sampai jam dua belas?" },
   { start: 48.7, dur: 2.979, speaker: "laras", text: "Kita patungan, kita telepon terminal. Sama-sama!" },
-  { start: 56.6, dur: 2.32, speaker: "roy", text: "Aku cuma mau Ayah pulang!" },
+  { start: 56.6, dur: 2.15, speaker: "roy", text: "Aku cuma mau Ayah pulang!" },
   { start: 60.5, dur: 4.969, speaker: "ibu", text: "Sini, Nak… Ibu di sini. Menangis saja dulu, tidak apa-apa." },
   { start: 65.8, dur: 3.398, speaker: "ibu", text: "Sabar, usaha, doa. Lihat ke gerbang, Roy." },
   { start: 77.6, dur: 2.051, speaker: "ayah", text: "Roy! Ayah pulang, Nak!" },
