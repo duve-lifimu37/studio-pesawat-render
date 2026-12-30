@@ -1029,9 +1029,7 @@ export function makeKereta(warna = "#3a7ab0", aksen = "#e8eef4", jumlahGerbong =
     // ---- gerbong penumpang x -4.4..4.4 ----
     box(12.4, 0.95, L, cat, 0, 1.5, 0, gerbong); // bodi bawah
     box(12.4, 0.3, L + 0.04, catAksen, 0, 1.12, 0, gerbong);
-    const atap = cyl(L / 2, L / 2, 12.4, catAksen, 0, T - 0.55, 0, kulit, 24);
-    atap.rotation.z = Math.PI / 2;
-    atap.scale.set(1, 1, 0.42);
+    box(12.4, 0.38, L + 0.15, catAksen, 0, T - 0.32, 0, kulitG); // atap gerbong
     box(12.4, 0.55, L, cat, 0, T - 0.55, 0, kulitG); // panel atas sisi kamera
     box(0.16, T - 1.0, L, cat, 4.4, (T + 1.0) / 2, 0, gerbong);
     box(0.16, T - 1.0, L, cat, -4.4, (T + 1.0) / 2, 0, gerbong);
@@ -1973,3 +1971,18 @@ export const KATALOG_PINTU = [
 ] as const;
 
 export { lerp };
+
+// Warna kendaraan sesuai kebutuhan cerita (user 2026-12-30):
+// semua make* menerima parameter warna/aksen. Motor/mobil/heli/
+// pesawat/kapal/bus palet sipil beragam; militer disesuaikan.
+export const WARNA_KENDARAAN = {
+  sipil: ["#2563c9", "#e8eef4", "#3a9a8a", "#e8b45a", "#c86a8a", "#7a9a5e", "#8a6ab8", "#d88a6a", "#4a7ab8", "#f2d86a"],
+  militerDarat: { utama: "#5a6e4e", loreng: ["#4e5e42", "#7a6a4e", "#2e3428", "#8a9a6a"], catatan: "hijau zaitun loreng kamuflase hijau-cokelat-hitam" },
+  angkatanLaut: { utama: "#8a97a8", aksen: "#5e6e7e", catatan: "abu-abu kapal perang" },
+  angkatanUdara: { utama: "#a8b8c8", aksen: "#7ab8d8", catatan: "abu-abu muda / biru langit" },
+  polisi: { utama: "#2e4a7e", aksen: "#ffffff", catatan: "biru-putih" },
+  ambulans: { utama: "#ffffff", aksen: "#3a9a6a", catatan: "putih-hijau + tanda salib hijau" },
+  pemadam: { utama: "#c86a5e", aksen: "#f2e8d8", catatan: "merah lembut tidak menyakitkan mata" },
+  taksi: { utama: "#e8c85a", aksen: "#3a3f48" },
+  sekolah: { utama: "#e8b45a", aksen: "#5a6a7e" },
+} as const;
