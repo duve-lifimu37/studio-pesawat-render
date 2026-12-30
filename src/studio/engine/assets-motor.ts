@@ -79,8 +79,8 @@ export function makeMotorBiruBerpenumpang(
   varian = 0,
 ): PenumpangMotor {
   const motor = makeMotorBiru();
-  const { actor: pengemudi } = makeProfesi(profesiPengemudi, varian, { tanpaTool: true, tanpaRansel: true });
-  const { actor: penumpang } = makeProfesi(profesiPenumpang, varian + 2, { tanpaTool: true, tanpaRansel: true });
+  const { actor: pengemudi } = makeProfesi(profesiPengemudi, varian, { tanpaTool: true, tanpaRansel: true, rambutOverride: 1 });
+  const { actor: penumpang } = makeProfesi(profesiPenumpang, varian + 2, { tanpaTool: true, tanpaRansel: true, rambutOverride: 43 });
   makeHelmet(pengemudi, "#2e6fd8");
   makeHelmet(penumpang, "#7ab0e8");
 

@@ -100,7 +100,7 @@ export function createPustakaTest(): PustakaTest {
     grup.add(langit());
     const rumah = makeRumahMewah({ gaya: 0 });
     grup.add(rumah.root);
-    const pengusaha = aktor(grup, "Pengusaha", -1.5, 6.4, 0.3);
+    const pengusaha = aktor(grup, "Pengusaha", -0.95, 6.4, 0.3);
     const penyanyi = aktor(grup, "Penyanyi", 0.55, 6.9, -0.2);
     tambah({
       durasi: 2.5, grup, bg: "#8ac8f2", fov: 52,
@@ -133,9 +133,9 @@ export function createPustakaTest(): PustakaTest {
     const grup = new THREE.Group();
     const kantor = makeInteriorKantor(0);
     grup.add(kantor.root);
-    const bankir = aktor(grup, "Bankir", -2.1, 2.9, 0.3);
+    const bankir = aktor(grup, "Bankir", -1.75, 2.9, 0.3);
     const programmer = aktor(grup, "Programmer", 0.35, 3.25, -0.1);
-    const kasir = aktor(grup, "Kasir", 2.65, 2.85, -0.4);
+    const kasir = aktor(grup, "Kasir", 2.25, 2.85, -0.4);
     tambah({
       durasi: 2.5, grup, bg: "#e8eef4", fov: 55,
       camDari: [3.1, 3.0, 10.8], camKe: [0.4, 2.7, 9.2],
@@ -151,7 +151,13 @@ export function createPustakaTest(): PustakaTest {
     grup.add(apartemen.root);
     apartemen.pintu[0].setOpen(0.5);   // kamar biru laut terlihat
     apartemen.pintu[3].setOpen(0.34);  // kamar lavender terlihat
-    const penghuni = aktor(grup, "Programmer", -1.5, 1.75, Math.PI / 2);
+    const penghuni = (() => {
+      const { actor } = makeProfesi("Programmer", 0, { tanpaTool: true, rambutOverride: 15 });
+      actor.root.position.set(-1.5, 0, 1.75);
+      actor.root.rotation.y = Math.PI / 2;
+      grup.add(actor.root);
+      return actor;
+    })();
     const targetX = apartemen.kamarX[2]; // kamar hijau segar
     tambah({
       durasi: 4.5, grup, bg: "#f2ead8", fov: 54,
@@ -201,8 +207,8 @@ export function createPustakaTest(): PustakaTest {
     grup.add(langit());
     const gedung = makeGedungKantorKaca({ gaya: 0 });
     grup.add(gedung.root);
-    const pengacara = aktor(grup, "Pengacara", -3.1, 6.3, 0.3);
-    const arsitek = aktor(grup, "Arsitek", -1.15, 6.8, -0.15);
+    const pengacara = aktor(grup, "Pengacara", -2.3, 6.3, 0.3);
+    const arsitek = aktor(grup, "Arsitek", -0.45, 6.8, -0.15);
     tambah({
       durasi: 2.5, grup, bg: "#8ac8f2", fov: 54,
       camDari: [5.4, 4.2, 19.5], camKe: [1.6, 3.4, 16.4],
@@ -217,8 +223,8 @@ export function createPustakaTest(): PustakaTest {
     grup.add(langit());
     const pabrik = makePabrik({ gaya: 0 });
     grup.add(pabrik.root);
-    const insinyur = aktor(grup, "Insinyur", -2.9, 5.9, 0.3);
-    const satpam = aktor(grup, "Satpam", -0.85, 6.4, -0.2);
+    const insinyur = aktor(grup, "Insinyur", -2.1, 5.9, 0.3);
+    const satpam = aktor(grup, "Satpam", -0.25, 6.4, -0.2);
     tambah({
       durasi: 2.5, grup, bg: "#8ac8f2", fov: 54,
       camDari: [-5.6, 4.0, 19.0], camKe: [-1.4, 3.4, 16.2],
@@ -304,10 +310,10 @@ export function createPustakaTest(): PustakaTest {
       pohon.position.set(x, 0, -2.6);
       grup.add(pohon);
     });
-    const list = namaList.map((nama, i) => aktor(grup, nama, -3.75 + i * 1.5, (i % 2) * 0.35, (i - 2.5) * 0.07));
+    const list = namaList.map((nama, i) => aktor(grup, nama, -3.25 + i * 1.3, (i % 2) * 0.35, (i - 2.5) * 0.07));
     tambah({
       durasi: 2, grup, bg: "#8ac8f2", fov: 50,
-      camDari: [-1.6, 2.5, 8.6], camKe: [0.9, 2.3, 7.7],
+      camDari: [-1.4, 2.5, 9.6], camKe: [0.7, 2.3, 8.8],
       lihatDari: [-0.3, 1.55, 0], lihatKe: [0.25, 1.5, 0],
       animasi: (u, t) => { latar.update(t); idle(list, lambai)(u, t); },
     });
