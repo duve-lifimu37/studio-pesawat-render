@@ -23,6 +23,19 @@ export interface MotifTest {
 // jangan redesign): hero/girl/papa/friend/mom/mc/aunt/cousin/sis/uncle.
 // Satu-satunya penyesuaian: freckles hero dimatikan (wajah bersih
 // tanpa jerawat), look asli tidak diubah.
+// Kelompok variasi pemeran asli (jangan tertukar umur/gender):
+// laki-laki muda: hero(0) friend(3) cousin(7);
+// laki-laki tua: papa uban+kacamata+kumis(2) mc kumis+peci(5) uncle peci(9);
+// perempuan muda: girl rambut panjang(1) sis sanggul muda(8);
+// perempuan tua: mom sanggul(4) aunt hijab(6).
+const PEMERAN_PER_ADEGAN: number[][] = [
+  [0, 1, 2, 4, 3, 6],
+  [7, 8, 5, 6, 0, 1],
+  [3, 1, 9, 4, 7, 8],
+  [0, 8, 2, 6, 3, 1],
+  [7, 1, 5, 4, 0, 8],
+  [0, 1, 2, 6, 7, 8], // close-up: muda+tua, laki-laki+perempuan jelas
+];
 const PEMERAN_ASLI: Spec[] = [
   { skin: "#d98a57", hair: "#17131a", hairStyle: "swoop", outfit: "green", freckles: false },
   { skin: "#eaa878", hair: "#1b1114", hairStyle: "long", outfit: "kebayaG", female: true, pins: true, scale: 0.98 },
@@ -93,7 +106,7 @@ export function createMotifTest(): MotifTest {
       // Pemeran asli lamaran bergilir; motif hijab memakai aunt (hijab asli).
       const asli = hijab
         ? PEMERAN_ASLI[6]
-        : PEMERAN_ASLI[(i + ai * 3) % PEMERAN_ASLI.length];
+        : PEMERAN_ASLI[PEMERAN_PER_ADEGAN[ai][i]];
       const cewekAsli = !!asli.female;
       const c = new Character({
         ...asli,
