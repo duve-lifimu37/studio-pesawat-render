@@ -1,6 +1,6 @@
 // Karakter naik motor + latar rumah, versi ORISINAL terinspirasi gaya referensi
 // user (acara.mp4, dianalisis 2026-12-30): chibi kepala besar, motor bebek/
-// skuter retro hijau tosca jok panjang, helm terbuka, rumah krem atap genteng,
+// skuter retro BIRU jok panjang, helm terbuka, rumah krem atap genteng,
 // pagar hijau, pohon bulat-bulat, siang terang. Bukan salinan aset referensi.
 //
 // Aturan user yang mengikat: tangan memegang setang PAS (IK dua tulang, tidak
@@ -10,48 +10,10 @@
 // tanpa musik latar.
 import * as THREE from "three";
 import { box, canvasTex, clamp, cyl, lerp, mat, mesh, sky, smooth, sph, texMat, tube } from "../original/util";
-import { makeStudioActor, type StudioActor } from "./character";
+import { Character as LamaranCharacter } from "./lamaran-character";
 import { addHair100 } from "./hair100";
-import { DEFAULT_FRIEND, DEFAULT_HERO, type Look } from "../catalog/looks";
 
 const V3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-
-/** Orient a limb segment (geometry extends -Y from its joint) toward dir. */
-function aim(joint: THREE.Group, dir: THREE.Vector3) {
-  joint.quaternion.setFromUnitVectors(V3(0, -1, 0), dir.clone().normalize());
-}
-
-/**
- * Two-bone IK in actor body-local space. joint/mid are shoulder+elbow or
- * hip+knee; the end effector (hand/foot) sits len2 below mid. Target is
- * clamped to reach so hands stay glued to grips instead of floating short.
- */
-function poseLimb(
-  joint: THREE.Group, mid: THREE.Group, jointPos: THREE.Vector3,
-  target: THREE.Vector3, len1: number, len2: number, pole: THREE.Vector3,
-) {
-  const to = target.clone().sub(jointPos);
-  const dist = clamp(to.length(), 0.15, (len1 + len2) * 0.995);
-  const dir = to.normalize();
-  const a = (len1 * len1 - len2 * len2 + dist * dist) / (2 * dist);
-  const h = Math.sqrt(Math.max(0, len1 * len1 - a * a));
-  const side = pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
-  const midPos = jointPos.clone().add(dir.clone().multiplyScalar(a)).add(side.multiplyScalar(h));
-  const endPos = jointPos.clone().add(dir.multiplyScalar(dist));
-  aim(joint, midPos.clone().sub(jointPos));
-  const q = new THREE.Quaternion();
-  aim({ quaternion: q } as THREE.Group, endPos.clone().sub(midPos));
-  mid.quaternion.copy(joint.quaternion.clone().invert().multiply(q));
-}
-
-/** Scooter-local point -> actor body-local point (actor faces +X, ry = PI/2). */
-function toActor(p: THREE.Vector3, actorPos: THREE.Vector3, scale: number, lean: number) {
-  const d = p.clone().sub(actorPos);
-  const local = V3(-d.z / scale, d.y / scale, d.x / scale);
-  // undo body lean (rotation.x) so IK targets stay glued while leaning
-  const c = Math.cos(-lean), s = Math.sin(-lean);
-  return V3(local.x, local.y * c - local.z * s, local.y * s + local.z * c);
-}
 
 export interface Scooter {
   root: THREE.Group;
@@ -81,7 +43,7 @@ function extrude(pts: [number, number][], depth: number, m: THREE.Material, p: T
  * supaya lengan tidak tertarik, pijakan/footpeg sejajar lutut menekuk wajar.
  * Semua titik kontak diberi jarak aman kecil: duduk DI ATAS jok, tangan di
  * atas grip, kaki di atas pijakan — tidak ada bagian yang menembus. */
-export function makeScooter(paint = "#159a7c"): Scooter {
+export function makeScooter(paint = "#2563c9"): Scooter { // motor BIRU (user 2026-12-30)
   const root = new THREE.Group();
   const body = mat(paint, 0.32, undefined, 1, 0.15);
   const cream = mat("#f2ead8", 0.4);
@@ -114,16 +76,18 @@ export function makeScooter(paint = "#159a7c"): Scooter {
     const stripe = box(0.68, 0.06, 0.025, cream, -0.66, 0.6, z * 1.32, root);
     stripe.rotation.z = 0.08;
   });
-  // jok bertingkat pendek: pengemudi top y=0.98, penumpang top y=1.04
-  box(0.94, 0.13, 0.42, dark, -0.13, 0.915, 0, root);
-  box(0.44, 0.13, 0.4, dark, -0.42, 0.975, 0, root);
+  // jok panjang bertingkat: pengemudi duduk di tengah jok (tidak terlalu
+  // maju ke setang), penumpang duduk penuh di belakang. Top pengemudi
+  // y=0.98, top penumpang y=1.06.
+  box(1.15, 0.13, 0.42, dark, -0.22, 0.915, 0, root);
+  box(0.5, 0.15, 0.4, dark, -0.58, 0.985, 0, root);
   const seatNose = sph(0.2, dark, 0.34, 0.92, 0, root, 16);
   seatNose.scale.set(0.85, 0.38, 0.95);
   // rear rack + taillight, di belakang jok penumpang (tidak menembus badan)
-  box(0.26, 0.035, 0.34, chrome, -0.98, 0.95, 0, root);
+  box(0.26, 0.035, 0.34, chrome, -1.02, 0.95, 0, root);
   box(0.07, 0.13, 0.18, mat("#c23a30", 0.3, "#7a1408", 0.7), -1.1, 0.8, 0, root);
   // pegangan penumpang (grab rail) di sisi jok belakang
-  const grabRails: [THREE.Vector3, THREE.Vector3] = [V3(-0.52, 1.1, 0.3), V3(-0.52, 1.1, -0.3)];
+  const grabRails: [THREE.Vector3, THREE.Vector3] = [V3(-0.8, 1.14, 0.3), V3(-0.8, 1.14, -0.3)];
   grabRails.forEach((gr) => {
     tube([[gr.x + 0.16, 0.96, gr.z * 0.72], [gr.x + 0.1, gr.y, gr.z], [gr.x - 0.14, gr.y, gr.z], [gr.x - 0.2, 0.96, gr.z * 0.72]], 0.026, chrome, root, 10);
   });
@@ -145,23 +109,23 @@ export function makeScooter(paint = "#159a7c"): Scooter {
   rearFender.scale.z = 1.4;
 
   // steering column, handlebar dekat badan, grips, mirrors, round headlamp
-  tube([[0.88, WHEEL_R, 0], [0.68, 1.18, 0]], 0.05, chrome, root, 4);
-  tube([[0.5, 1.3, -0.32], [0.58, 1.32, -0.13], [0.61, 1.31, 0], [0.58, 1.32, 0.13], [0.5, 1.3, 0.32]], 0.03, chrome, root, 16);
-  const grips: [THREE.Vector3, THREE.Vector3] = [V3(0.52, 1.3, 0.31), V3(0.52, 1.3, -0.31)];
+  tube([[0.88, WHEEL_R, 0], [0.52, 1.2, 0]], 0.05, chrome, root, 4);
+  tube([[0.3, 1.3, -0.32], [0.38, 1.33, -0.13], [0.41, 1.32, 0], [0.38, 1.33, 0.13], [0.3, 1.3, 0.32]], 0.03, chrome, root, 16);
+  const grips: [THREE.Vector3, THREE.Vector3] = [V3(0.33, 1.31, 0.31), V3(0.33, 1.31, -0.31)];
   grips.forEach((g) => {
     const grip = cyl(0.042, 0.042, 0.15, dark, g.x, g.y, g.z, root, 12);
     grip.rotation.x = Math.PI / 2;
   });
   [-1, 1].forEach((s) => {
     // tangkai spion menjauh dari wajah/lengan pengemudi
-    tube([[0.58, 1.32, s * 0.16], [0.5, 1.52, s * 0.34]], 0.016, chrome, root, 4);
-    const mir = sph(0.075, chrome, 0.48, 1.56, s * 0.36, root, 14);
+    tube([[0.38, 1.33, s * 0.16], [0.3, 1.54, s * 0.36]], 0.016, chrome, root, 4);
+    const mir = sph(0.075, chrome, 0.28, 1.58, s * 0.38, root, 14);
     mir.scale.set(0.45, 1, 1.25);
     sph(0.032, mat("#e8a13a", 0.3, "#a85e08", 0.8), 0.8, 1.04, s * 0.24, root, 8); // indicators
   });
-  const lampShell = cyl(0.13, 0.15, 0.14, body, 0.76, 1.2, 0, root, 20);
+  const lampShell = cyl(0.13, 0.15, 0.14, body, 0.7, 1.18, 0, root, 20);
   lampShell.rotation.z = Math.PI / 2 - 0.25;
-  const lampGlass = sph(0.11, mat("#fff3cf", 0.15, "#ffe9a8", 1.1), 0.83, 1.22, 0, root, 16);
+  const lampGlass = sph(0.11, mat("#fff3cf", 0.15, "#ffe9a8", 1.1), 0.77, 1.2, 0, root, 16);
   lampGlass.scale.x = 0.45;
 
   // engine, exhaust rendah di bawah garis kaki, foot pegs, kickstand
@@ -170,9 +134,9 @@ export function makeScooter(paint = "#159a7c"): Scooter {
   const muffler = cyl(0.08, 0.095, 0.44, chrome, -0.92, 0.34, 0.27, root, 16);
   muffler.rotation.z = Math.PI / 2 - 0.08;
   // target telapak kaki penumpang; permukaan atas peg y=0.52, sepatu menempel di atasnya
-  const pegs: [THREE.Vector3, THREE.Vector3] = [V3(-0.3, 0.56, 0.36), V3(-0.3, 0.56, -0.36)];
+  const pegs: [THREE.Vector3, THREE.Vector3] = [V3(-0.34, 0.6, 0.36), V3(-0.34, 0.6, -0.36)];
   pegs.forEach((p) => {
-    const peg = cyl(0.035, 0.035, 0.18, dark, p.x, 0.465, p.z * 0.94, root, 10);
+    const peg = cyl(0.035, 0.035, 0.18, dark, p.x, 0.525, p.z * 0.94, root, 10);
     peg.rotation.x = Math.PI / 2;
   });
   const kickstand = new THREE.Group();
@@ -184,10 +148,12 @@ export function makeScooter(paint = "#159a7c"): Scooter {
   return {
     root, wheels, grips, grabRails, pegs, kickstand,
     // target telapak kaki pengemudi di atas floorboard (atas board y=0.43)
-    floorboards: [V3(0.38, 0.5, 0.24), V3(0.38, 0.5, -0.24)],
-    // posisi root aktor: pantat tepat di atas permukaan jok, tidak tenggelam
-    driverSeat: V3(0.1, 0.3, 0),
-    passengerSeat: V3(-0.34, 0.32, 0),
+    floorboards: [V3(0.3, 0.52, 0.26), V3(0.3, 0.52, -0.26)],
+    // posisi root karakter lamaran: pengemudi duduk di tengah jok TIDAK
+    // terlalu maju (keluhan user), penumpang penuh di jok belakang;
+    // pantat tepat di atas permukaan jok, tidak tenggelam/tembus
+    driverSeat: V3(-0.04, 0.535, 0),
+    passengerSeat: V3(-0.7, 0.638, 0),
     exhaustTip: V3(-1.16, 0.36, 0.27),
     update(distance, speed, t) {
       wheels.forEach((w) => (w.rotation.z = -distance / WHEEL_R));
@@ -199,7 +165,7 @@ export function makeScooter(paint = "#159a7c"): Scooter {
 }
 
 /** Open-face helmet (no text/logo) that sits on the actor head. */
-export function makeHelmet(actor: StudioActor, color: string) {
+export function makeHelmet(actor: { head: THREE.Group }, color: string) {
   const g = new THREE.Group();
   actor.head.add(g);
   const shell = mat(color, 0.22, undefined, 1, 0.1);
@@ -413,29 +379,28 @@ export function createMotorTest(): MotorTest {
   const scooter = makeScooter();
   scene.add(scooter.root);
 
-  const driverLook: Look = {
-    ...DEFAULT_HERO, name: "Rian", outfit: "kemeja", top: "#e3c39a", bottom: "#3c5a86",
-    hairStyle: 5, hairColor: 0, skin: 2, hat: "none", tool: "none",
+  // Karakter dari SKILL LAMARAN (sudah bagus kata user): basis karakter
+  // lamaran, HANYA model rambut (katalog hair100) + skin yang diganti,
+  // beda tiap aktor. Wajah bersih tanpa jerawat/tonggos (freckles mati).
+  const driver = new LamaranCharacter({
+    skin: "#c98052", hair: "#17110f", hairStyle: "none", outfit: "plaid",
+  });
+  const passenger = new LamaranCharacter({
+    skin: "#eaa878", hair: "#35200f", hairStyle: "none", outfit: "green",
+  });
+  // hair100 dibuat untuk kepala r=0,4; kepala lamaran r=0,47 -> skala grup
+  const hairOn = (c: LamaranCharacter, id: number, color: string) => {
+    const before = c.headGroup.children.length;
+    addHair100({ head: c.headGroup } as never, id, color);
+    const g = c.headGroup.children[before];
+    g.scale.setScalar(0.47 / 0.4);
+    g.position.y = -0.015;
   };
-  const passengerLook: Look = {
-    ...DEFAULT_FRIEND, name: "Dimas", gender: "pria", outfit: "kemeja", top: "#1e8a6a",
-    bottom: "#26304a", hairStyle: 5, hairColor: 0, skin: 1, hat: "none", tool: "none",
-  };
-  const driver = makeStudioActor(driverLook);
-  const passenger = makeStudioActor(passengerLook);
-  // Rambut dibedakan dari referensi + wajah bersih tanpa jerawat/tonggos:
-  // pengemudi model #1 Buzz Cut Militer di bawah helm,
-  // penumpang model #8 Pompadour Klasik tanpa helm seperti penumpang referensi.
-  addHair100(driver, 1, "#17110f"); // buzz tipis di bawah helm, tidak menembus helm
-  addHair100(passenger, 8, "#35200f");
-  makeHelmet(driver, "#c93a30");
-  const DS = 0.74, PS = 0.72;
+  hairOn(driver, 1, "#17110f"); // #1 Buzz Cut di bawah helm, tidak tembus helm
+  hairOn(passenger, 8, "#35200f"); // #8 Pompadour Klasik
+  const DS = 0.78, PS = 0.74;
   driver.root.scale.setScalar(DS);
   passenger.root.scale.setScalar(PS);
-  driver.root.rotation.y = Math.PI / 2;
-  passenger.root.rotation.y = Math.PI / 2;
-  driver.root.position.copy(scooter.driverSeat);
-  passenger.root.position.copy(scooter.passengerSeat);
   scooter.root.add(driver.root, passenger.root);
 
   // exhaust puffs
@@ -447,74 +412,93 @@ export function createMotorTest(): MotorTest {
   }
 
   const camera = new THREE.PerspectiveCamera(42, 720 / 1280, 0.1, 300);
-  const START_X = -15.5, STOP_X = 0.6, RIDE_END = 13;
-  const rideX = (t: number) => lerp(START_X, STOP_X, smooth(clamp(t / RIDE_END)));
+  const START_X = -15.5, STOP_X = 0.6, RIDE_START = 2.1, RIDE_END = 12.8;
+  const rideX = (t: number) => lerp(START_X, STOP_X, smooth(clamp((t - RIDE_START) / (RIDE_END - RIDE_START))));
   const rideSpeed = (t: number) => {
     const e = 0.05;
-    return Math.abs(rideX(Math.min(RIDE_END, t + e)) - rideX(Math.max(0, t - e))) / (2 * e);
+    return Math.abs(rideX(Math.min(RIDE_END, t + e)) - rideX(Math.max(RIDE_START, t - e))) / (2 * e);
   };
 
-  const poseRider = (
-    a: StudioActor, seatPos: THREE.Vector3, scale: number, lean: number,
-    hands: [THREE.Vector3, THREE.Vector3], feet: [THREE.Vector3, THREE.Vector3],
-  ) => {
-    a.body.rotation.x = lean;
-    a.body.position.y = Math.sin(performance.now() * 0) * 0; // deterministic: no wall clock
-    // arms: shoulder (±0.37,1.6,0), upper 0.34, forearm+hand 0.36
-    // index 0 = local -x = camera side (+z world), index 1 = far side
-    const armTargets = [hands[0], hands[1]];
-    a.arms.forEach((shoulder, i) => {
-      const sx = i === 0 ? -0.37 : 0.37;
-      poseLimb(shoulder, a.elbows[i], V3(sx, 1.6, 0),
-        toActor(armTargets[i], seatPos, scale, lean), 0.34, 0.36,
-        V3(sx * 2.2, -0.6, -0.35));
-    });
-    a.legs.forEach((hip, i) => {
-      const hx = i === 0 ? -0.14 : 0.14;
-      poseLimb(hip, a.knees[i], V3(hx, 1.0, 0),
-        toActor(feet[i], seatPos, scale, lean), 0.46, 0.45,
-        V3(hx * 2.4, 0.25, 1.0));
-    });
+  // Titik scooter -> target pose karakter lamaran.
+  // Karakter menghadap +X (ry=PI/2): lokal +z = depan, lokal +x = sisi jauh.
+  const HIP = 0.62; // hipY duduk
+  const toLocal = (pt: THREE.Vector3, rootPos: THREE.Vector3, scale: number) => {
+    const d = pt.clone().sub(rootPos);
+    return V3(-d.z / scale, d.y / scale, d.x / scale);
+  };
+  const handTarget = (pt: THREE.Vector3, rootPos: THREE.Vector3, scale: number, lean: number, hipY: number) => {
+    const l = toLocal(pt, rootPos, scale);
+    l.y -= hipY;
+    const c = Math.cos(-lean), sn = Math.sin(-lean);
+    return [l.x, l.y * c - l.z * sn, l.y * sn + l.z * c] as [number, number, number];
+  };
+  const footTarget = (pt: THREE.Vector3, rootPos: THREE.Vector3, scale: number) => {
+    const l = toLocal(pt, rootPos, scale);
+    return [l.x, l.y, l.z] as [number, number, number];
   };
 
   const update = (t: number) => {
     const x = rideX(t);
     const speed = rideSpeed(t);
-    const stopped = smooth(clamp((t - 12.4) / 1.1));
+    const stopped = smooth(clamp((t - 12.2) / 1.1));
     scooter.root.position.x = x;
     scooter.root.position.z = 0.4;
     scooter.root.rotation.y = Math.sin(clamp(t / RIDE_END) * Math.PI) * 0.02;
     scooter.update(x - START_X, clamp(speed / 1.6, 0, 1), t);
-    scooter.kickstand.rotation.x = lerp(-1.15, 0, stopped);
-    scooter.root.rotation.x += stopped * 0.03; // lean onto stand, ban tidak tembus jalan
+    // standar: turun saat naik/turun penumpang + berhenti, naik saat jalan
+    const standDown = t < 2.1 ? 1 : stopped;
+    scooter.kickstand.rotation.x = lerp(-1.15, 0, standDown);
+    scooter.root.rotation.x += standDown * 0.03; // miring ke standar, ban tidak tembus jalan
 
-    // Pengemudi condong ke depan, penumpang tegak: kepala keduanya terpisah
-    // jelas (versi pertama kepala penumpang menembus helm pengemudi).
-    const lean = 0.22 + clamp(speed / 1.6, 0, 1) * 0.03;
-    // Kaki pengemudi tetap di floorboard saat berhenti di atas standar:
-    // kaki chibi tidak mencapai jalan dari jok, memaksanya membuat kaki
-    // melayang/tembus (bug versi pertama).
-    // target tangan sedikit di atas grip: menggenggam, tidak menembus grip
-    const handOnGrip = scooter.grips.map((g) => V3(g.x - 0.01, g.y + 0.085, g.z)) as [THREE.Vector3, THREE.Vector3];
-    poseRider(driver, scooter.driverSeat, DS, lean,
-      handOnGrip,
-      [scooter.floorboards[0], scooter.floorboards[1]]);
-    const wave = smooth(clamp((t - 13.8) / 0.7));
-    // penumpang memegang grab rail sisi jok (bukan pinggang: tangan tidak
-    // melayang dan tidak menembus badan pengemudi)
-    const holdRail = scooter.grabRails.map((g) => V3(g.x, g.y + 0.07, g.z)) as [THREE.Vector3, THREE.Vector3];
-    const waveHand = V3(-0.72, 1.95 + Math.sin(t * 7) * 0.07, 0.4);
-    poseRider(passenger, scooter.passengerSeat, PS, 0.03,
-      [holdRail[0].clone().lerp(waveHand, wave), holdRail[1]],
-      [scooter.pegs[0], scooter.pegs[1]]);
+    // CARA BERMOTOR YANG BAIK (aturan skill lamaran): pengemudi duduk di
+    // tengah jok tidak terlalu maju, badan tegak santai (lean kecil),
+    // dua tangan menggenggam grip siku menekuk, pandangan ke depan,
+    // kaki di floorboard lutut menekuk. Dilarang tembus/melayang.
+    const lean = 0.07 + clamp(speed / 1.6, 0, 1) * 0.02;
+    const dPos = scooter.driverSeat;
+    const handOnGrip = scooter.grips.map((g) => V3(g.x - 0.01, g.y + 0.07, g.z)) as [THREE.Vector3, THREE.Vector3];
+    driver.pose({
+      p: [dPos.x, dPos.y + Math.sin(t * 2.2) * 0.006, dPos.z],
+      ry: Math.PI / 2, hipY: HIP, lean,
+      // l = sisi jauh (-z), r = sisi kamera (+z)
+      l: handTarget(handOnGrip[1], dPos, DS, lean, HIP),
+      r: handTarget(handOnGrip[0], dPos, DS, lean, HIP),
+      lf: footTarget(scooter.floorboards[1], dPos, DS),
+      rf: footTarget(scooter.floorboards[0], dPos, DS),
+      head: [0.02, stopped * 0.5 + Math.sin(t * 0.9) * 0.04, 0],
+      mouth: t > 13 ? "grin" : "smile",
+      helmet: "blue", // helm biru pas, rambut buzz tidak tembus
+    }, t);
 
-    // breathing / head life, deterministic in t
-    driver.head.rotation.set(0.04 + Math.sin(t * 2.1) * 0.02, stopped * -0.55 + Math.sin(t * 0.9) * 0.05, 0);
-    passenger.head.rotation.set(Math.sin(t * 2.4 + 1) * 0.025, stopped * -0.45 + Math.sin(t * 1.1 + 2) * 0.06, 0);
-    driver.face(t > 13.2 ? "happy" : "normal");
-    passenger.face(t > 6 ? "happy" : "normal");
-    driver.body.position.y = Math.sin(t * 2.2) * 0.008;
-    passenger.body.position.y = Math.sin(t * 2.5 + 1.3) * 0.008;
+    // Penumpang: naik motor (0-1,8 dtk) -> duduk penuh pegang grab rail ->
+    // turun setelah berhenti (13,4-15 dtk) -> melambai. Naik/turun lewat
+    // sisi kamera dengan kaki berpijak peg, tanpa menembus jok/badan.
+    const mount = smooth(clamp(t / 1.8));
+    const dismount = smooth(clamp((t - 13.4) / 1.6));
+    const onBike = mount * (1 - dismount);
+    const groundPos = V3(-0.98, 0, 0.92);
+    const seatPos = scooter.passengerSeat;
+    const pPos = groundPos.clone().lerp(seatPos, onBike);
+    pPos.y += Math.sin(onBike * Math.PI) * 0.16; // angkat badan melewati jok
+    const pHip = lerp(0.9, HIP, onBike);
+    const pLean = 0.03 * onBike;
+    const holdRail = scooter.grabRails.map((g) => V3(g.x, g.y + 0.06, g.z)) as [THREE.Vector3, THREE.Vector3];
+    const wave = smooth(clamp((t - 15.1) / 0.5));
+    const waveHand = V3(pPos.x + 0.15, 2.05 + Math.sin(t * 7) * 0.07, pPos.z + 0.42);
+    const handCam = V3(pPos.x + 0.05, 0.78, pPos.z + 0.36).lerp(holdRail[0], onBike).lerp(waveHand, wave);
+    const handFar = V3(pPos.x + 0.05, 0.78, pPos.z - 0.36).lerp(holdRail[1], onBike);
+    const footCam = V3(-0.9, 0.075, 1.08).lerp(scooter.pegs[0], onBike);
+    const footFar = V3(-1.06, 0.075, 0.76).lerp(scooter.pegs[1], onBike);
+    passenger.pose({
+      p: [pPos.x, pPos.y + Math.sin(t * 2.5 + 1.3) * 0.006 * onBike, pPos.z],
+      ry: Math.PI / 2, hipY: pHip, lean: pLean,
+      l: handTarget(handFar, pPos, PS, pLean, pHip),
+      r: handTarget(handCam, pPos, PS, pLean, pHip),
+      lf: footTarget(footFar, pPos, PS),
+      rf: footTarget(footCam, pPos, PS),
+      head: [Math.sin(t * 2.4 + 1) * 0.02, (1 - onBike) * 0.35 + Math.sin(t * 1.1 + 2) * 0.05, 0],
+      mouth: t > 6 ? "grin" : "smile",
+    }, t);
 
     // exhaust puffs trail behind when moving
     puffs.forEach((p, i) => {
@@ -534,22 +518,22 @@ export function createMotorTest(): MotorTest {
     // dracin cuts: close-up -> side tracking -> rear 3/4 -> front tracking -> stop push-in
     const focus = V3(x, 1.15, 0.4);
     let cam: THREE.Vector3, look = focus.clone();
-    if (t < 3) {
-      const k = smooth(t / 3);
+    if (t < 4.2) {
+      const k = smooth(t / 4.2);
       cam = V3(x + lerp(3.1, 2.4, k), lerp(2.05, 1.85, k), lerp(4.3, 3.6, k));
       look = V3(x + 0.15, 1.55, 0.4);
-    } else if (t < 7) {
+    } else if (t < 7.6) {
       cam = V3(x + 0.15, 1.6, 7.0);
       look = V3(x - 0.1, 1.2, 0.4);
-    } else if (t < 10) {
-      const k = smooth((t - 7) / 3);
+    } else if (t < 10.2) {
+      const k = smooth((t - 7.6) / 2.6);
       cam = V3(x + lerp(-4.0, -3.2, k), lerp(2.4, 2.05, k), lerp(5.2, 4.5, k));
       look = V3(x + 0.3, 1.3, 0.4);
-    } else if (t < 13) {
+    } else if (t < 12.8) {
       cam = V3(x + 4.2, 1.75, 4.8);
       look = V3(x - 0.2, 1.25, 0.4);
     } else {
-      const k = smooth((t - 13) / 3);
+      const k = smooth((t - 12.8) / 3.2);
       cam = V3(x + lerp(3.6, 2.9, k), lerp(2.1, 1.9, k), lerp(6.8, 5.9, k));
       look = V3(x - 0.15, 1.3, 0.2);
     }
