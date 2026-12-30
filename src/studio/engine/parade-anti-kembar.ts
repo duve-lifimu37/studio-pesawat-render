@@ -76,8 +76,8 @@ export function createAntiKembarTest(): AntiKembarTest {
         applyMotifBaju(a.c, a.motif);
       }
       const geser = Math.sin(u * Math.PI);
-      if (ai === ADEGAN.length - 1) { camera.position.set(Math.sin(u * Math.PI * 2) * 0.4, 1.95 - geser * 0.1, 6.4 - geser * 1.1); camera.lookAt(0, 1.35, 0.6); }
-      else { camera.position.set(Math.sin(u * Math.PI * 2) * 0.6, 2.1 - geser * 0.2, 9.2 - geser * 1.6); camera.lookAt(0, 1.15, 0.3); }
+      if (ai === ADEGAN.length - 1) { camera.position.set(Math.sin(u * Math.PI * 2) * 0.4, 1.95 - geser * 0.1, 7.6 - geser * 1.2); camera.lookAt(0, 1.35, 0.6); }
+      else { camera.position.set(Math.sin(u * Math.PI * 2) * 0.6, 2.1 - geser * 0.2, 11.0 - geser * 1.8); camera.lookAt(0, 1.15, 0.3); }
     },
   };
 }

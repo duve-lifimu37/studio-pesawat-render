@@ -254,7 +254,7 @@ export function pilihCastAntiKembar(
     }
     // skin: tangga 14 nada natural terang->cokelat (gelap hanya ujung),
     // tiap pemeran ambil nada belum dipakai yang terdekat skin aslinya
-    const tangga = Array.from({ length: 14 }, (_, i) => campurSkin("#f6cf9f", "#96603c", i / 13));
+    const tangga = Array.from({ length: 14 }, (_, i) => campurSkin("#eec39a", "#8f5a3c", i / 13));
     const nadaDipakai = new Set(sebelum.map((a) => a.spec.skin));
     // semua pemeran ambil nada tangga terdekat yang belum dipakai,
     // supaya jarak antar skin rata dan tidak ada yang mirip

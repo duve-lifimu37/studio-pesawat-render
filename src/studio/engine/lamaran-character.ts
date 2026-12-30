@@ -238,7 +238,7 @@ export class Character {
     // rok pengganti -> badan melayang tembus pandang, hanya sepatu.
     // Profil dilebarkan sampai menutup betis, hem di atas sepatu.
     const prof = [[0.255, 0.1], [0.27, 0.14], [0.255, 0.4], [0.27, 0.7], [0.28, 0.86], [0.24, 0.98]].map(([x, y]) => new THREE.Vector2(x, y));
-    this.skirt = mesh(new THREE.LatheGeometry(prof, 40), skin, [0, 0, 0], [1.05, 1, 0.88]);
+    this.skirt = mesh(new THREE.LatheGeometry(prof, 40), skin, [0, 0, 0], [1.22, 1, 1.0]);
     this.skirt.visible = false;
     this.body.add(this.skirt);
 
@@ -362,8 +362,8 @@ export class Character {
     // Pola garis beda tiap pemeran mengikuti mimicVariant (anti-kembar).
     const kr = s.keriput ?? 0;
     if (kr > 0) {
-      const garis = std(new THREE.Color(s.skin).multiplyScalar(0.78).getStyle(), 0.65);
-      const tebal = 0.005 + kr * 0.0022;
+      const garis = std(new THREE.Color(s.skin).multiplyScalar(0.86).getStyle(), 0.7);
+      const tebal = 0.0035 + kr * 0.0016;
       const nDahi = kr; // garis dahi 1-3
       for (let i = 0; i < nDahi; i++) {
         const y = 0.24 + i * 0.055 + ((mv + i) % 3) * 0.008;
@@ -373,11 +373,11 @@ export class Character {
       for (const sx of [-1, 1]) {
         // sudut mata (crow's feet) 1-3 garis
         for (let i = 0; i < kr; i++)
-          h.add(mesh(new THREE.CapsuleGeometry(tebal, 0.045, 3, 6), garis,
+          h.add(mesh(new THREE.CapsuleGeometry(tebal, 0.028, 3, 6), garis,
             [sx * 0.3, 0.02 - i * 0.035, surf(0.3, 0, 0.006)], [1, 1, 1], [0, sx * 0.7, sx * (1.1 + i * 0.25)]));
         // garis pipi / nasolabial dari hidung ke sudut mulut
-        h.add(mesh(new THREE.CapsuleGeometry(tebal + 0.001, 0.11 + kr * 0.02, 3, 6), garis,
-          [sx * (0.13 + (mv % 3) * 0.012), -0.19, surf(0.13, -0.19, 0.006)], [1, 1, 1], [0.3, sx * 0.35, sx * 0.5]));
+        h.add(mesh(new THREE.CapsuleGeometry(tebal + 0.001, 0.055 + kr * 0.014, 3, 6), garis,
+          [sx * (0.125 + (mv % 3) * 0.01), -0.185, surf(0.125, -0.185, 0.004)], [1, 1, 1], [0.35, sx * 0.45, sx * 0.65]));
         if (kr >= 2) // garis bawah mata nenek/kakek
           h.add(mesh(new THREE.TorusGeometry(0.075, tebal, 6, 18, 1.6), garis,
             [sx * eyeGap, -0.085, surf(eyeGap, -0.085, 0.01)], [1, 0.6, 1], [0.2, sx * 0.3, Math.PI + 0.75]));
