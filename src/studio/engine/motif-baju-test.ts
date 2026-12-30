@@ -11,6 +11,7 @@ import { mat, mesh, sky } from "../original/util";
 import { Character, type Spec } from "./lamaran-character";
 import { bubbleTree, makeRumah } from "./motor-rumah";
 import { applyMotifBaju, MOTIF_BAJU } from "./motif-baju";
+import { karakter200, specKarakter200 } from "./karakter200";
 
 export interface MotifTest {
   scene: THREE.Scene;
@@ -28,13 +29,16 @@ export interface MotifTest {
 // laki-laki tua: papa uban+kacamata+kumis(2) mc kumis+peci(5) uncle peci(9);
 // perempuan muda: girl rambut panjang(1) sis sanggul muda(8);
 // perempuan tua: mom sanggul(4) aunt hijab(6).
+// Nomor katalog 200 (basis x20: hero1 girl21 papa41 friend61 mom81
+// mc101 aunt121 cousin141 sis161 uncle181), tiap adegan ada
+// laki-laki muda+tua dan perempuan muda+tua.
 const PEMERAN_PER_ADEGAN: number[][] = [
-  [0, 1, 2, 4, 3, 6],
-  [7, 8, 5, 6, 0, 1],
-  [3, 1, 9, 4, 7, 8],
-  [0, 8, 2, 6, 3, 1],
-  [7, 1, 5, 4, 0, 8],
-  [0, 1, 2, 6, 7, 8], // close-up: muda+tua, laki-laki+perempuan jelas
+  [1, 21, 41, 81, 61, 121],
+  [141, 161, 101, 121, 2, 22],
+  [61, 21, 181, 81, 141, 161],
+  [3, 161, 42, 122, 62, 23],
+  [142, 24, 102, 82, 4, 162],
+  [5, 25, 45, 125, 145, 165], // close-up kelompok muda/tua laki/perempuan
 ];
 const PEMERAN_ASLI: Spec[] = [
   { skin: "#d98a57", hair: "#17131a", hairStyle: "swoop", outfit: "green", freckles: false },
@@ -104,16 +108,13 @@ export function createMotifTest(): MotifTest {
       const cewek = i % 2 === 1;
       const hijab = MOTIF_BAJU[motif - 1].target === "hijab";
       // Pemeran asli lamaran bergilir; motif hijab memakai aunt (hijab asli).
-      const asli = hijab
-        ? PEMERAN_ASLI[6]
-        : PEMERAN_ASLI[PEMERAN_PER_ADEGAN[ai][i]];
-      const cewekAsli = !!asli.female;
-      const c = new Character({
-        ...asli,
+      const katalog = hijab ? karakter200(121) : karakter200(PEMERAN_PER_ADEGAN[ai][i]);
+      const cewekAsli = !!katalog.spec.female;
+      const c = new Character(specKarakter200(katalog.id, {
         outfit: cewekAsli
           ? OUTFIT_CEWEK[(i + ai) % OUTFIT_CEWEK.length]
           : OUTFIT_COWOK[(i + ai) % OUTFIT_COWOK.length],
-      });
+      }));
       const x = -2.85 + i * 1.14;
       const z = i % 2 ? 1.15 : 0.1;
       grup.add(c.root);
