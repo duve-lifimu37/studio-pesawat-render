@@ -256,7 +256,7 @@ export function createDuniaTest(): DuniaTest {
   // 11) Komplek perumahan + alam + hewan + bangunan pemerintahan
   {
     const grup = new THREE.Group(); grup.add(langit()); tanah(grup);
-    const komplek = makeKomplekPerumahan(8); komplek.scale.setScalar(0.62); grup.add(complek);
+    const komplek = makeKomplekPerumahan(8); komplek.scale.setScalar(0.62); grup.add(komplek);
     const alam = makeAlam("gunung"); alam.scale.setScalar(0.85); alam.position.set(-13, 0, -17); grup.add(alam);
     const masjid = makeBangunanTambahan("masjid"); masjid.scale.setScalar(0.62); masjid.position.set(13.5, 0, -13); grup.add(masjid);
     const hewan = ["Kucing", "Anjing", "Ayam", "Kambing", "Sapi", "Burung", "Kupu-kupu"].map((n, i) => {

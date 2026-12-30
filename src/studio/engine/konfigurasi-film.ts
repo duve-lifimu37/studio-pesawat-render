@@ -55,3 +55,43 @@ export const KONFIGURASI_FILM = {
     hasil: "hanya link https full video tanpa gambar/kartu",
   },
 } as const;
+
+export const TREND_SHORTS_DAN_ALGORITMA = {
+  hook: "gerakan + masalah 1-3 detik pertama, tanpa intro/judul",
+  shot: "ganti shot/angle tiap 2-4 detik, close-up reaksi, insert benda penting",
+  subtitle: "karaoke kata aktif kuning di safe zone, tidak tertutup UI platform",
+  struktur: "twist tengah, payoff akhir memuaskan, frame akhir nyambung frame awal untuk loop",
+  cta: "ajakan komentar yang nyambung cerita, kata trend secukupnya jika dibutuhkan",
+  algoritma: {
+    ujiAwal: "platform menguji video ke kelompok kecil dulu, performa awal menentukan sebaran",
+    sinyalTerkuat: "retensi/watch time, tonton sampai akhir, loop/replay, share/save/komentar lebih kuat dari like",
+    topik: "satu topik jelas per video, judul/caption/hashtag sesuai adegan",
+    distribusi: "satu edit bersih tanpa watermark platform lain untuk Shorts, TikTok, Facebook Reels",
+    konsistensi: "seri karakter/tempat yang sama membantu penonton kembali",
+  },
+  catatan: "versi orisinal pola umum, aturan nine tetap utama: full film, tanpa musik latar, terang, barang dipegang pas",
+} as const;
+
+export const RANGKUMAN_SEMUA_DATA_AI = [
+  "dunia Bumi kota/desa Indonesia, luar angkasa adegan khusus",
+  "ukuran nyata bangunan/jalan/hewan/ikan",
+  "200 karakter clone lamaran mayoritas ganteng/cantik",
+  "ekspresi FACS, emosi natural, gerakan manusia data AI",
+  "semua kegiatan + profesi suasana pas",
+  "kendaraan 21 entri kapasitas benar gerak 360",
+  "bangunan, komplek rumah, jalan, pemerintahan Indonesia",
+  "suasana demo+nasi kotak, antri beras/gas/BPJS",
+  "horor lorong malam kursi geser lampu berkedip",
+  "komedi Hollywood+sinetron Indonesia shot design",
+  "kata trend secukupnya aman anak",
+  "hook/retensi/loop algoritma Shorts TikTok Facebook",
+  "kamera SeaDreams dracin, suara standar Muse 3+3, subtitle karaoke",
+  "format fleksibel Shorts vertikal sekarang, video panjang 16:9 nanti",
+] as const;
+
+export const PRESET_EKSPOR_PLATFORM = {
+  youtubeShorts: { rasio: "9:16", judul: "judul jelas + hook kata pertama", cta: "subscribe + komentar", loop: "frame akhir nyambung awal", safeZone: "subtitle di atas 18% bawah layar" },
+  tiktok: { rasio: "9:16", caption: "caption + hashtag trend sesuai adegan", kataTrend: "secukupnya jika dibutuhkan", safeZone: "hindari kanan bawah tombol interaksi" },
+  facebookReels: { rasio: "9:16", judul: "judul jelas untuk penonton keluarga", cta: "share ke keluarga/teman", safeZone: "subtitle tengah-bawah aman" },
+  semua: "tanpa watermark platform lain, satu master bersih, versi per platform hanya jika dibutuhkan",
+} as const;
