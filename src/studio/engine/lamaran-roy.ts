@@ -91,6 +91,13 @@ function umbrellaProp() {
   sph(0.05, mat("#f4ecd2", 0.5), 0, 1.48, 0, g, 8);
   return g;
 }
+function phoneProp() {
+  const g = new THREE.Group();
+  box(0.2, 0.38, 0.035, mat("#17161c", 0.3), 0, 0.08, 0, g);
+  box(0.17, 0.33, 0.04, mat("#bfe4ff", 0.2, "#5aa8d8", 0.7), 0, 0.08, 0.004, g);
+  for (let i = 0; i < 3; i++) box(0.11, 0.045, 0.045, mat(i % 2 ? "#ffffff" : "#a8e0b8", 0.6), i % 2 ? 0.02 : -0.02, 0.18 - i * 0.1, 0.006, g);
+  return g;
+}
 function lunchBoxProp() {
   const g = new THREE.Group();
   box(0.42, 0.2, 0.32, mat("#57b25e", 0.55), 0, 0, 0, g);
@@ -171,6 +178,11 @@ export function createLamaranRoy() {
   P.sofa(rumahRoy, -2.6, -2.2, "#5b9bd5", 0, 3.0);
   seserahanTable(rumahRoy, 2.2, -1.6);
   P.plant(rumahRoy, 4.6, -2.4, 1.2); garland(rumahRoy, 5.6, -3.3, 8);
+  const doorPivot = new THREE.Group(); doorPivot.position.set(-5.6, 0, -3.35); rumahRoy.add(doorPivot);
+  box(1.15, 2.7, 0.1, mat("#fbf7ec", 0.7), 0.57, 1.35, -0.04, doorPivot);
+  box(1.0, 2.55, 0.12, mat("#7a4a30", 0.6), 0.57, 1.28, 0.02, doorPivot);
+  sph(0.06, mat("#d8b040", 0.3, undefined, 1, 0.8), 1.0, 1.25, 0.12, doorPivot, 10);
+  rumahRoy.userData.door = doorPivot;
   scene.add(rumahRoy); sets[1] = rumahRoy;
 
   const kelas = (boardText: string | null) => {
@@ -252,6 +264,8 @@ export function createLamaranRoy() {
   cyl(0.05, 0.09, 0.55, mat("#2e3238", 0.5), 2.3, 1.2, -2.3, kamar, 8);
   mesh(new THREE.ConeGeometry(0.3, 0.34, 16, 1, true), mat("#f6d9a0", 0.6, "#ffca60", 0.9), 2.3, 1.6, -2.3, kamar);
   const lampGlow = glow("#ffd890", 1.6, 0.5); lampGlow.position.set(2.3, 1.55, -2.1); kamar.add(lampGlow);
+  const curtain = box(0.85, 2.3, 0.07, mat("#f2a7c3", 0.85), 2.55, 3.6, -3.28, kamar);
+  kamar.userData.curtain = curtain;
   box(1.5, 1.9, 0.06, mat("#f2d8e4", 0.85), -0.6, 3.9, -3.4, kamar); // poster polos
   sph(0.34, mat("#f6c453", 0.7), -0.6, 4.25, -3.34, kamar, 14).scale.z = 0.25;
   scene.add(kamar); sets[7] = kamar;
@@ -324,7 +338,8 @@ export function createLamaranRoy() {
   const dimasMic = micProp(); hand(dimas, dimasMic, 0, -0.36, 0.05);
   const sintaUmb = umbrellaProp(); hand(sinta, sintaUmb, 0, -0.42, 0.05);
   const ibuTray = trayProp(); ibuTray.rotation.x = 0.95; hand(ibu, ibuTray, -0.1, -0.42, 0.22);
-  const held = [royBox.g, royBouquet, royTray, dimasLunch, dimasMic, sintaUmb, ibuTray];
+  const royPhone = phoneProp(); hand(roy, royPhone, 0, -0.38, 0.07);
+  const held = [royBox.g, royBouquet, royTray, dimasLunch, dimasMic, sintaUmb, ibuTray, royPhone];
 
   // ---------- pose bantu ----------
   const holdBoth = (a: StudioActor, t: number) => {
@@ -410,6 +425,81 @@ export function createLamaranRoy() {
     scooter.kickstand.rotation.x = -1.15;
   };
 
+
+  // ---------- peta menyambung: sekolah -> jalan utama -> persimpangan ->
+  // gerbang komplek -> komplek perumahan (rumah krem genteng cokelat) ----------
+  const peta = new THREE.Group(); peta.visible = false; scene.add(peta);
+  {
+    const grass = mesh(new THREE.PlaneGeometry(70, 46), mat("#69b45e", 0.95), 0, -0.05, -4, peta, false);
+    grass.rotation.x = -Math.PI / 2;
+    const roadM = mat("#565a63", 0.9), walkM = mat("#e2d5b8", 0.92), lineM = mat("#f4ecd2", 0.8);
+    const road = (w: number, d: number, x: number, z: number) => {
+      const r = mesh(new THREE.PlaneGeometry(w, d), roadM, x, 0, z, peta, false); r.rotation.x = -Math.PI / 2;
+      const sw = mesh(new THREE.PlaneGeometry(w + (w > d ? 0 : 1.6), d + (d > w ? 0 : 1.6)), walkM, x, -0.02, z, peta, false);
+      sw.rotation.x = -Math.PI / 2;
+    };
+    road(30, 3.6, -4, 2.7);          // jalan utama dari gerbang sekolah
+    road(3.6, 17, 6, -3.4);          // jalan komplek menyambung di persimpangan T
+    for (let x = -18; x < 4; x += 2.2) box(1.1, 0.02, 0.16, lineM, x, 0.015, 2.7, peta);
+    for (let z = -11; z < 0.5; z += 2.2) box(0.16, 0.02, 1.1, lineM, 6, 0.015, z, peta);
+    // zebra cross di persimpangan
+    for (let i = 0; i < 5; i++) box(0.45, 0.02, 3.0, mat("#ffffff", 0.8), 2.6 + i * 0.75, 0.02, 2.7, peta);
+    // gerbang sekolah di ujung barat jalan utama
+    [-1.9, 1.9].forEach((dz) => {
+      box(0.8, 2.4, 0.8, mat("#eedfbe", 0.85), -13.5, 1.2, 2.7 + dz, peta);
+      box(0.95, 0.2, 0.95, mat("#4a8ac8", 0.6), -13.5, 2.5, 2.7 + dz, peta);
+      sph(0.26, mat("#ffffff", 0.35, "#fff2cc", 0.55), -13.5, 2.95, 2.7 + dz, peta, 14);
+    });
+    // gerbang komplek + pos satpam di mulut jalan komplek
+    [3.9, 8.1].forEach((x) => {
+      box(0.75, 2.3, 0.75, mat("#eedfbe", 0.85), x, 1.15, -0.9, peta);
+      box(0.9, 0.2, 0.9, mat("#4a8ac8", 0.6), x, 2.4, -0.9, peta);
+      sph(0.24, mat("#ffffff", 0.35, "#fff2cc", 0.55), x, 2.82, -0.9, peta, 14);
+    });
+    const pos = new THREE.Group(); pos.position.set(9.3, 0, -0.9); peta.add(pos);
+    box(1.7, 2.2, 1.7, mat("#f3ead2", 0.85), 0, 1.1, 0, pos);
+    box(2.0, 0.14, 2.0, mat("#a96a4a", 0.85), 0, 2.35, 0, pos);
+    box(1.1, 0.9, 0.08, mat("#a8d4ec", 0.15, "#3a6a8a", 0.4), 0, 1.45, 0.87, pos);
+    box(0.7, 1.5, 0.08, mat("#7a4a30", 0.6), -0.35, 0.75, -0.87, pos);
+    // deretan rumah komplek kiri-kanan jalan, variasi warna dinding
+    const wallCols = ["#f0e3c8", "#e8f0e2", "#f6e8d8", "#eef0e4", "#f3e2ee", "#e2ecf6"];
+    [-3.2, -7.4, -11.6].forEach((z, i) => {
+      const h = makeRumah({ wall: wallCols[i % wallCols.length], gateX: 0, seed: i });
+      h.position.set(0.6, 0, z); h.rotation.y = Math.PI / 2; h.scale.setScalar(0.92); peta.add(h);
+      const h2 = makeRumah({ wall: wallCols[(i + 3) % wallCols.length], gateX: 0, seed: i + 2 });
+      h2.position.set(11.4, 0, z - 1.6); h2.rotation.y = -Math.PI / 2; h2.scale.setScalar(0.92); peta.add(h2);
+    });
+    // lampu jalan + pohon bulat + taman kecil
+    [[-8, 0.4], [-1, 5.0], [3.6, -3.4], [8.4, -6.4], [3.6, -9.6]].forEach(([x, z]) => {
+      cyl(0.05, 0.07, 2.9, mat("#2e3238", 0.5), x, 1.45, z, peta, 8);
+      sph(0.18, mat("#ffffff", 0.35, "#fff2cc", 0.6), x, 3.05, z, peta, 12);
+    });
+    [[-10, 6.2], [0, -1.6], [10.5, 4.6], [2.2, -13]].forEach(([x, z], i) => {
+      const t = bubbleTree(1.1, i); t.position.set(x, 0, z); peta.add(t);
+    });
+    box(4.4, 0.25, 2.6, mat("#3f8a45", 0.95), -3.5, 0.12, 7.2, peta);
+    for (let i = 0; i < 16; i++) sph(0.09, mat(["#f2a7c3", "#ffffff", "#e88bb0"][i % 3], 0.7), -5.3 + (i % 8) * 0.52, 0.34, 6.6 + Math.floor(i / 8) * 1.1, peta, 8);
+  }
+  // rute motor 360: waypoint menyambung, heading + lean mengikuti belokan
+  const ROUTE: [number, number][] = [[-11, 2.7], [1.5, 2.7], [4.6, 2.45], [6, 0.9], [6, -2.6], [6, -5.6]];
+  const routePoint = (k: number) => {
+    const segs: number[] = []; let total = 0;
+    for (let i = 1; i < ROUTE.length; i++) {
+      const d = Math.hypot(ROUTE[i][0] - ROUTE[i - 1][0], ROUTE[i][1] - ROUTE[i - 1][1]);
+      segs.push(d); total += d;
+    }
+    let dist = clamp(k) * total;
+    for (let i = 0; i < segs.length; i++) {
+      if (dist <= segs[i] || i === segs.length - 1) {
+        const f = segs[i] ? clamp(dist / segs[i]) : 0;
+        const [x0, z0] = ROUTE[i], [x1, z1] = ROUTE[i + 1];
+        return { x: lerp(x0, x1, f), z: lerp(z0, z1, f), dx: x1 - x0, dz: z1 - z0, dist: clamp(k) * total };
+      }
+      dist -= segs[i];
+    }
+    return { x: 6, z: -5.6, dx: 0, dz: -1, dist: total };
+  };
+
   // kamera dracin: 3 shot per beat, push-in halus, potongan cepat
   type Shot = { pos: V3; look: V3 };
   const CAM: Shot[][] = [
@@ -432,6 +522,7 @@ export function createLamaranRoy() {
     const u = t - beat * 8;
     sekolah.root.visible = beat === 0 || beat === 10;
     scooter.root.visible = false;
+    peta.visible = false;
     lapanganExtra.visible = beat === 10;
     sets.forEach((s, i) => { if (s) s.visible = i === beat; });
     sekolah.update(t);
@@ -467,11 +558,25 @@ export function createLamaranRoy() {
         place(teman, 2.5, -0.7, -0.5, 0, 0.92); teman.face("wow");
         place(guru, -3.6, -2.2, 0.4, 0, 1); guru.face("squint");
         if (u > 1.6 && u < 4.4) talk(roy, t), roy.face("wow"), holdRight(roy, t);
+        if (u > 5.6) {
+          // membungkuk mengambil cincin yang jatuh, lalu memegangnya pas
+          const bk = smooth(clamp((u - 5.6) / 1.1));
+          place(roy, lerp(-0.85, 1.15, bk), lerp(1.2, 2.15, bk), lerp(0.35, 1.1, bk), 0, 0.94);
+          const bend = Math.sin(clamp((u - 6.2) / 1.5) * Math.PI);
+          roy.body.rotation.x = bend * 0.75;
+          roy.arms[0].rotation.set(-0.4 - bend * 0.9, 0, -0.3);
+          roy.elbows[0].rotation.x = -0.2;
+          if (u > 7.1) rollRing.visible = false; // cincin sudah di tangan Roy
+          roy.face(u > 7.1 ? "happy" : "wow");
+        }
         break;
       }
       case 1: { // rumah Roy: Ibu menenangkan
         place(roy, 0.7, -0.3, -0.3, 0, 0.94); roy.face("squint"); mourn(roy, t);
-        walkIn(ibu, -3.4, -0.9, -0.2, u, t, 0.98);
+        const door = sets[1].userData.door as THREE.Group;
+        door.rotation.y = -smooth(clamp(u / 1.6)) * 1.85; // Ibu pegang gagang, pintu terbuka, melangkah masuk tanpa tembus
+        walkIn(ibu, -4.6, -0.9, -0.2, u, t, 0.98);
+        if (u < 2.4) { ibu.arms[1].rotation.set(-1.0, 0, 0.3); ibu.elbows[1].rotation.x = -0.3; }
         if (u >= 2.4) { place(ibu, -0.9, -0.2, 0.35, 0, 0.98); talk(ibu, t); ibuTray.visible = u > 4.5; if (u > 4.5) holdBoth(ibu, t); }
         place(dimas, 2.6, -1.4, -0.5, 0, 0.94); dimas.face("happy");
         break;
@@ -524,8 +629,19 @@ export function createLamaranRoy() {
       }
       case 7: { // kamar: titik sedih
         place(roy, 0.1, -0.5, 0.12, 0, 0.94); mourn(roy, t);
-        royBox.g.visible = true; holdBoth(roy, t); roy.head.rotation.x = 0.45;
-        if (u > 1.6 && u < 5.2) roy.face("squint");
+        if (u < 5.3) {
+          royPhone.visible = true; holdRight(roy, t); // scroll chat di HP, dipegang pas
+          roy.head.rotation.x = 0.4; roy.arms[0].rotation.set(-0.85, 0, -0.35); roy.elbows[0].rotation.x = -0.7;
+          roy.face("squint");
+        } else {
+          // ngintip jendela kamar: tangan di kusen, kepala miring, tirai bergeser
+          place(roy, 2.55, -2.35, Math.PI, 0, 0.94);
+          const cur = sets[7].userData.curtain as THREE.Mesh;
+          cur.position.x = 2.55 + smooth(clamp((u - 5.3) / 1.2)) * 0.62;
+          roy.arms.forEach((m, i) => m.rotation.set(-1.25, 0, (i ? 1 : -1) * 0.45));
+          roy.elbows.forEach((e) => (e.rotation.x = -0.25));
+          roy.head.rotation.set(0.05, 0.3, 0.28); roy.face("normal");
+        }
         break;
       }
       case 8: { // kelas papan 3 langkah
@@ -565,14 +681,37 @@ export function createLamaranRoy() {
           else if (i % 2) cheer(a, t, i); else clap(a, t, i * 1.7);
         });
         royBox.g.visible = true; holdRight(roy, t); roy.face("happy");
-        if (u >= 5.3) {
-          // penutup: Roy + Sinta naik motor biru melintas halaman sekolah,
-          // keluarga melambai; pose duduk mundur pas (lihat poseRiders)
+        if (u >= 2.7) {
+          // penutup rute menyambung 360: gerbang sekolah -> jalan utama ->
+          // persimpangan belok kiri -> gerbang komplek -> berhenti depan
+          // rumah komplek. Heading + lean mengikuti belokan, pose duduk
+          // mundur pas (poseRiders). Teman berjalan belok di trotoar.
           roy.root.visible = false; sinta.root.visible = false;
+          sekolah.root.visible = u < 5.3;
+          lapanganExtra.visible = u < 5.3;
+          peta.visible = u >= 5.3;
           scooter.root.visible = true;
-          const mx = lerp(-5.2, 5.2, smooth(clamp((u - 5.3) / 2.7)));
-          scooter.root.position.set(mx, 0, 2.7);
-          poseRiders(t, mx + 5.2);
+          const k = smooth(clamp((u - 2.7) / 5.1));
+          const rp = routePoint(k);
+          const ahead = routePoint(clamp(k + 0.03));
+          const yaw = Math.atan2(-(ahead.z - rp.z), ahead.x - rp.x);
+          const yawPrev = Math.atan2(-rp.dz, rp.dx);
+          let dyaw = yaw - yawPrev;
+          while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+          while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+          scooter.root.rotation.order = "YXZ";
+          scooter.root.rotation.set(clamp(dyaw * 1.6, -0.32, 0.32), yaw, 0);
+          scooter.root.position.set(rp.x, 0, rp.z);
+          poseRiders(t, rp.dist);
+          if (u >= 5.3) {
+            // teman berjalan 360: lurus lalu belok kanan di trotoar
+            // persimpangan, kepala-badan-kaki searah arah jalan
+            const wk = clamp((u - 5.3) / 2.7);
+            const wx = wk < 0.55 ? lerp(-1.5, 3.4, wk / 0.55) : 3.4;
+            const wz = wk < 0.55 ? 5.1 : lerp(5.1, 1.2, (wk - 0.55) / 0.45);
+            place(teman, wx, wz, wk < 0.55 ? Math.PI / 2 : Math.PI, 0, 0.92);
+            walk(teman, t, 7.5, 0.5); teman.face("happy");
+          }
         }
         break;
       }
@@ -586,8 +725,14 @@ export function createLamaranRoy() {
     const look = new THREE.Vector3(...shot.look);
     const pos = new THREE.Vector3(...shot.pos).sub(look).multiplyScalar(push).add(look);
     pos.x += Math.sin(t * 0.7) * 0.05; pos.y += Math.sin(t * 0.9 + 1) * 0.03;
-    camera.position.copy(pos);
-    camera.lookAt(look);
+    if (beat === 10 && u >= 5.3) {
+      const sp = scooter.root.position;
+      camera.position.set(sp.x + 4.6, 3.1, sp.z + 7.2);
+      camera.lookAt(sp.x, 1.15, sp.z);
+    } else {
+      camera.position.copy(pos);
+      camera.lookAt(look);
+    }
     sun.position.set(pos.x + 7, 13, 10);
   };
 
