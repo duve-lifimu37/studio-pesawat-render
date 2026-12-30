@@ -23,7 +23,11 @@
 // - Orang semua berjalan memenuhi frame: latar, tengah, depan
 //   (foreground lewat dekat kamera), dua arah berlawanan.
 // - Jalur/lane terpisah per arah+kedalaman supaya tidak tembus;
-//   kecepatan, fase langkah, arah pandang beda-beda; jalan
+//   JARAK AMAN (nine 2026-12-30, assets/jarak-aman.ts): satu
+//   lane kecepatan SAMA + slot berjarak tetap >= 1,32 m (tidak
+//   ada menyusul menembus), lane z -2,9/-1,9/1,9/2,9 terpisah
+//   >= 1,0 m dari zona pemeran utama (z -0,9..0,9); fase
+//   langkah dan arah pandang beda-beda; jalan
 //   manusia normal kepala-badan-kaki searah, lengan berayun
 //   berlawanan, lutut menekuk, bobbing halus.
 // - Tokoh utama MENONJOL di tengah arus: diam/berlawanan arah,
@@ -45,41 +49,59 @@ export const PANDUAN_STAGING_PEMBUKA = {
   loop: "kalimat pembuka diulang bermakna baru di penutup + CTA",
 } as const;
 
-export interface OrangKeramaian { c: Character; motif: number; lane: number; arah: 1 | -1; speed: number; offset: number; fase: number }
+export interface OrangKeramaian { c: Character; motif: number; lane: number; arah: 1 | -1; speed: number; offset: number; fase: number; lebar: number }
+
+// Lane keramaian: dua lane belakang + dua lane depan, semua
+// terpisah >= 1,0 m dari zona pemeran utama (z -0,9..0,9)
+// supaya pejalan tidak pernah menembus pemeran. Lane depan
+// hanya untuk wide establishing; saat single pembicara lane
+// depan disembunyikan pemanggil supaya tidak menutup wajah.
+export const LANE_Z_KERAMAIAN = [-2.9, -1.9, 1.9, 2.9];
+const LANE_SKALA = [0.92, 0.97, 1.0, 1.05];
+// Kecepatan SAMA per lane (beda antar lane): orang dalam satu
+// lane tidak pernah menyusul, slot tetap = tidak tembus.
+const LANE_SPEED = [0.62, 0.78, 0.7, 0.86];
 
 /** Keramaian berjalan padat: `jumlah` orang, lane dua arah. */
-export function buatKeramaianBerjalan(scene: THREE.Scene, jumlah = 18, idMulai = 201): OrangKeramaian[] {
+export function buatKeramaianBerjalan(scene: THREE.Scene, jumlah = 32, idMulai = 201): OrangKeramaian[] {
   const pilihan = Array.from({ length: jumlah }, (_, i) => ({
     nama: `keramaian${i}`, id: idMulai + ((i * 13) % 100), motif: ((i * 7) % 65) + 1,
   }));
   // anti-kembar per kelompok 12 (batas varian unik), sisanya geser id
   const cast = pilihCastAntiKembar(pilihan.slice(0, Math.min(12, jumlah)));
+  const perLane = Math.ceil(jumlah / 4);
+  // Lebar wrap diperluas bila perlu supaya slot satu lane
+  // selalu >= 1,35 m (kepala 1,05 m + celah aman).
+  const lebar = Math.max(5.4, (perLane * 1.35) / 2);
   const orang: OrangKeramaian[] = pilihan.map((p, i) => {
     const spec = i < cast.length ? cast[i].spec
       : pilihCastAntiKembar([{ nama: p.nama, id: p.id, motif: p.motif }])[0].spec;
     const c = new Character(spec); scene.add(c.root);
     const lane = i % 4; // 4 kedalaman: belakang..depan
+    const slot = Math.floor(i / 4);
+    const jumlahLane = Math.ceil((jumlah - lane) / 4);
+    const jarakSlot = (lebar * 2) / jumlahLane;
+    if (jarakSlot < 1.32) throw new Error(`JARAK AMAN GAGAL — keramaian lane ${lane} slot ${jarakSlot.toFixed(2)} m < 1,32 m`);
     return {
       c, motif: p.motif, lane,
       arah: (lane % 2 === 0 ? 1 : -1) as 1 | -1,
-      speed: 0.55 + ((i * 37) % 10) * 0.07,
-      offset: ((i * 53) % 17) - 8.5,
+      speed: LANE_SPEED[lane],
+      offset: -lebar + slot * jarakSlot + lane * 0.45,
       fase: i * 1.37,
+      lebar,
     };
   });
   return orang;
 }
 
-const LANE_Z = [-2.6, -1.1, 0.7, 2.6];
-const LANE_SKALA = [0.92, 0.97, 1.0, 1.05];
-
 /** Update keramaian: berjalan dua arah natural, wrap di tepi. */
-export function updateKeramaian(orang: OrangKeramaian[], t: number, lebar = 9.5) {
+export function updateKeramaian(orang: OrangKeramaian[], t: number) {
   for (const o of orang) {
+    const lebar = o.lebar;
     const jarak = ((o.offset + o.arah * t * o.speed + lebar) % (lebar * 2) + lebar * 2) % (lebar * 2) - lebar;
     const step = Math.sin(t * 8 + o.fase);
     const pose: Partial<Pose> = {
-      p: [jarak, Math.abs(Math.sin(t * 8 + o.fase)) * 0.04, LANE_Z[o.lane]],
+      p: [jarak, Math.abs(Math.sin(t * 8 + o.fase)) * 0.04, LANE_Z_KERAMAIAN[o.lane]],
       ry: o.arah > 0 ? Math.PI / 2 : -Math.PI / 2,
       hipY: 0.9,
       lf: [0.15, 0.07 + Math.max(0, step) * 0.13, step * 0.32],

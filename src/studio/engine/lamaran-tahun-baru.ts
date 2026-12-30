@@ -32,6 +32,21 @@
 // Kepala lamaran lebar ~1,0-1,1 m, jadi visibleHeight single
 // MINIMAL 2,2 (lebar frame 1,24 m) supaya wajah utuh; extreme
 // lama 0,85-1,45 memotong sisi wajah dan DILARANG untuk dialog.
+// PERBAIKAN TEMBUS (nine 2026-12-30: "perbaiki bugs tembus
+// antar karakter dilarang tembus antar karakter objek latar
+// semua dilarang tembus"): audit semua adegan + sistem jarak
+// aman assets/jarak-aman.ts. Penyebab lama: barisan penutup
+// jarak 0,7 m (kepala 1,05 m saling masuk), keramaian satu
+// lane kecepatan acak saling menyusul + lane melewati pemeran,
+// tangan Ibu masuk kepala Roy, jaket/tas menelan tangan dan
+// menempel dada, Laras di dalam footprint meja, kasur sempit
+// 1,6 m untuk dua orang, tas menembus rangka kasur, hujan
+// menembus kepala. Sekarang: jarak pusat >= 1,28 m (kasur
+// rapat 1,16 m dinyatakan), keramaian slot tetap lane
+// terpisah, tangan di permukaan bahu/kepala/sisi properti,
+// kasur lebar 2,7 m bantal+selimut, perabot/latar di luar
+// zona aktor, validasiJarakAmanAdegan() THROW sebelum render
+// bila masih ada tembus.
 // EMOSI BARU (nine: "ada saat roy teriak aku cuma mau ayah pulang
 // lalu menangis terseduh seduh"): preset teriakMenahanLukaTersedu
 // di kasur 56-65,6 dtk — diam menahan luka -> TERIAK "Aku cuma
@@ -45,6 +60,7 @@ import { applyMotifBaju } from "./motif-baju";
 import { bubbleTree, makeRumah } from "./motor-rumah";
 import { buatKeramaianBerjalan, updateKeramaian } from "./staging-pembuka";
 import * as P from "./props";
+import { validasiJarakAmanAdegan, validasiPropertiPelukan, validasiTanganKontak } from "./jarak-aman";
 
 export interface TbLine { start: number; dur: number; speaker: string; text: string }
 // dur diisi ulang dari timing suara standar Muse (voices-tahunbaru)
@@ -98,9 +114,9 @@ function lampuLampion(g: THREE.Group) {
   const cols = ["#f2a7c3", "#7ab8e2", "#57b25e", "#f6c453", "#c9a7e8"];
   for (let r = 0; r < 2; r++) for (let i = 0; i <= 16; i++) {
     const x = -8 + i;
-    sph(0.13, mat(cols[i % 5], 0.5, cols[i % 5], 0.55), x, 4.6 + r * 0.9 - Math.sin((i / 16) * Math.PI) * 0.5, -3.4 + r * 2.2, g, 10);
+    sph(0.13, mat(cols[i % 5], 0.5, cols[i % 5], 0.55), x, 4.6 + r * 0.9 - Math.sin((i / 16) * Math.PI) * 0.5, -4.6 + r * 1.6, g, 10);
   }
-  P.streetLamp(g, -5.2, 3.4, true, true); P.streetLamp(g, 5.4, 3.4, true, true);
+  P.streetLamp(g, -6.4, -3.6, true, true); P.streetLamp(g, 6.6, -3.6, true, true);
 }
 function interiorMalam(wall: string) {
   const g = new THREE.Group();
@@ -142,7 +158,7 @@ function tasKecil() {
   box(0.5, 0.1, 0.05, mat("#f6c453", 0.5), 0, 0.44, 0.16, g); // resleting
   return g;
 }
-function mobilSport(g: THREE.Group, x: number, z: number, warna = "#2e6fd8") {
+function mobilSport(g: THREE.Object3D, x: number, z: number, warna = "#2e6fd8") {
   const grp = new THREE.Group(); grp.position.set(x, 0, z); g.add(grp);
   box(2.6, 0.42, 1.15, mat(warna, 0.35), 0, 0.42, 0, grp);
   box(1.35, 0.4, 1.02, mat("#22304a", 0.25), -0.15, 0.8, 0, grp);
@@ -182,35 +198,45 @@ export function createLamaranTahunBaru() {
   const kotaMalam = (teks: string) => {
     const g = new THREE.Group();
     tanahMalam(g); langitMalam(g); lampuLampion(g);
+    // Rumah+pagar+gerbang jauh di latar (pagar z ~ -6,8) supaya
+    // tidak pernah memotong/menembus badan aktor di zona z -1..1.
     const rumah = makeRumah({ wall: "#e8dcc0", gateX: 2.8, seed: 5 });
-    rumah.position.set(-3.4, 0, -8.2); g.add(rumah);
+    rumah.position.set(-3.6, 0, -10.6); g.add(rumah);
     const rumah2 = makeRumah({ wall: "#d8e4ee", gateX: -2.8, seed: 9 });
-    rumah2.position.set(4.2, 0, -8.6); g.add(rumah2);
-    [[-6.6, -3.4, 1.3], [6.8, -3.6, 1.45]].forEach(([x, z, s], i) => {
+    rumah2.position.set(4.4, 0, -11.0); g.add(rumah2);
+    [[-7.4, -4.4, 1.3], [7.6, -4.6, 1.45]].forEach(([x, z, s], i) => {
       const p = bubbleTree(s, i * 3 + 1); p.position.set(x, 0, z); g.add(p);
     });
-    spanduk(g, 0, 3.6, -4.6, teks);
+    spanduk(g, 0, 3.6, -5.4, teks);
     scene.add(g); return g;
   };
   sets[0] = kotaMalam("SELAMAT TAHUN BARU");            // hook keramaian padat
   const ruang = interiorMalam("#e4d4b4"); scene.add(ruang); sets[1] = ruang; // foto diturunkan
-  const foto = fotoKeluarga(ruang, -1.6, 3.7, -3.55);
-  P.sofa(ruang, 1.8, -2.2, "#3a8a8a", 0, 3.0);
-  P.table(ruang, 1.8, -0.9, 1.8, 0.9, 0.8, mat("#8a5a34", 0.7));
+  const foto = fotoKeluarga(ruang, -1.55, 3.25, -3.55);
+  P.sofa(ruang, 1.8, -2.75, "#3a8a8a", 0, 3.0); // sofa+meja di luar footprint aktor
+  P.table(ruang, 1.7, -1.55, 1.8, 0.9, 0.8, mat("#8a5a34", 0.7));
   sets[2] = kotaMalam("PASAR MALAM");                   // usaha warung
-  P.cart(sets[2], -3.2, -1.6, "makanan");
+  P.cart(sets[2], 0.2, -1.5, "makanan"); // gerobak warung di belakang Roy, tidak menembus siapa pun
   sets[3] = kotaMalam("PASAR MALAM");                   // gagal hujan
   const hujan: THREE.Mesh[] = [];
   for (let i = 0; i < 90; i++) { const d = cyl(0.012, 0.012, 0.34, mat("#9ec8e8", 0.3), 0, -10, 0, sets[3], 5); d.castShadow = false; hujan.push(d); }
   sets[4] = kotaMalam("TERMINAL");                      // gagal bus penuh
-  mobilSport(sets[4], 3.4, -2.2, "#57b25e");
+  mobilSport(sets[4], 4.2, -2.8, "#57b25e"); // mobil terminal jauh dari aktor
   const kamar = interiorMalam("#d4e0ea"); scene.add(kamar); sets[5] = kamar; // tas+jaket
   P.bed(kamar, -2.6, -2.0, "#5b9bd5", 0);
   sets[6] = kotaMalam("PATUNGAN WARGA");                // proses
   const sedih = interiorMalam("#e4d4b4"); scene.add(sedih); sets[7] = sedih; // titik sedih: kasur
   fotoKeluarga(sedih, -1.6, 4.3, -3.55);
-  P.bed(sedih, 0, -1.7, "#5b9bd5", 0); // kasur Roy, tepi depan z~-0,4
-  P.sofa(sedih, 3.1, -2.4, "#3a8a8a", 0, 2.2);
+  // Kasur LEBAR 2,7 m untuk Roy+Ibu duduk samping (kasur lama
+  // 1,6 m membuat badan keluar tepi/menembus rangka): rangka,
+  // kasur, selimut, dua bantal terpisah, kepala kasur.
+  box(2.7, 0.45, 2.6, mat("#5c3a20", 0.7), 0, 0.25, -1.75, sedih);
+  box(2.6, 0.22, 2.5, mat("#f4f2ec", 0.8), 0, 0.57, -1.75, sedih);
+  box(2.64, 0.12, 1.5, mat("#5b9bd5", 0.85), 0, 0.68, -1.28, sedih); // selimut bagian kaki
+  box(0.95, 0.18, 0.45, mat("#ffffff", 0.85), -0.66, 0.76, -2.68, sedih); // bantal Roy
+  box(0.95, 0.18, 0.45, mat("#fdf0f4", 0.85), 0.66, 0.76, -2.68, sedih); // bantal Ibu
+  box(2.8, 1.15, 0.12, mat("#5c3a20", 0.7), 0, 0.82, -3.08, sedih); // kepala kasur
+  P.sofa(sedih, 3.6, -2.6, "#3a8a8a", 0, 2.2);
   const lampuKasur = new THREE.PointLight("#ffd9a0", 14, 9, 1.6);
   lampuKasur.position.set(-2.2, 2.6, 0.6); sedih.add(lampuKasur); // cahaya hangat lembut wajah
   const langkah = interiorMalam("#cfe0c8"); scene.add(langkah); sets[8] = langkah;
@@ -246,7 +272,7 @@ export function createLamaranTahunBaru() {
   };
   const [roy, laras, bimo, sinta, ibu, raka, ayah, nenek] = castAnti.map((_, i) => mk(i));
   const all = [roy, laras, bimo, sinta, ibu, raka, ayah, nenek];
-  const keramaian = buatKeramaianBerjalan(scene, 18, 201);
+  const keramaian = buatKeramaianBerjalan(scene, 32, 201); // slot tetap, lane terpisah dari pemeran
 
   const LAYER: Record<string, Pose["layer"]> = {
     roy: "hoodie", laras: "cardigan", bimo: "jaketDenim", sinta: "sweaterVest",
@@ -278,12 +304,14 @@ export function createLamaranTahunBaru() {
       head: [-0.12, Math.sin(t * 3 + fase) * 0.12, 0],
     }, t);
   const pelukJaket = (a: Aktor, x: number, z: number, ry: number, t: number, extra: Partial<Pose> = {}) => {
+    // Tangan menggenggam SISI jaket (x +-0,30), bukan di dalam
+    // kotak jaket; jaket diberi celah kecil dari dada.
     P0(a, x, z, ry, {
-      l: [0.24, 0.12, 0.42], r: [-0.24, 0.12, 0.42],
+      l: [0.3, 0.14, 0.46], r: [-0.3, 0.14, 0.46],
       lean: 0.12, head: [0.24, 0, 0.05], ...extra,
     }, t);
     jaket.visible = true;
-    jaket.scale.setScalar(0.68); jaket.position.set(x + Math.sin(ry) * 0.4, 1.02, z + Math.cos(ry) * 0.4);
+    jaket.scale.setScalar(0.62); jaket.position.set(x + Math.sin(ry) * 0.5, 1.04, z + Math.cos(ry) * 0.5);
     jaket.rotation.y = ry;
   };
   const jalanKe = (a: Aktor, x0: number, x1: number, z: number, u: number, t: number, dur = 2.8) => {
@@ -312,69 +340,69 @@ export function createLamaranTahunBaru() {
   // two-shot vh >= 3,75 dan hanya bila dua wajah utuh masuk.
   interface ShotPembicara { t0: number; t1: number; x: number; hy: number; z: number; vh: [number, number]; yaw: number; siapa: string }
   const KEPALA = 1.99; // hipY 0,9 + 1,09 berdiri
-  const KEPALA_DUDUK = 1.89; // hipY 0,8 kasur + 1,09
+  const KEPALA_DUDUK = 1.93; // hipY 0,84 kasur + 1,09
   const SHOT_PEMBICARA: ShotPembicara[] = [
     // Beat 0 hook keramaian padat: wide singkat Roy di tengah arus,
     // lalu single penuh tiap pembicara keinginan.
     { t0: 0, t1: 1.1, x: 0, hy: 1.75, z: 0, vh: [5.8, 5.4], yaw: 0, siapa: "wide keramaian+Roy diam" },
     { t0: 1.1, t1: 3.9, x: -2.5, hy: KEPALA, z: 0.2, vh: [2.55, 2.38], yaw: 0.32, siapa: "laras bicara hook" },
-    { t0: 3.9, t1: 5.85, x: -3.9, hy: KEPALA, z: -0.9, vh: [2.5, 2.34], yaw: 0.38, siapa: "bimo bicara mobil sport" },
-    { t0: 5.85, t1: 8, x: 3.2, hy: KEPALA, z: -0.7, vh: [2.5, 2.34], yaw: -0.35, siapa: "sinta bicara rumah" },
+    { t0: 3.9, t1: 5.85, x: -4.1, hy: KEPALA, z: -0.9, vh: [2.5, 2.34], yaw: 0.38, siapa: "bimo bicara mobil sport" },
+    { t0: 5.85, t1: 8, x: 3.3, hy: KEPALA, z: -0.7, vh: [2.5, 2.34], yaw: -0.35, siapa: "sinta bicara rumah" },
     // Beat 1 foto diturunkan: Ibu+foto, Ibu, Roy bisik, reaksi Laras, Roy, Ibu.
-    { t0: 8, t1: 9.0, x: -2.05, hy: 2.5, z: -1.4, vh: [3.7, 3.5], yaw: 0.2, siapa: "ibu menurunkan foto" },
-    { t0: 9.0, t1: 9.6, x: -2.6, hy: KEPALA, z: -1.4, vh: [2.5, 2.42], yaw: 0.42, siapa: "ibu reaksi" },
+    { t0: 8, t1: 9.0, x: -2.15, hy: 2.45, z: -3.0, vh: [3.95, 3.8], yaw: 0.2, siapa: "ibu menurunkan foto" },
+    { t0: 9.0, t1: 9.6, x: -2.75, hy: KEPALA, z: -3.05, vh: [2.5, 2.42], yaw: 0.42, siapa: "ibu reaksi" },
     { t0: 9.6, t1: 12.2, x: 0.4, hy: KEPALA, z: 0.3, vh: [2.5, 2.3], yaw: -0.18, siapa: "roy bicara mau ayah" },
     { t0: 12.2, t1: 13.5, x: 2.7, hy: KEPALA, z: -0.6, vh: [2.45, 2.34], yaw: -0.38, siapa: "laras reaksi sedih" },
     { t0: 13.5, t1: 14.7, x: 0.4, hy: KEPALA, z: 0.3, vh: [2.34, 2.26], yaw: -0.15, siapa: "roy punch-in bisik" },
-    { t0: 14.7, t1: 16, x: -2.6, hy: KEPALA, z: -1.4, vh: [2.45, 2.34], yaw: 0.42, siapa: "ibu reaksi luluh" },
+    { t0: 14.7, t1: 16, x: -2.75, hy: KEPALA, z: -3.05, vh: [2.45, 2.34], yaw: 0.42, siapa: "ibu reaksi luluh" },
     // Beat 2 mentor Ibu -> Roy nabung.
-    { t0: 16, t1: 20.0, x: -2.4, hy: KEPALA, z: -0.6, vh: [2.55, 2.38], yaw: 0.38, siapa: "ibu bicara mentor" },
-    { t0: 20.0, t1: 23.3, x: 0.2, hy: KEPALA, z: 0.5, vh: [2.5, 2.32], yaw: -0.18, siapa: "roy bicara nabung" },
-    { t0: 23.3, t1: 24, x: 2.6, hy: KEPALA, z: -0.4, vh: [2.45, 2.38], yaw: -0.38, siapa: "laras reaksi senang" },
+    { t0: 16, t1: 20.0, x: -2.5, hy: KEPALA, z: -0.5, vh: [2.55, 2.38], yaw: 0.38, siapa: "ibu bicara mentor" },
+    { t0: 20.0, t1: 23.3, x: 0.2, hy: KEPALA, z: 0.55, vh: [2.5, 2.32], yaw: -0.18, siapa: "roy bicara nabung" },
+    { t0: 23.3, t1: 24, x: 2.7, hy: KEPALA, z: -0.4, vh: [2.45, 2.38], yaw: -0.38, siapa: "laras reaksi senang" },
     // Beat 3 hujan: Laras bicara, Roy gugup, Bimo reaksi, Roy.
-    { t0: 24, t1: 27.9, x: -1.7, hy: KEPALA, z: 0.2, vh: [2.55, 2.38], yaw: 0.28, siapa: "laras bicara hujan" },
-    { t0: 27.9, t1: 29.4, x: 0.7, hy: KEPALA, z: 0.6, vh: [2.5, 2.36], yaw: -0.2, siapa: "roy reaksi gugup tabungan" },
-    { t0: 29.4, t1: 30.8, x: 3.2, hy: KEPALA, z: -0.7, vh: [2.45, 2.34], yaw: -0.38, siapa: "bimo reaksi sedih" },
-    { t0: 30.8, t1: 32, x: 0.7, hy: KEPALA, z: 0.6, vh: [2.42, 2.32], yaw: -0.2, siapa: "roy emosi hujan" },
+    { t0: 24, t1: 27.9, x: -1.9, hy: KEPALA, z: 0.1, vh: [2.55, 2.38], yaw: 0.28, siapa: "laras bicara hujan" },
+    { t0: 27.9, t1: 29.4, x: 0.8, hy: KEPALA, z: 0.65, vh: [2.5, 2.36], yaw: -0.2, siapa: "roy reaksi gugup tabungan" },
+    { t0: 29.4, t1: 30.8, x: 3.3, hy: KEPALA, z: -0.7, vh: [2.45, 2.34], yaw: -0.38, siapa: "bimo reaksi sedih" },
+    { t0: 30.8, t1: 32, x: 0.8, hy: KEPALA, z: 0.65, vh: [2.42, 2.32], yaw: -0.2, siapa: "roy emosi hujan" },
     // Beat 4 terminal: Bimo bicara, Roy sedih, Sinta reaksi, Roy.
-    { t0: 32, t1: 35.7, x: -2.2, hy: KEPALA, z: 0.1, vh: [2.55, 2.38], yaw: 0.32, siapa: "bimo bicara bus penuh" },
+    { t0: 32, t1: 35.7, x: -2.4, hy: KEPALA, z: 0, vh: [2.55, 2.38], yaw: 0.32, siapa: "bimo bicara bus penuh" },
     { t0: 35.7, t1: 37.2, x: 0.3, hy: KEPALA, z: 0.7, vh: [2.45, 2.3], yaw: -0.1, siapa: "roy reaksi sedih dalam" },
-    { t0: 37.2, t1: 38.6, x: 2.7, hy: KEPALA, z: -0.5, vh: [2.45, 2.34], yaw: -0.38, siapa: "sinta reaksi sedih" },
+    { t0: 37.2, t1: 38.6, x: 2.9, hy: KEPALA, z: -0.6, vh: [2.45, 2.34], yaw: -0.38, siapa: "sinta reaksi sedih" },
     { t0: 38.6, t1: 40, x: 0.3, hy: KEPALA, z: 0.7, vh: [2.38, 2.28], yaw: -0.1, siapa: "roy punch-in sedih" },
     // Beat 5 kamar: Roy bicara + bisik peluk jaket, wajah penuh.
     { t0: 40, t1: 44.4, x: -0.5, hy: KEPALA, z: 0.4, vh: [2.55, 2.38], yaw: 0.18, siapa: "roy bicara nomor ayah" },
     { t0: 44.4, t1: 48, x: -0.5, hy: KEPALA, z: 0.4, vh: [2.4, 2.26], yaw: 0.15, siapa: "roy bisik peluk jaket" },
     // Beat 6 patungan: Laras bicara, reaksi Roy, Ibu, Bimo.
-    { t0: 48, t1: 51.9, x: -1.8, hy: KEPALA, z: 0.2, vh: [2.55, 2.38], yaw: 0.28, siapa: "laras bicara patungan" },
-    { t0: 51.9, t1: 53.3, x: 0.5, hy: KEPALA, z: 0.6, vh: [2.45, 2.34], yaw: -0.14, siapa: "roy reaksi sorak" },
-    { t0: 53.3, t1: 54.7, x: 4.1, hy: KEPALA, z: 0.4, vh: [2.45, 2.34], yaw: -0.45, siapa: "ibu reaksi senang" },
-    { t0: 54.7, t1: 56, x: 2.7, hy: KEPALA, z: -0.5, vh: [2.45, 2.34], yaw: -0.38, siapa: "bimo reaksi sorak" },
+    { t0: 48, t1: 51.9, x: -2.0, hy: KEPALA, z: 0.1, vh: [2.55, 2.38], yaw: 0.28, siapa: "laras bicara patungan" },
+    { t0: 51.9, t1: 53.3, x: 0.6, hy: KEPALA, z: 0.65, vh: [2.45, 2.34], yaw: -0.14, siapa: "roy reaksi sorak" },
+    { t0: 53.3, t1: 54.7, x: 4.5, hy: KEPALA, z: 0.3, vh: [2.45, 2.34], yaw: -0.45, siapa: "ibu reaksi senang" },
+    { t0: 54.7, t1: 56, x: 2.9, hy: KEPALA, z: -0.6, vh: [2.45, 2.34], yaw: -0.38, siapa: "bimo reaksi sorak" },
     // Beat 7 kasur (diperpanjang s/d 65,6): two-shot dua wajah utuh
     // -> Roy TERIAK punch-in -> Roy tersedu -> Ibu reaksi+bicara
     // penuh mengelus -> two-shot dipeluk dua wajah utuh.
-    { t0: 56, t1: 56.6, x: 0, hy: KEPALA_DUDUK, z: -0.42, vh: [3.95, 3.85], yaw: 0, siapa: "two-shot roy+ibu kasur" },
-    { t0: 56.6, t1: 58.95, x: -0.5, hy: KEPALA_DUDUK, z: -0.42, vh: [2.62, 2.24], yaw: 0.08, siapa: "roy TERIAK mau ayah pulang" },
-    { t0: 58.95, t1: 60.4, x: -0.5, hy: KEPALA_DUDUK, z: -0.42, vh: [2.34, 2.24], yaw: 0.06, siapa: "roy runtuh tersedu-sedu" },
-    { t0: 60.4, t1: 63.2, x: 0.5, hy: KEPALA_DUDUK, z: -0.42, vh: [2.5, 2.32], yaw: -0.12, siapa: "ibu reaksi+bicara mengelus" },
-    { t0: 63.2, t1: 65.6, x: 0, hy: KEPALA_DUDUK, z: -0.42, vh: [3.85, 3.65], yaw: 0, siapa: "two-shot ibu memeluk roy" },
+    { t0: 56, t1: 56.6, x: 0, hy: KEPALA_DUDUK, z: -0.42, vh: [4.2, 4.05], yaw: 0, siapa: "two-shot roy+ibu kasur" },
+    { t0: 56.6, t1: 58.95, x: -0.58, hy: KEPALA_DUDUK, z: -0.42, vh: [2.62, 2.24], yaw: 0.08, siapa: "roy TERIAK mau ayah pulang" },
+    { t0: 58.95, t1: 60.4, x: -0.58, hy: KEPALA_DUDUK, z: -0.42, vh: [2.34, 2.24], yaw: 0.06, siapa: "roy runtuh tersedu-sedu" },
+    { t0: 60.4, t1: 63.2, x: 0.58, hy: KEPALA_DUDUK, z: -0.42, vh: [2.5, 2.32], yaw: -0.12, siapa: "ibu reaksi+bicara mengelus" },
+    { t0: 63.2, t1: 65.6, x: 0, hy: KEPALA_DUDUK, z: -0.42, vh: [4.2, 4.05], yaw: 0, siapa: "two-shot ibu memeluk roy" },
     // Beat 8 papan langkah: Ibu bicara penuh, reaksi Roy, Laras.
-    { t0: 65.6, t1: 69.3, x: -2.7, hy: KEPALA, z: -0.9, vh: [2.55, 2.38], yaw: 0.35, siapa: "ibu bicara sabar usaha doa" },
-    { t0: 69.3, t1: 70.7, x: 0.9, hy: KEPALA, z: 0.1, vh: [2.45, 2.34], yaw: -0.14, siapa: "roy reaksi bangkit" },
-    { t0: 70.7, t1: 72, x: 2.8, hy: KEPALA, z: -0.6, vh: [2.45, 2.34], yaw: -0.38, siapa: "laras reaksi senang" },
+    { t0: 65.6, t1: 69.3, x: -2.8, hy: KEPALA, z: -0.8, vh: [2.55, 2.38], yaw: 0.35, siapa: "ibu bicara sabar usaha doa" },
+    { t0: 69.3, t1: 70.7, x: 1.0, hy: KEPALA, z: 0, vh: [2.45, 2.34], yaw: -0.14, siapa: "roy reaksi bangkit" },
+    { t0: 70.7, t1: 72, x: 3.0, hy: KEPALA, z: -0.7, vh: [2.45, 2.34], yaw: -0.38, siapa: "laras reaksi senang" },
     // Beat 9 payoff: Ibu reaksi, Roy menunggu, Ayah masuk tracking
     // (x dihitung khusus mengikuti jalan Ayah), Ayah bicara penuh,
     // Roy kaget.
-    { t0: 72, t1: 73.4, x: -2.6, hy: KEPALA, z: -0.4, vh: [2.5, 2.38], yaw: 0.38, siapa: "ibu reaksi menanti" },
-    { t0: 73.4, t1: 75.4, x: 0.1, hy: KEPALA, z: 0.7, vh: [2.45, 2.3], yaw: 0.04, siapa: "roy menanti peluk jaket" },
-    { t0: 75.4, t1: 77.6, x: 3.4, hy: KEPALA, z: 0.5, vh: [2.75, 2.5], yaw: -0.3, siapa: "ayah masuk tracking" },
-    { t0: 77.6, t1: 79.7, x: 1.7, hy: KEPALA, z: 0.5, vh: [2.5, 2.32], yaw: -0.35, siapa: "ayah bicara pulang" },
-    { t0: 79.7, t1: 81.8, x: 0, hy: KEPALA, z: 0.5, vh: [2.45, 2.3], yaw: 0.02, siapa: "roy kaget+sorak" },
+    { t0: 72, t1: 73.4, x: -2.8, hy: KEPALA, z: -0.5, vh: [2.5, 2.38], yaw: 0.38, siapa: "ibu reaksi menanti" },
+    { t0: 73.4, t1: 75.4, x: 0, hy: KEPALA, z: 0.65, vh: [2.45, 2.3], yaw: 0.04, siapa: "roy menanti peluk jaket" },
+    { t0: 75.4, t1: 77.6, x: 3.6, hy: KEPALA, z: 0.45, vh: [2.75, 2.5], yaw: -0.3, siapa: "ayah masuk tracking" },
+    { t0: 77.6, t1: 79.7, x: 1.85, hy: KEPALA, z: 0.45, vh: [2.5, 2.32], yaw: -0.35, siapa: "ayah bicara pulang" },
+    { t0: 79.7, t1: 81.8, x: 0, hy: KEPALA, z: 0.65, vh: [2.45, 2.3], yaw: 0.02, siapa: "roy kaget+sorak" },
     // Beat 10 penutup: Roy bicara, Ayah+Ibu reaksi, Laras CTA,
     // wide kelompok akhir semua wajah utuh (loop).
-    { t0: 81.8, t1: 84.5, x: 0, hy: KEPALA, z: 0.5, vh: [2.5, 2.34], yaw: 0.02, siapa: "roy bicara hadiah terbaik" },
-    { t0: 84.5, t1: 85.0, x: 0.7, hy: KEPALA, z: 0.15, vh: [2.5, 2.44], yaw: -0.05, siapa: "ayah reaksi haru" },
-    { t0: 85.0, t1: 87.2, x: -0.7, hy: KEPALA, z: 0.5, vh: [2.5, 2.36], yaw: 0.1, siapa: "laras bicara CTA" },
-    { t0: 87.2, t1: 88.01, x: 0, hy: 1.8, z: 0.1, vh: [9.0, 8.7], yaw: 0, siapa: "wide kelompok penutup" },
+    { t0: 81.8, t1: 84.5, x: 0, hy: KEPALA, z: 0.45, vh: [2.5, 2.34], yaw: 0.02, siapa: "roy bicara hadiah terbaik" },
+    { t0: 84.5, t1: 85.0, x: 1.18, hy: KEPALA, z: -0.4, vh: [2.5, 2.44], yaw: -0.05, siapa: "ayah reaksi haru" },
+    { t0: 85.0, t1: 87.2, x: -1.18, hy: KEPALA, z: -0.4, vh: [2.5, 2.36], yaw: 0.1, siapa: "laras bicara CTA" },
+    { t0: 87.2, t1: 88.01, x: 0, hy: 1.75, z: 0, vh: [13.6, 13.2], yaw: 0, siapa: "wide kelompok penutup" },
   ];
 
   const update = (t: number) => {
@@ -410,9 +438,9 @@ export function createLamaranTahunBaru() {
       case 0: { // HOOK keramaian padat + premis + kontras keinginan
         if (t < 1.1) updateKeramaian(keramaian, t); else keramaianBelakang(keramaian, t);
         talk(laras, -2.5, 0.2, 0.45, t, { mouth: "grin" });
-        if (u > 3.4) cheer(bimo, -3.9, -0.9, 0.55, t, 1); else P0(bimo, -3.9, -0.9, 0.55, { ekspresi: "sombong" }, t); // Bimo sombong mau mobil sport
-        if (u > 5.2) cheer(sinta, 3.2, -0.7, -0.5, t, 2); else P0(sinta, 3.2, -0.7, -0.5, { ekspresi: "kaget" }, t); // Sinta kaget
-        cheer(raka, 4.4, 0.6, -0.6, t, 3);
+        if (u > 3.4) cheer(bimo, -4.1, -0.9, 0.55, t, 1); else P0(bimo, -4.1, -0.9, 0.55, { ekspresi: "sombong" }, t); // Bimo sombong mau mobil sport
+        if (u > 5.2) cheer(sinta, 3.3, -0.7, -0.5, t, 2); else P0(sinta, 3.3, -0.7, -0.5, { ekspresi: "kaget" }, t); // Sinta kaget
+        cheer(raka, 4.7, 0.5, -0.6, t, 3);
         // Roy di tengah arus, diam terpisah — kontras emosi
         P0(roy, 0, 0.9, 0.08, {
           ekspresi: u > 6.8 ? "sedih" : undefined, mouth: u > 6.8 ? "flat" : "smile", emosi: u > 6.8 ? "takutDitinggal" : undefined,
@@ -424,9 +452,11 @@ export function createLamaranTahunBaru() {
       }
       case 1: { // pemicu kecil: Ibu menurunkan foto, Roy membeku; bisik mau Ayah
         const turun = smooth(clamp((u - 0.6) / 2.2));
-        foto.position.y = lerp(3.7, 2.8, turun);
+        foto.position.y = lerp(3.25, 2.72, turun);
         foto.rotation.z = turun * 0.06;
-        talk(ibu, -2.6, -1.4, 0.6, t, { mouth: "smile", l: [0.45, 0.75, -0.2], r: [-0.45, 0.75, -0.2] });
+        // Ibu berdiri di samping foto, tangan kiri memegang tepi
+        // bingkai (permukaan), badan tidak masuk dinding/foto.
+        P0(ibu, -2.75, -3.05, 0.35, { mouth: "smile", talk: 0, l: [0.62, 1.42, -0.28], r: [-0.44, 0.08, 0.14], head: [0.08, 0.25, 0] }, t);
         if (u < 1.6) P0(roy, 0.4, 0.3, -0.35, { // membeku menatap foto
           mouth: "flat", alis: "sedih", emosi: "takutDitinggal", head: [0.1, -0.3, 0.05],
           l: [0.34, 0.3, 0.24], r: [-0.44, -0.02, 0.08],
@@ -436,54 +466,56 @@ export function createLamaranTahunBaru() {
         break;
       }
       case 2: { // mentor Ibu + usaha warung
-        if (t < 20.0) talk(ibu, -2.4, -0.6, 0.55, t);
-        else P0(ibu, -2.4, -0.6, 0.55, { mouth: "grin", alis: "senang" }, t);
-        P0(roy, 0.2, 0.5, -0.25, { // melayani warung, tekad nabung
+        if (t < 20.0) talk(ibu, -2.5, -0.5, 0.55, t);
+        else P0(ibu, -2.5, -0.5, 0.55, { mouth: "grin", alis: "senang" }, t);
+        P0(roy, 0.2, 0.55, -0.25, { // melayani warung (gerobak di belakang), tekad nabung
           alis: "marah", hidung: "kembang", mouth: t >= 20.2 && t < 23.2 ? "open" : "grin",
           talk: t >= 20.2 && t < 23.2 ? 1 : 0, lean: 0.14,
           r: [-0.35 + Math.sin(t * 4.5) * 0.16, 0.42, 0.42], l: [0.3, 0.2, 0.44],
           head: [0.16, -0.1, 0],
         }, t);
-        P0(laras, 2.6, -0.4, -0.55, { mouth: "grin" }, t);
-        P0(nenek, -4.2, 0.9, 0.7, { mouth: "smile" }, t);
+        P0(laras, 2.7, -0.4, -0.55, { mouth: "grin" }, t);
+        P0(nenek, -4.3, 0.7, 0.7, { mouth: "smile" }, t);
         break;
       }
       case 3: { // gagal 1 hujan, tabungan dilindungi
         hujan.forEach((d, i) => {
           const fall = ((t * 2.6 + i * 0.37) % 1);
-          d.position.set(-5.5 + (i * 53 % 110) / 10, 5.6 - fall * 5.6, -2.5 + (i * 29 % 60) / 10);
+          // Hujan hanya di latar belakang aktor (z -3,4..-1,7)
+          // supaya tetes tidak menembus kepala/badan pemeran.
+          d.position.set(-5.5 + (i * 53 % 110) / 10, 5.6 - fall * 5.6, -3.4 + (i * 29 % 18) / 10);
           d.rotation.z = 0.18;
         });
-        talk(laras, -1.7, 0.2, 0.4, t, { mouth: "o", alis: "kaget" });
-        P0(roy, 0.7, 0.6, -0.3, {
+        talk(laras, -1.9, 0.1, 0.4, t, { mouth: "o", alis: "kaget" });
+        P0(roy, 0.8, 0.65, -0.3, {
           ekspresi: "gugupBerkeringat", mouth: "o", alis: "kaget", lean: 0.24,
-          l: [0.26, 0.34, 0.44], r: [-0.26, 0.34, 0.44], head: [0.3, 0.1, 0],
+          l: [0.34, 0.28, 0.55], r: [-0.34, 0.28, 0.55], head: [0.3, 0.1, 0], // telapak di atas tas
         }, t);
-        tas.visible = true; tas.position.set(0.7, 0.72, 1.08); tas.rotation.y = -0.3;
-        P0(bimo, 3.2, -0.7, -0.55, { mouth: "flat", alis: "sedih" }, t);
+        tas.visible = true; tas.position.set(0.8, 0.58, 1.32); tas.rotation.y = -0.3; // celah dari dada, tangan di permukaan atas
+        P0(bimo, 3.3, -0.7, -0.55, { mouth: "flat", alis: "sedih" }, t);
         break;
       }
       case 4: { // gagal 2 terminal bus penuh, keramaian padat lagi
-        keramaianBelakang(keramaian.slice(0, 12), t);
-        talk(bimo, -2.2, 0.1, 0.45, t, { mouth: "flat", alis: "sedih" });
+        keramaianBelakang(keramaian, t);
+        talk(bimo, -2.4, 0, 0.45, t, { mouth: "flat", alis: "sedih" });
         P0(roy, 0.3, 0.7, -0.15, { mouth: "flat", emosi: "sedihDalam", head: [0.26, 0, 0.05], lean: 0.12 }, t);
-        P0(sinta, 2.7, -0.5, -0.55, { mouth: "flat", alis: "sedih" }, t);
+        P0(sinta, 2.9, -0.6, -0.55, { mouth: "flat", alis: "sedih" }, t);
         break;
       }
       case 5: { // gagal 3 kamar: tas tersembunyi + jaket ayah, HP mati
         talk(roy, -0.5, 0.4, 0.25, t, { mouth: "flat", emosi: "takutDitinggal", hold: "phone", r: [-0.3, 0.45, 0.36], head: [0.24, 0.08, 0.05] });
-        tas.visible = true; tas.position.set(-2.6, 0.12, -0.7);
+        tas.visible = true; tas.position.set(-2.6, 0.02, -0.15); // di lantai depan kasur, celah dari rangka
         if (u > 4.4) pelukJaket(roy, -0.5, 0.4, 0.25, t, { mouth: "flat", emosi: "takutDitinggal", talk: t >= 44.6 && t < 48 ? 1 : 0, tear: t > 46.2 });
-        P0(laras, 2.6, -0.6, -0.55, { mouth: "flat", alis: "sedih" }, t);
+        P0(laras, 2.8, -0.7, -0.55, { mouth: "flat", alis: "sedih" }, t);
         break;
       }
       case 6: { // proses patungan + telepon terminal
-        talk(laras, -1.8, 0.2, 0.4, t, { ekspresi: "jatuhCinta", mouth: "grin", hold: "phone", r: [-0.34, 0.62, 0.3] });
-        cheer(roy, 0.5, 0.6, -0.2, t, 0.6);
-        cheer(bimo, 2.7, -0.5, -0.55, t, 1.4);
-        cheer(sinta, -3.8, -0.9, 0.6, t, 2.2);
-        P0(ibu, 4.1, 0.4, -0.65, { mouth: "grin" }, t);
-        P0(nenek, -0.6, 1.6, 0.1, { mouth: "grin" }, t);
+        talk(laras, -2.0, 0.1, 0.4, t, { ekspresi: "jatuhCinta", mouth: "grin", hold: "phone", r: [-0.34, 0.62, 0.3] });
+        cheer(roy, 0.6, 0.65, -0.2, t, 0.6);
+        cheer(bimo, 2.9, -0.6, -0.55, t, 1.4);
+        cheer(sinta, -4.0, -0.9, 0.6, t, 2.2);
+        P0(ibu, 4.5, 0.3, -0.65, { mouth: "grin" }, t);
+        P0(nenek, 1.8, 1.5, 0.1, { mouth: "grin" }, t);
         break;
       }
       case 7: { // TITIK SEDIH: preset teriakMenahanLukaTersedu.
@@ -497,10 +529,10 @@ export function createLamaranTahunBaru() {
         const fase = t < 56.6 ? "diam" : t < 58.92 ? "teriak" : t < 60.4 ? "tersedu" : "dipeluk";
         const isak = fase === "tersedu" ? Math.abs(Math.sin(t * 5.6)) : fase === "dipeluk" ? Math.abs(Math.sin(t * 5.6)) * Math.max(0, 1 - (t - 60.4) / 2.4) : 0;
         const gemetar = fase === "teriak" ? Math.sin(t * 29) * 0.013 : Math.sin(t * 21) * 0.007;
-        P0(roy, -0.5, -0.42, 0.1, {
-          p: [-0.5 + gemetar, isak * 0.035, -0.42], hipY: 0.8 + isak * 0.028, // bahu/badan naik-turun tersedu
-          lf: [0.17, 0.07, 0.46], rf: [-0.17, 0.07, 0.46],
-          l: [0.22, 0.16 + isak * 0.03, 0.42], r: [-0.22, 0.16 + isak * 0.03, 0.42], // peluk jaket erat
+        P0(roy, -0.58, -0.42, 0.1, {
+          p: [-0.58 + gemetar, isak * 0.035, -0.42], hipY: 0.84 + isak * 0.028, // duduk di atas kasur lebar, bahu naik-turun tersedu
+          lf: [0.17, 0.07, 0.48], rf: [-0.17, 0.07, 0.48],
+          l: [0.3, 0.16 + isak * 0.03, 0.46], r: [-0.3, 0.16 + isak * 0.03, 0.46], // genggam sisi jaket, bukan masuk jaket
           lean: fase === "teriak" ? 0.05 : 0.22,
           ekspresi: fase === "diam" ? "sedih" : undefined, // manual: ekspresi menangis menimpa alis marah+mulut teriak
           mouth: fase === "teriak" ? "open" : fase === "tersedu" ? "o" : "flat",
@@ -512,13 +544,15 @@ export function createLamaranTahunBaru() {
           head: fase === "teriak" ? [-0.1 + Math.sin(t * 13) * 0.03, Math.sin(t * 9) * 0.05, 0.03]
             : [0.36 + isak * 0.07, Math.sin(t * 0.7) * 0.05, 0.07], // menunduk tersedu
         }, t);
-        jaket.visible = true; jaket.scale.setScalar(0.66);
-        jaket.position.set(-0.45 + gemetar, 1.04 + isak * 0.03, 0.02); jaket.rotation.y = 0.1;
+        jaket.visible = true; jaket.scale.setScalar(0.62);
+        jaket.position.set(-0.53 + gemetar, 1.06 + isak * 0.03, 0.08); jaket.rotation.y = 0.1; // celah kecil dari dada Roy
         // Ibu: kaget saat Roy teriak, lalu luluh memeluk mengelus.
-        const elus = Math.sin(t * 2.6) * 0.05;
-        P0(ibu, 0.5, -0.42, -0.16, {
-          hipY: 0.8, lf: [0.17, 0.07, 0.46], rf: [-0.17, 0.07, 0.46],
-          r: [-0.86, 0.94 + elus, 0.12], l: [0.34, 0.14, 0.36], // tangan kanan mengelus kepala Roy
+        const elus = Math.sin(t * 2.6) * 0.035;
+        P0(ibu, 0.58, -0.42, -0.16, {
+          hipY: 0.84, lf: [0.17, 0.07, 0.48], rf: [-0.17, 0.07, 0.48],
+          // Tangan kanan mengelus PERMUKAAN sisi kepala/bahu Roy
+          // (target lama -0,86 masuk ke dalam kepala Roy).
+          r: [-0.6 + elus * 0.5, 1.02 + elus, 0.2], l: [0.34, 0.14, 0.36],
           lean: 0.14,
           mouth: t >= 60.5 ? "open" : fase === "teriak" ? "o" : "flat",
           talk: t >= 60.5 && t < 65.5 ? 1 : 0,
@@ -527,42 +561,47 @@ export function createLamaranTahunBaru() {
           emosi: "sedihDalam", tear: t > 59.2,
           head: [0.2, -0.3, -0.06],
         }, t);
-        P0(laras, 2.9, -1.1, -0.55, { mouth: "flat", emosi: "sedihDalam", alis: "sedih" }, t);
+        P0(laras, 3.1, -1.2, -0.55, { mouth: "flat", emosi: "sedihDalam", alis: "sedih" }, t);
         break;
       }
       case 8: { // papan 3 langkah mentor Ibu (65,6-72)
-        if (t < 69.3) P0(ibu, -2.7, -0.9, 0.5, {
+        if (t < 69.3) P0(ibu, -2.8, -0.8, 0.5, {
           talk: t >= 65.8 ? 1 : 0, mouth: "open", alis: "senang",
           l: [0.62, 0.78, -0.15], r: [-0.42, 0.02, 0.12], head: [0, 0.35, 0],
         }, t);
-        else P0(ibu, -2.7, -0.9, 0.5, { mouth: "grin", alis: "senang" }, t);
-        if (t < 69.3) pelukJaket(roy, 0.9, 0.1, -0.3, t, { mouth: "flat", emosi: "sedihDalam" });
-        else cheer(roy, 0.9, 0.1, -0.2, t, 0.5);
-        P0(laras, 2.8, -0.6, -0.55, { mouth: "grin" }, t);
+        else P0(ibu, -2.8, -0.8, 0.5, { mouth: "grin", alis: "senang" }, t);
+        if (t < 69.3) pelukJaket(roy, 1.0, 0, -0.3, t, { mouth: "flat", emosi: "sedihDalam" });
+        else cheer(roy, 1.0, 0, -0.2, t, 0.5);
+        P0(laras, 3.0, -0.7, -0.55, { mouth: "grin" }, t);
         break;
       }
       case 9: { // payoff jam 12: Ayah pulang di gerbang, peluk
-        keramaianBelakang(keramaian.slice(0, 10), t);
-        cheer(ibu, -2.6, -0.4, 0.55, t, 0.9);
-        if (u < 4.2) pelukJaket(roy, 0.1, 0.7, 0.05, t, { mouth: "flat", emosi: "takutDitinggal", tear: true });
-        else if (u < 5.4) P0(roy, 0.1, 0.7, 0.05, { mouth: "o", alis: "kaget", head: [-0.15, 0, 0] }, t);
-        else cheer(roy, 0.1, 0.7, 0.05, t, 0.4);
-        if (u > 3.4) jalanKe(ayah, 5.2, 1.7, 0.5, u - 3.4, t, 2.2);
-        if (u > 5.6) P0(ayah, 1.7, 0.5, -0.5, { // tiba + bicara + peluk Roy
+        keramaianBelakang(keramaian, t);
+        cheer(ibu, -2.8, -0.5, 0.55, t, 0.9);
+        if (u < 4.2) pelukJaket(roy, 0, 0.65, 0.05, t, { mouth: "flat", emosi: "takutDitinggal", tear: true });
+        else if (u < 5.4) P0(roy, 0, 0.65, 0.05, { mouth: "o", alis: "kaget", head: [-0.15, 0, 0] }, t);
+        else cheer(roy, 0, 0.65, 0.05, t, 0.4);
+        // Ayah masuk lewat gerbang latar, berhenti 1,85 m dari Roy
+        // (pelukan gestur tangan terbuka, kepala/badan tidak masuk).
+        if (u > 3.4) jalanKe(ayah, 5.4, 1.85, 0.45, u - 3.4, t, 2.2);
+        if (u > 5.6) P0(ayah, 1.85, 0.45, -0.45, { // tiba + bicara + tangan terbuka ke Roy
           mouth: t < 79.7 ? "open" : "grin", talk: t >= 77.6 && t < 79.7 ? 1 : 0,
-          emosi: "bahagiaHaru", lean: 0.16,
-          l: [0.55, 0.42, 0.34], r: [-0.2, 0.42, 0.42], head: [0.14, -0.2, 0],
+          emosi: "bahagiaHaru", lean: 0.12,
+          l: [0.5, 0.4, 0.3], r: [-0.25, 0.4, 0.45], head: [0.14, -0.2, 0],
         }, t);
-        P0(laras, -3.9, 0.7, 0.65, { ekspresi: "maluMerona", p: [-3.9, Math.abs(Math.sin(t * 6 + 1.2)) * 0.1, 0.7], l: [0.5, 0.7, 0.2], r: [-0.5, 0.7, 0.2] }, t);
-        cheer(bimo, 3.6, -1.0, -0.6, t, 2.0);
-        cheer(sinta, -1.4, -1.6, 0.3, t, 2.8);
+        P0(laras, -4.4, 0.1, 0.65, { ekspresi: "maluMerona", p: [-4.4, Math.abs(Math.sin(t * 6 + 1.2)) * 0.1, 0.1], l: [0.5, 0.7, 0.2], r: [-0.5, 0.7, 0.2] }, t);
+        cheer(bimo, 4.2, -1.1, -0.6, t, 2.0);
+        cheer(sinta, -1.3, -1.9, 0.3, t, 2.8);
         break;
       }
       case 10: { // penutup kelompok + CTA loop keramaian
-        keramaianBelakang(keramaian.slice(0, 8), t);
+        keramaianBelakang(keramaian, t);
+        // Barisan penutup jarak pusat 1,18 m + stagger kedalaman
+        // 0,85 m (jarak nyata 1,45 m): kepala tidak saling masuk
+        // seperti barisan lama 0,7 m.
         const row: [Aktor, number, number][] = [
-          [nenek, -2.1, -0.2], [ibu, -1.4, 0.15], [laras, -0.7, 0.5], [roy, 0, 0.5],
-          [ayah, 0.7, 0.15], [sinta, 1.4, -0.2], [bimo, 2.1, -0.55],
+          [nenek, -3.54, -0.4], [ibu, -2.36, 0.45], [laras, -1.18, -0.4], [roy, 0, 0.45],
+          [ayah, 1.18, -0.4], [sinta, 2.36, 0.45], [bimo, 3.54, -0.4],
         ];
         row.forEach(([a, x, z], i) => {
           if (a === bimo) P0(bimo, x, z, 0.1, { ekspresi: "tertawa", p: [x, Math.abs(Math.sin(t * 6 + 2)) * 0.12, z], l: [0.55, 0.85, 0.12], r: [-0.55, 0.85, 0.12] }, t);
@@ -583,7 +622,7 @@ export function createLamaranTahunBaru() {
     if (shot.siapa === "ayah masuk tracking") {
       // ikuti Ayah berjalan masuk gerbang sampai berhenti bicara
       const k = smooth(clamp((t - 75.4) / 2.2));
-      targetX = lerp(5.2, 1.7, k);
+      targetX = lerp(5.4, 1.85, k);
     }
     const look = new THREE.Vector3(targetX, shot.hy - 0.18 * vh, shot.z);
     const jarak = vh / (2 * Math.tan((23 / 2) * Math.PI / 180)); // FOV 23
@@ -641,6 +680,58 @@ export function createLamaranTahunBaru() {
       }
     });
   };
+
+  // ===== AUDIT JARAK AMAN SEMUA ADEGAN (wajib sebelum render) =====
+  // Posisi pemeran + kotak objek/latar/perabot per beat dicek
+  // validasiJarakAmanAdegan(): antar karakter, karakter-objek,
+  // objek-objek. Ada tembus = THROW, render ditolak.
+  const pagarLatar = { nama: "pagar+rumah latar", x: 0, z: -6.8, lebar: 18, dalam: 0.3 };
+  const spandukKiri = { nama: "tiang spanduk kiri", x: -2.9, z: -5.4, lebar: 0.15, dalam: 0.15 };
+  const spandukKanan = { nama: "tiang spanduk kanan", x: 2.9, z: -5.4, lebar: 0.15, dalam: 0.15 };
+  const dinding = { nama: "dinding interior", x: 0, z: -3.8, lebar: 19, dalam: 0.3 };
+  validasiJarakAmanAdegan("beat0 keramaian hook",
+    [{ nama: "laras", x: -2.5, z: 0.2 }, { nama: "bimo", x: -4.1, z: -0.9 }, { nama: "sinta", x: 3.3, z: -0.7 }, { nama: "raka", x: 4.7, z: 0.5 }, { nama: "roy", x: 0, z: 0.9 }],
+    [{ nama: "mobil impian", x: -4.6, z: -2.4, lebar: 2.6, dalam: 1.15 }, pagarLatar, spandukKiri, spandukKanan]);
+  validasiJarakAmanAdegan("beat1 foto diturunkan",
+    [{ nama: "ibu", x: -2.75, z: -3.05 }, { nama: "roy", x: 0.4, z: 0.3 }, { nama: "laras", x: 2.7, z: -0.6 }],
+    [{ nama: "foto keluarga", x: -1.55, z: -3.55, lebar: 1.7, dalam: 0.1 }, { nama: "sofa", x: 1.8, z: -2.75, lebar: 3.25, dalam: 0.9 }, { nama: "meja", x: 1.7, z: -1.55, lebar: 1.8, dalam: 0.9 }, dinding]);
+  validasiJarakAmanAdegan("beat2 warung",
+    [{ nama: "ibu", x: -2.5, z: -0.5 }, { nama: "roy", x: 0.2, z: 0.55 }, { nama: "laras", x: 2.7, z: -0.4 }, { nama: "nenek", x: -4.3, z: 0.7 }],
+    [{ nama: "gerobak warung", x: 0.2, z: -1.5, lebar: 2.3, dalam: 1.1 }, pagarLatar, spandukKiri, spandukKanan]);
+  validasiJarakAmanAdegan("beat3 hujan tabungan",
+    [{ nama: "laras", x: -1.9, z: 0.1 }, { nama: "roy", x: 0.8, z: 0.65 }, { nama: "bimo", x: 3.3, z: -0.7 }],
+    [{ nama: "tas tabungan", x: 0.8, z: 1.32, lebar: 0.66, dalam: 0.3 }, pagarLatar],
+    [{ a: "roy", b: "tas tabungan", alasan: "telapak Roy di permukaan atas tas melindungi dari hujan" }]);
+  validasiJarakAmanAdegan("beat4 terminal",
+    [{ nama: "bimo", x: -2.4, z: 0 }, { nama: "roy", x: 0.3, z: 0.7 }, { nama: "sinta", x: 2.9, z: -0.6 }],
+    [{ nama: "mobil terminal", x: 4.2, z: -2.8, lebar: 2.6, dalam: 1.15 }, pagarLatar, spandukKiri, spandukKanan]);
+  validasiJarakAmanAdegan("beat5 kamar tas+jaket",
+    [{ nama: "roy", x: -0.5, z: 0.4 }, { nama: "laras", x: 2.8, z: -0.7 }],
+    [{ nama: "kasur kamar", x: -2.6, z: -2.0, lebar: 1.7, dalam: 2.7 }, { nama: "tas di lantai", x: -2.6, z: -0.15, lebar: 0.66, dalam: 0.3 }, dinding]);
+  validasiJarakAmanAdegan("beat6 patungan",
+    [{ nama: "laras", x: -2.0, z: 0.1 }, { nama: "roy", x: 0.6, z: 0.65 }, { nama: "bimo", x: 2.9, z: -0.6 }, { nama: "sinta", x: -4.0, z: -0.9 }, { nama: "ibu", x: 4.5, z: 0.3 }, { nama: "nenek", x: 1.8, z: 1.5 }],
+    [pagarLatar, spandukKiri, spandukKanan]);
+  validasiJarakAmanAdegan("beat7 kasur teriak tersedu dipeluk ibu",
+    [{ nama: "roy", x: -0.58, z: -0.42 }, { nama: "ibu", x: 0.58, z: -0.42 }, { nama: "laras", x: 3.1, z: -1.2 }],
+    [{ nama: "kasur lebar", x: 0, z: -1.75, lebar: 2.8, dalam: 2.7 }, { nama: "sofa", x: 3.6, z: -2.6, lebar: 2.45, dalam: 0.9 }, { nama: "foto keluarga", x: -1.6, z: -3.55, lebar: 1.7, dalam: 0.1 }, dinding],
+    [
+      { a: "roy", b: "ibu", min: 1.12, alasan: "duduk samping rapat di kasur, Ibu mengelus permukaan kepala/bahu Roy" },
+      { a: "roy", b: "kasur lebar", alasan: "Roy duduk di atas kasur" },
+      { a: "ibu", b: "kasur lebar", alasan: "Ibu duduk di atas kasur" },
+    ]);
+  validasiJarakAmanAdegan("beat8 papan langkah",
+    [{ nama: "ibu", x: -2.8, z: -0.8 }, { nama: "roy", x: 1.0, z: 0 }, { nama: "laras", x: 3.0, z: -0.7 }],
+    [{ nama: "papan langkah", x: -1.7, z: -3.6, lebar: 4.4, dalam: 0.15 }, dinding]);
+  validasiJarakAmanAdegan("beat9 ayah pulang gerbang",
+    [{ nama: "ibu", x: -2.8, z: -0.5 }, { nama: "roy", x: 0, z: 0.65 }, { nama: "ayah", x: 1.85, z: 0.45 }, { nama: "laras", x: -4.4, z: 0.1 }, { nama: "bimo", x: 4.2, z: -1.1 }, { nama: "sinta", x: -1.3, z: -1.9 }],
+    [pagarLatar, spandukKiri, spandukKanan]);
+  validasiJarakAmanAdegan("beat10 barisan penutup",
+    [{ nama: "nenek", x: -3.54, z: -0.4 }, { nama: "ibu", x: -2.36, z: 0.45 }, { nama: "laras", x: -1.18, z: -0.4 }, { nama: "roy", x: 0, z: 0.45 }, { nama: "ayah", x: 1.18, z: -0.4 }, { nama: "sinta", x: 2.36, z: 0.45 }, { nama: "bimo", x: 3.54, z: -0.4 }],
+    [pagarLatar, spandukKiri, spandukKanan]);
+  // Titik kontak berisiko: tangan Ibu di permukaan kepala Roy,
+  // jaket pelukan diberi celah dari dada.
+  validasiTanganKontak("tangan ibu mengelus roy", [-0.02, 1.86, -0.22], [-0.58, 1.93, -0.42], 0.53);
+  validasiPropertiPelukan("jaket ayah dipeluk roy", 0.5, 0.07);
 
   update(0);
   return { scene, camera, duration: 88, update, overlay, lines: TB_LINES };
