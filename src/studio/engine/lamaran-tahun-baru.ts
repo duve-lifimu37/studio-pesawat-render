@@ -600,7 +600,7 @@ export function createLamaranTahunBaru() {
         // 0,85 m (jarak nyata 1,45 m): kepala tidak saling masuk
         // seperti barisan lama 0,7 m.
         const row: [Aktor, number, number][] = [
-          [nenek, -2.5, -0.85], [ibu, -1.25, -0.85], [ayah, 0, -0.85], [sinta, 1.25, -0.85], [bimo, 2.5, -0.85],
+          [nenek, -2.6, -0.85], [ibu, -1.3, -0.85], [ayah, 0, -0.85], [sinta, 1.3, -0.85], [bimo, 2.6, -0.85],
           [roy, -0.65, 0.55], [laras, 0.65, 0.55],
         ];
         row.forEach(([a, x, z], i) => {
@@ -726,7 +726,7 @@ export function createLamaranTahunBaru() {
     [{ nama: "ibu", x: -2.8, z: -0.5 }, { nama: "roy", x: 0, z: 0.65 }, { nama: "ayah", x: 1.85, z: 0.45 }, { nama: "laras", x: -4.4, z: 0.1 }, { nama: "bimo", x: 4.6, z: -1.6 }, { nama: "sinta", x: -1.3, z: -1.9 }],
     [pagarLatar, spandukKiri, spandukKanan]);
   validasiJarakAmanAdegan("beat10 barisan penutup",
-    [{ nama: "nenek", x: -2.5, z: -0.85 }, { nama: "ibu", x: -1.25, z: -0.85 }, { nama: "ayah", x: 0, z: -0.85 }, { nama: "sinta", x: 1.25, z: -0.85 }, { nama: "bimo", x: 2.5, z: -0.85 }, { nama: "roy", x: -0.65, z: 0.55 }, { nama: "laras", x: 0.65, z: 0.55 }],
+    [{ nama: "nenek", x: -2.6, z: -0.85 }, { nama: "ibu", x: -1.3, z: -0.85 }, { nama: "ayah", x: 0, z: -0.85 }, { nama: "sinta", x: 1.3, z: -0.85 }, { nama: "bimo", x: 2.6, z: -0.85 }, { nama: "roy", x: -0.65, z: 0.55 }, { nama: "laras", x: 0.65, z: 0.55 }],
     [pagarLatar, spandukKiri, spandukKanan]);
   // Titik kontak berisiko: tangan Ibu di permukaan kepala Roy,
   // jaket pelukan diberi celah dari dada.
