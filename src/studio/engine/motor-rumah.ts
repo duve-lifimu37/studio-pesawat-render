@@ -57,6 +57,7 @@ export interface Scooter {
   root: THREE.Group;
   wheels: THREE.Group[];
   grips: [THREE.Vector3, THREE.Vector3]; // [camera-side (+z), far-side]
+  grabRails: [THREE.Vector3, THREE.Vector3]; // pegangan penumpang di sisi jok belakang
   floorboards: [THREE.Vector3, THREE.Vector3];
   pegs: [THREE.Vector3, THREE.Vector3];
   driverSeat: THREE.Vector3;
@@ -73,7 +74,13 @@ function extrude(pts: [number, number][], depth: number, m: THREE.Material, p: T
   return mesh(g, m, 0, 0, 0, p);
 }
 
-/** Retro underbone scooter (motor bebek) in teal + cream, original design. */
+/** Retro underbone scooter (motor bebek) in teal + cream, original design.
+ * Ukuran disesuaikan karakter chibi yang duduk (perbaikan user 2026-12-30):
+ * panjang total ~2,35 satuan (bukan ~3,0 seperti versi pertama yang
+ * kepanjangan), wheelbase 1,74, jok bertingkat pendek, setang dekat badan
+ * supaya lengan tidak tertarik, pijakan/footpeg sejajar lutut menekuk wajar.
+ * Semua titik kontak diberi jarak aman kecil: duduk DI ATAS jok, tangan di
+ * atas grip, kaki di atas pijakan — tidak ada bagian yang menembus. */
 export function makeScooter(paint = "#159a7c"): Scooter {
   const root = new THREE.Group();
   const body = mat(paint, 0.32, undefined, 1, 0.15);
@@ -81,102 +88,112 @@ export function makeScooter(paint = "#159a7c"): Scooter {
   const dark = mat("#22242a", 0.55);
   const chrome = mat("#c8d2dc", 0.25, undefined, 1, 0.8);
   const wheels: THREE.Group[] = [];
+  const WHEEL_R = 0.36;
 
   const wheel = (x: number) => {
     const g = new THREE.Group();
-    g.position.set(x, 0.42, 0);
+    g.position.set(x, WHEEL_R, 0);
     root.add(g);
-    mesh(new THREE.TorusGeometry(0.34, 0.085, 12, 36), dark, 0, 0, 0, g);
-    cyl(0.1, 0.1, 0.12, chrome, 0, 0, 0, g, 16).rotation.x = Math.PI / 2;
+    mesh(new THREE.TorusGeometry(0.285, 0.075, 12, 36), dark, 0, 0, 0, g);
+    cyl(0.09, 0.09, 0.11, chrome, 0, 0, 0, g, 16).rotation.x = Math.PI / 2;
     for (let i = 0; i < 5; i++) {
-      const sp = box(0.62, 0.045, 0.045, chrome, 0, 0, 0, g);
+      const sp = box(0.53, 0.04, 0.04, chrome, 0, 0, 0, g);
       sp.rotation.z = (i * Math.PI) / 5;
     }
     wheels.push(g);
     return g;
   };
-  wheel(-1.05);
-  wheel(1.15);
+  wheel(-0.82);
+  wheel(0.88);
 
-  // rear body + side covers sweeping into the floorboard tunnel
-  extrude([[-1.35, 0.55], [-1.3, 0.95], [-0.7, 1.04], [0.1, 0.98], [0.42, 0.72], [0.42, 0.42], [-0.4, 0.36], [-1.15, 0.42]], 0.42, body, root);
-  [-0.24, 0.24].forEach((z) => {
-    const panel = sph(0.34, body, -0.85, 0.72, z, root, 18);
-    panel.scale.set(1.5, 0.85, 0.35);
-    const stripe = box(0.85, 0.07, 0.03, cream, -0.82, 0.66, z * 1.18, root);
-    stripe.rotation.z = 0.1;
+  // rear body, ramping supaya betis penumpang tidak menembus panel samping
+  extrude([[-1.08, 0.48], [-1.04, 0.86], [-0.55, 0.94], [0.08, 0.9], [0.34, 0.66], [0.34, 0.38], [-0.32, 0.32], [-0.92, 0.36]], 0.34, body, root);
+  [-0.165, 0.165].forEach((z) => {
+    const panel = sph(0.32, body, -0.66, 0.66, z, root, 18);
+    panel.scale.set(1.25, 0.78, 0.22); // permukaan luar z=±0.235, di dalam garis betis
+    const stripe = box(0.68, 0.06, 0.025, cream, -0.66, 0.6, z * 1.32, root);
+    stripe.rotation.z = 0.08;
   });
-  // long black seat
-  const seat = box(1.35, 0.16, 0.46, dark, -0.42, 1.06, 0, root);
-  seat.geometry = new THREE.BoxGeometry(1.35, 0.16, 0.46, 4, 1, 2);
-  const seatNose = sph(0.23, dark, 0.26, 1.04, 0, root, 16);
-  seatNose.scale.set(1, 0.42, 1);
-  // rear rack + taillight
-  box(0.34, 0.04, 0.4, chrome, -1.28, 1.02, 0, root);
-  box(0.08, 0.14, 0.2, mat("#c23a30", 0.3, "#7a1408", 0.7), -1.38, 0.86, 0, root);
+  // jok bertingkat pendek: pengemudi top y=0.98, penumpang top y=1.04
+  box(1.02, 0.13, 0.42, dark, -0.16, 0.915, 0, root);
+  box(0.48, 0.13, 0.4, dark, -0.46, 0.975, 0, root);
+  const seatNose = sph(0.2, dark, 0.34, 0.92, 0, root, 16);
+  seatNose.scale.set(0.85, 0.38, 0.95);
+  // rear rack + taillight, di belakang jok penumpang (tidak menembus badan)
+  box(0.26, 0.035, 0.34, chrome, -0.98, 0.95, 0, root);
+  box(0.07, 0.13, 0.18, mat("#c23a30", 0.3, "#7a1408", 0.7), -1.1, 0.8, 0, root);
+  // pegangan penumpang (grab rail) di sisi jok belakang
+  const grabRails: [THREE.Vector3, THREE.Vector3] = [V3(-0.52, 1.1, 0.3), V3(-0.52, 1.1, -0.3)];
+  grabRails.forEach((gr) => {
+    tube([[gr.x + 0.16, 0.96, gr.z * 0.72], [gr.x + 0.1, gr.y, gr.z], [gr.x - 0.14, gr.y, gr.z], [gr.x - 0.2, 0.96, gr.z * 0.72]], 0.026, chrome, root, 10);
+  });
 
-  // floorboards + centre tunnel
-  box(0.62, 0.07, 0.62, dark, 0.48, 0.42, 0, root);
-  extrude([[0.18, 0.4], [0.78, 0.4], [0.72, 0.78], [0.3, 0.85]], 0.3, body, root);
+  // floorboards + centre tunnel ramping (paha pengemudi bebas di sisinya)
+  box(0.52, 0.06, 0.56, dark, 0.36, 0.4, 0, root);
+  extrude([[0.14, 0.36], [0.62, 0.36], [0.58, 0.68], [0.24, 0.76]], 0.24, body, root);
 
-  // cream leg shield + front apron
-  extrude([[0.68, 0.35], [1.02, 0.5], [1.0, 1.18], [0.82, 1.34], [0.66, 1.1]], 0.46, cream, root);
-  const shieldTrim = box(0.05, 0.72, 0.1, body, 1.0, 0.92, 0, root);
-  shieldTrim.rotation.z = -0.12;
-  // front fender hugging the wheel
-  const fender = mesh(new THREE.TorusGeometry(0.46, 0.075, 10, 24, Math.PI * 0.85), body, 1.15, 0.42, 0, root);
+  // cream leg shield, lebih pendek/ramping dari versi pertama
+  extrude([[0.52, 0.32], [0.82, 0.44], [0.8, 1.05], [0.66, 1.2], [0.52, 0.98]], 0.38, cream, root);
+  const shieldTrim = box(0.045, 0.6, 0.09, body, 0.8, 0.8, 0, root);
+  shieldTrim.rotation.z = -0.1;
+  // fender mengikuti roda dengan celah, tidak menembus ban
+  const fender = mesh(new THREE.TorusGeometry(0.42, 0.06, 10, 24, Math.PI * 0.85), body, 0.88, WHEEL_R, 0, root);
   fender.rotation.z = Math.PI * 0.08;
-  fender.scale.z = 1.6;
-  const rearFender = mesh(new THREE.TorusGeometry(0.46, 0.07, 10, 24, Math.PI * 0.7), body, -1.05, 0.42, 0, root);
+  fender.scale.z = 1.5;
+  const rearFender = mesh(new THREE.TorusGeometry(0.42, 0.055, 10, 24, Math.PI * 0.7), body, -0.82, WHEEL_R, 0, root);
   rearFender.rotation.z = Math.PI * 0.45;
-  rearFender.scale.z = 1.5;
+  rearFender.scale.z = 1.4;
 
-  // steering column, handlebar, grips, mirrors, round headlamp
-  tube([[1.15, 0.42, 0], [0.86, 1.3, 0]], 0.055, chrome, root, 4);
-  tube([[0.62, 1.44, -0.34], [0.7, 1.46, -0.14], [0.74, 1.45, 0], [0.7, 1.46, 0.14], [0.62, 1.44, 0.34]], 0.032, chrome, root, 16);
-  const grips: [THREE.Vector3, THREE.Vector3] = [V3(0.6, 1.44, 0.33), V3(0.6, 1.44, -0.33)];
+  // steering column, handlebar dekat badan, grips, mirrors, round headlamp
+  tube([[0.88, WHEEL_R, 0], [0.68, 1.18, 0]], 0.05, chrome, root, 4);
+  tube([[0.5, 1.3, -0.32], [0.58, 1.32, -0.13], [0.61, 1.31, 0], [0.58, 1.32, 0.13], [0.5, 1.3, 0.32]], 0.03, chrome, root, 16);
+  const grips: [THREE.Vector3, THREE.Vector3] = [V3(0.52, 1.3, 0.31), V3(0.52, 1.3, -0.31)];
   grips.forEach((g) => {
-    const grip = cyl(0.045, 0.045, 0.17, dark, g.x, g.y, g.z, root, 12);
+    const grip = cyl(0.042, 0.042, 0.15, dark, g.x, g.y, g.z, root, 12);
     grip.rotation.x = Math.PI / 2;
   });
   [-1, 1].forEach((s) => {
-    tube([[0.68, 1.46, s * 0.18], [0.62, 1.72, s * 0.34]], 0.018, chrome, root, 4);
-    const mir = sph(0.09, chrome, 0.6, 1.76, s * 0.36, root, 14);
+    // tangkai spion menjauh dari wajah/lengan pengemudi
+    tube([[0.58, 1.32, s * 0.16], [0.5, 1.52, s * 0.34]], 0.016, chrome, root, 4);
+    const mir = sph(0.075, chrome, 0.48, 1.56, s * 0.36, root, 14);
     mir.scale.set(0.45, 1, 1.25);
-    sph(0.035, mat("#e8a13a", 0.3, "#a85e08", 0.8), 0.98, 1.16, s * 0.3, root, 8); // indicators
+    sph(0.032, mat("#e8a13a", 0.3, "#a85e08", 0.8), 0.8, 1.04, s * 0.24, root, 8); // indicators
   });
-  const lampShell = cyl(0.15, 0.17, 0.16, body, 0.94, 1.34, 0, root, 20);
+  const lampShell = cyl(0.13, 0.15, 0.14, body, 0.76, 1.2, 0, root, 20);
   lampShell.rotation.z = Math.PI / 2 - 0.25;
-  const lampGlass = sph(0.125, mat("#fff3cf", 0.15, "#ffe9a8", 1.1), 1.02, 1.36, 0, root, 16);
+  const lampGlass = sph(0.11, mat("#fff3cf", 0.15, "#ffe9a8", 1.1), 0.83, 1.22, 0, root, 16);
   lampGlass.scale.x = 0.45;
 
-  // engine, exhaust, foot pegs, kickstand
-  box(0.55, 0.34, 0.4, mat("#3a3f47", 0.5, undefined, 1, 0.4), -0.25, 0.42, 0, root);
-  tube([[0.05, 0.34, 0.22], [-0.7, 0.3, 0.28], [-1.3, 0.36, 0.3]], 0.055, chrome, root, 10);
-  const muffler = cyl(0.09, 0.105, 0.52, chrome, -1.18, 0.37, 0.3, root, 16);
+  // engine, exhaust rendah di bawah garis kaki, foot pegs, kickstand
+  box(0.48, 0.3, 0.34, mat("#3a3f47", 0.5, undefined, 1, 0.4), -0.18, 0.38, 0, root);
+  tube([[0.02, 0.3, 0.2], [-0.55, 0.27, 0.25], [-0.95, 0.32, 0.27]], 0.05, chrome, root, 10);
+  const muffler = cyl(0.08, 0.095, 0.44, chrome, -0.92, 0.34, 0.27, root, 16);
   muffler.rotation.z = Math.PI / 2 - 0.08;
-  const pegs: [THREE.Vector3, THREE.Vector3] = [V3(-0.36, 0.56, 0.32), V3(-0.36, 0.56, -0.32)];
+  // target telapak kaki penumpang; permukaan atas peg y=0.52, sepatu menempel di atasnya
+  const pegs: [THREE.Vector3, THREE.Vector3] = [V3(-0.3, 0.58, 0.33), V3(-0.3, 0.58, -0.33)];
   pegs.forEach((p) => {
-    const peg = cyl(0.035, 0.035, 0.16, dark, p.x, p.y - 0.03, p.z, root, 10);
+    const peg = cyl(0.035, 0.035, 0.14, dark, p.x, 0.485, p.z * 0.94, root, 10);
     peg.rotation.x = Math.PI / 2;
   });
   const kickstand = new THREE.Group();
-  kickstand.position.set(-0.35, 0.4, 0.24);
+  kickstand.position.set(-0.28, 0.36, 0.2);
   root.add(kickstand);
-  tube([[0, 0, 0], [-0.12, -0.38, 0.14]], 0.028, dark, kickstand, 2);
+  tube([[0, 0, 0], [-0.12, -0.34, 0.16]], 0.026, dark, kickstand, 2);
   kickstand.rotation.x = -1.15; // folded while riding
 
   return {
-    root, wheels, grips, pegs, kickstand,
-    floorboards: [V3(0.42, 0.52, 0.27), V3(0.42, 0.52, -0.27)],
-    driverSeat: V3(0.05, 0.3, 0),
-    passengerSeat: V3(-0.52, 0.32, 0),
-    exhaustTip: V3(-1.46, 0.39, 0.3),
+    root, wheels, grips, grabRails, pegs, kickstand,
+    // target telapak kaki pengemudi di atas floorboard (atas board y=0.43)
+    floorboards: [V3(0.38, 0.5, 0.25), V3(0.38, 0.5, -0.25)],
+    // posisi root aktor: pantat tepat di atas permukaan jok, tidak tenggelam
+    driverSeat: V3(0.1, 0.3, 0),
+    passengerSeat: V3(-0.38, 0.35, 0),
+    exhaustTip: V3(-1.16, 0.36, 0.27),
     update(distance, speed, t) {
-      wheels.forEach((w) => (w.rotation.z = -distance / 0.42));
-      const vib = clamp(speed, 0, 1) * 0.006;
+      wheels.forEach((w) => (w.rotation.z = -distance / WHEEL_R));
+      const vib = clamp(speed, 0, 1) * 0.005;
       root.position.y = Math.sin(t * 43) * vib; // halus getaran mesin
-      root.rotation.x = Math.sin(t * 1.7) * 0.012 * clamp(speed, 0, 1); // miring halus
+      root.rotation.x = Math.sin(t * 1.7) * 0.01 * clamp(speed, 0, 1); // miring halus
     },
   };
 }
@@ -186,9 +203,9 @@ export function makeHelmet(actor: StudioActor, color: string) {
   const g = new THREE.Group();
   actor.head.add(g);
   const shell = mat(color, 0.22, undefined, 1, 0.1);
-  const dome = mesh(new THREE.SphereGeometry(0.445, 32, 18, 0, Math.PI * 2, 0, 1.5), shell, 0, 0.07, -0.01, g);
+  const dome = mesh(new THREE.SphereGeometry(0.46, 32, 18, 0, Math.PI * 2, 0, 1.5), shell, 0, 0.07, -0.01, g);
   dome.rotation.x = -0.16;
-  const rim = mesh(new THREE.TorusGeometry(0.435, 0.03, 10, 36), mat("#f2ead8", 0.4), 0, 0.07, -0.01, g);
+  const rim = mesh(new THREE.TorusGeometry(0.45, 0.028, 10, 36), mat("#f2ead8", 0.4), 0, 0.07, -0.01, g);
   rim.rotation.x = Math.PI / 2 - 0.16;
   rim.position.y = -0.01;
   const peak = box(0.34, 0.03, 0.2, shell, 0, 0.2, 0.46, g);
@@ -412,7 +429,7 @@ export function createMotorTest(): MotorTest {
   addHair100(driver, 1, "#17110f"); // buzz tipis di bawah helm, tidak menembus helm
   addHair100(passenger, 8, "#35200f");
   makeHelmet(driver, "#c93a30");
-  const DS = 0.8, PS = 0.78;
+  const DS = 0.74, PS = 0.72;
   driver.root.scale.setScalar(DS);
   passenger.root.scale.setScalar(PS);
   driver.root.rotation.y = Math.PI / 2;
@@ -469,18 +486,24 @@ export function createMotorTest(): MotorTest {
     scooter.root.rotation.y = Math.sin(clamp(t / RIDE_END) * Math.PI) * 0.02;
     scooter.update(x - START_X, clamp(speed / 1.6, 0, 1), t);
     scooter.kickstand.rotation.x = lerp(-1.15, 0, stopped);
-    scooter.root.rotation.x += stopped * 0.045; // lean onto stand
+    scooter.root.rotation.x += stopped * 0.03; // lean onto stand, ban tidak tembus jalan
 
-    const lean = 0.14 + clamp(speed / 1.6, 0, 1) * 0.05;
-    const footDown = V3(0.02, 0.14, 0.46);
+    // Pengemudi condong ke depan, penumpang tegak: kepala keduanya terpisah
+    // jelas (versi pertama kepala penumpang menembus helm pengemudi).
+    const lean = 0.22 + clamp(speed / 1.6, 0, 1) * 0.03;
+    const footDown = V3(0.06, 0.1, 0.44); // telapak menempel jalan saat berhenti
+    // target tangan sedikit di atas grip: menggenggam, tidak menembus grip
+    const handOnGrip = scooter.grips.map((g) => V3(g.x - 0.01, g.y + 0.085, g.z)) as [THREE.Vector3, THREE.Vector3];
     poseRider(driver, scooter.driverSeat, DS, lean,
-      [scooter.grips[0], scooter.grips[1]],
+      handOnGrip,
       [scooter.floorboards[0].clone().lerp(footDown, stopped), scooter.floorboards[1]]);
     const wave = smooth(clamp((t - 13.8) / 0.7));
-    const waist: [THREE.Vector3, THREE.Vector3] = [V3(-0.04, 1.18, 0.33), V3(-0.04, 1.18, -0.33)];
-    const waveHand = V3(-0.78, 2.05 + Math.sin(t * 7) * 0.07, 0.42);
-    poseRider(passenger, scooter.passengerSeat, PS, lean + 0.04,
-      [waist[0].clone().lerp(waveHand, wave), waist[1]],
+    // penumpang memegang grab rail sisi jok (bukan pinggang: tangan tidak
+    // melayang dan tidak menembus badan pengemudi)
+    const holdRail = scooter.grabRails.map((g) => V3(g.x, g.y + 0.07, g.z)) as [THREE.Vector3, THREE.Vector3];
+    const waveHand = V3(-0.72, 1.95 + Math.sin(t * 7) * 0.07, 0.4);
+    poseRider(passenger, scooter.passengerSeat, PS, 0.03,
+      [holdRail[0].clone().lerp(waveHand, wave), holdRail[1]],
       [scooter.pegs[0], scooter.pegs[1]]);
 
     // breathing / head life, deterministic in t
@@ -507,7 +530,7 @@ export function createMotorTest(): MotorTest {
     });
 
     // dracin cuts: close-up -> side tracking -> rear 3/4 -> front tracking -> stop push-in
-    const focus = V3(x, 1.25, 0.4);
+    const focus = V3(x, 1.15, 0.4);
     let cam: THREE.Vector3, look = focus.clone();
     if (t < 3) {
       const k = smooth(t / 3);
