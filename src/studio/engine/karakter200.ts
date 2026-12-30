@@ -4,8 +4,9 @@
 // dengan skin berbeda dan kamu bisa ganti ganti skin dan rambut
 // sesuai kebutuhan film" + "clone skill itu karakternya di
 // variasikan saja jangan ganti model animasinya".
-// 10 basis makeCast asli (hero/girl/papa/friend/mom/mc/aunt/cousin/
-// sis/uncle) x 20 varian = tepat 200 karakter. Model animasi,
+// 10 basis makeCast asli, mayoritas ganteng/cantik muda
+// (hero30 girl30 friend20 cousin20 sis20, tua masing-masing 16)
+// = tepat 200 karakter. Model animasi,
 // proporsi, mimik, gerakan TIDAK diganti. Variasi hanya skin dalam
 // palet asli pemeran lamaran, rambut model asli sesuai gender/umur,
 // outfit/motif. Wajah bersih tanpa jerawat/tonggos.
@@ -77,21 +78,44 @@ function campurSkin(a: string, b: string, t: number): string {
   return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join("");
 }
 
+// Mayoritas ganteng/cantik bersih seperti pemeran muda asli
+// (hero/girl paling banyak), yang tua tetap berwibawa rapi:
+// hero30 girl30 friend20 cousin20 sis20 = 120 muda,
+// papa16 mom16 mc16 aunt16 uncle16 = 80 tua. Total tepat 200.
+const JUMLAH_PER_BASIS = [30, 30, 16, 20, 16, 16, 16, 20, 20, 16];
+const AWAL_PER_BASIS = JUMLAH_PER_BASIS.map((_, i) =>
+  JUMLAH_PER_BASIS.slice(0, i).reduce((a, b) => a + b, 0));
+
+function geserKulit(hex: string, id: number): string {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  c[0] = Math.max(0, Math.min(255, c[0] + ((id * 7) % 11) - 5));
+  c[1] = Math.max(0, Math.min(255, c[1] + ((id * 5) % 9) - 4));
+  c[2] = Math.max(0, Math.min(255, c[2] + ((id * 3) % 7) - 3));
+  return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
+}
+
 export const KARAKTER200: Karakter200[] = BASIS.flatMap((basis, bi) =>
-  Array.from({ length: 20 }, (_, v) => {
-    const id = bi * 20 + v + 1;
-    // skin berbeda tiap varian: campuran palet asli pemeran lamaran
+  Array.from({ length: JUMLAH_PER_BASIS[bi] }, (_, v) => {
+    const id = AWAL_PER_BASIS[bi] + v + 1;
+    // Warna kulit bermacam-macam: gradasi natural terang, kuning
+    // langsat, sawo matang, cokelat muda seperti pemeran asli;
+    // yang gelap SEDIKIT saja (varian 19-20 per basis = 20 dari 200).
+    const TERANG = ["#f0c098", "#eaa878", "#e8b088", "#d98a57", "#d4905f"];
     const skin = v === 0
       ? basis.spec.skin
-      : campurSkin(
-          PALET_SKIN_ASLI[(bi + v) % PALET_SKIN_ASLI.length],
-          PALET_SKIN_ASLI[(bi + v * 3 + 1) % PALET_SKIN_ASLI.length],
-          (v % 5) / 5,
-        );
+      : v >= JUMLAH_PER_BASIS[bi] - 2
+        ? campurSkin("#a86a42", "#8a5638", (v - (JUMLAH_PER_BASIS[bi] - 2)) / 2 + bi / 40)
+        : campurSkin(
+            TERANG[(bi + v) % TERANG.length],
+            PALET_SKIN_ASLI[(bi + v * 3 + 1) % PALET_SKIN_ASLI.length],
+            ((v * 7 + bi * 3) % 17) / 20,
+          );
+    // geser halus per nomor supaya 200 warna kulit semua berbeda
+    const skinUnik = geserKulit(campurSkin(skin, id % 2 ? "#f0c098" : "#b06a42", (id % 37) / 260), id);
     const hairStyle = basis.rambut[v % basis.rambut.length];
     const spec: Spec = {
       ...basis.spec,
-      skin,
+      skin: skinUnik,
       hair: hairStyle === "gray" ? "#5d5558" : PALET_RAMBUT_ASLI.filter((c) => c !== "#5d5558")[(bi + v * 2) % 9],
       hairStyle,
       outfit: basis.outfit[(bi + v) % basis.outfit.length],
@@ -115,7 +139,8 @@ if (new Set(KARAKTER200.map((k) => k.nama)).size !== 200) throw new Error("Nama 
 for (const basis of BASIS) {
   const grup = KARAKTER200.filter((k) => k.basis === basis.nama);
   const kunci = new Set(grup.map((k) => `${k.spec.skin}|${k.spec.hair}|${k.spec.hairStyle}|${k.spec.outfit}`));
-  if (grup.length !== 20 || kunci.size !== 20) throw new Error(`Varian ${basis.nama} harus 20 unik`);
+  if (grup.length !== JUMLAH_PER_BASIS[BASIS.indexOf(basis)] || kunci.size !== grup.length)
+    throw new Error(`Varian ${basis.nama} harus unik semua`);
 }
 
 export function karakter200(id: number): Karakter200 {

@@ -29,16 +29,16 @@ export interface MotifTest {
 // laki-laki tua: papa uban+kacamata+kumis(2) mc kumis+peci(5) uncle peci(9);
 // perempuan muda: girl rambut panjang(1) sis sanggul muda(8);
 // perempuan tua: mom sanggul(4) aunt hijab(6).
-// Nomor katalog 200 (basis x20: hero1 girl21 papa41 friend61 mom81
-// mc101 aunt121 cousin141 sis161 uncle181), tiap adegan ada
-// laki-laki muda+tua dan perempuan muda+tua.
+// Nomor katalog 200 (hero1-30 girl31-60 papa61-76 friend77-96
+// mom97-112 mc113-128 aunt129-144 cousin145-164 sis165-184
+// uncle185-200), mayoritas ganteng/cantik muda, tua berwibawa.
 const PEMERAN_PER_ADEGAN: number[][] = [
-  [1, 21, 41, 81, 61, 121],
-  [141, 161, 101, 121, 2, 22],
-  [61, 21, 181, 81, 141, 161],
-  [3, 161, 42, 122, 62, 23],
-  [142, 24, 102, 82, 4, 162],
-  [5, 25, 45, 125, 145, 165], // close-up kelompok muda/tua laki/perempuan
+  [1, 31, 61, 97, 77, 129],
+  [145, 165, 113, 129, 2, 32],
+  [77, 31, 185, 97, 145, 165],
+  [3, 165, 62, 130, 78, 33],
+  [146, 34, 114, 98, 4, 166],
+  [5, 35, 65, 133, 149, 169], // close-up ganteng/cantik + tua berwibawa
 ];
 const PEMERAN_ASLI: Spec[] = [
   { skin: "#d98a57", hair: "#17131a", hairStyle: "swoop", outfit: "green", freckles: false },
@@ -108,7 +108,7 @@ export function createMotifTest(): MotifTest {
       const cewek = i % 2 === 1;
       const hijab = MOTIF_BAJU[motif - 1].target === "hijab";
       // Pemeran asli lamaran bergilir; motif hijab memakai aunt (hijab asli).
-      const katalog = hijab ? karakter200(121) : karakter200(PEMERAN_PER_ADEGAN[ai][i]);
+      const katalog = hijab ? karakter200(129) : karakter200(PEMERAN_PER_ADEGAN[ai][i]);
       const cewekAsli = !!katalog.spec.female;
       const c = new Character(specKarakter200(katalog.id, {
         outfit: cewekAsli
