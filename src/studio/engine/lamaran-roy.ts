@@ -334,12 +334,12 @@ export function createLamaranRoy() {
   };
   const royBox = ringBoxProp(); hand(roy, royBox.g);
   const royBouquet = bouquetProp(); hand(roy, royBouquet, 0, -0.34, 0.1);
-  const royTray = trayProp(); royTray.rotation.x = 0.95; hand(roy, royTray, -0.1, -0.42, 0.22);
+  const royTray = trayProp(); royTray.rotation.x = 1.35; hand(roy, royTray, -0.1, -0.42, 0.22);
   const dimasLunch = lunchBoxProp(); hand(dimas, dimasLunch);
   const dimasMic = micProp(); hand(dimas, dimasMic, 0, -0.36, 0.05);
   const sintaUmb = umbrellaProp(); hand(sinta, sintaUmb, 0, -0.42, 0.05);
-  const ibuTray = trayProp(); ibuTray.rotation.x = 0.95; hand(ibu, ibuTray, -0.1, -0.42, 0.22);
-  const royPhone = phoneProp(); hand(roy, royPhone, 0, -0.38, 0.07);
+  const ibuTray = trayProp(); ibuTray.rotation.x = 1.35; hand(ibu, ibuTray, -0.1, -0.42, 0.22);
+  const royPhone = phoneProp(); royPhone.scale.setScalar(1.35); hand(roy, royPhone, 0, -0.38, 0.12);
   const held = [royBox.g, royBouquet, royTray, dimasLunch, dimasMic, sintaUmb, ibuTray, royPhone];
 
   // ---------- pose bantu ----------
@@ -511,10 +511,10 @@ export function createLamaranRoy() {
     [{ pos: [2.3, 2.2, 5.6], look: [0.2, 1.7, 0.4] }, { pos: [-1.9, 2.1, 4.6], look: [-0.5, 1.8, 0.4] }, { pos: [0, 2.7, 8.8], look: [0, 1.6, 0] }],
     [{ pos: [0, 2.6, 8.4], look: [0, 1.7, -1] }, { pos: [2.0, 2.1, 4.6], look: [0.9, 1.8, -0.4] }, { pos: [-2.0, 2.2, 5.0], look: [-0.9, 1.7, -0.4] }],
     [{ pos: [-2.1, 2.2, 5.2], look: [-0.7, 1.6, -0.6] }, { pos: [0.4, 2.0, 4.3], look: [0, 1.6, -0.8] }, { pos: [2.2, 2.3, 5.6], look: [0.8, 1.6, -0.8] }],
-    [{ pos: [1.6, 2.0, 4.4], look: [0.2, 1.5, -0.6] }, { pos: [-1.4, 1.9, 3.9], look: [0, 1.6, -0.6] }, { pos: [0.8, 2.3, 6.2], look: [0, 1.4, -1] }],
+    [{ pos: [1.6, 2.0, 4.4], look: [0.2, 1.5, -0.6] }, { pos: [-1.4, 1.9, 3.9], look: [0, 1.6, -0.6] }, { pos: [0.6, 2.4, 5.4], look: [2.3, 1.7, -2.0] }],
     [{ pos: [0, 2.7, 8.4], look: [0, 2.0, -2] }, { pos: [-2.2, 2.3, 5.0], look: [-1.2, 2.2, -2.2] }, { pos: [1.9, 2.1, 4.5], look: [1.0, 1.7, -0.4] }],
     [{ pos: [-2.4, 2.0, 5.4], look: [-0.5, 1.4, -0.4] }, { pos: [0.9, 1.9, 4.6], look: [-0.1, 1.35, -0.5] }, { pos: [0, 2.7, 8.8], look: [0, 1.6, -0.8] }],
-    [{ pos: [0, 2.8, 9.6], look: [0, 1.8, -1.4] }, { pos: [2.3, 2.2, 5.8], look: [1.0, 1.7, -0.6] }, { pos: [0, 3.4, 11.5], look: [0, 1.9, -2] }],
+    [{ pos: [0, 2.8, 9.6], look: [0, 1.8, -1.4] }, { pos: [1.1, 2.2, 5.6], look: [1.4, 1.7, -0.6] }, { pos: [0, 3.4, 11.5], look: [0, 1.9, -2] }],
   ];
   const SHOT_PRESETS: CamPresetName[][] = [
     ["hookCloseUp", "insertBenda", "pullBackWide"],
@@ -738,13 +738,13 @@ export function createLamaranRoy() {
     // jarak dikompensasi FOV 28 (x1,54 dari framing FOV 42) lalu push-in/
     // pull-back mengikuti visibleHeight preset kamera skill lamaran
     const preset = SHOT_PRESETS[beat][shotIdx];
-    const push = 1.54 * (presetVisibleHeight(preset, su) / presetVisibleHeight(preset, 0));
+    const push = 1.72 * (presetVisibleHeight(preset, su) / presetVisibleHeight(preset, 0));
     const look = new THREE.Vector3(...shot.look);
     const pos = new THREE.Vector3(...shot.pos).sub(look).multiplyScalar(push).add(look);
     pos.x += Math.sin(t * 0.7) * 0.05; pos.y += Math.sin(t * 0.9 + 1) * 0.03;
     if (beat === 10 && u >= 5.3) {
       const sp = scooter.root.position;
-      camera.position.set(sp.x + 6.4, 3.9, sp.z + 10.2); // trackingMotor360
+      camera.position.set(sp.x - 6.8, 4.1, sp.z + 10.4); // trackingMotor360
       camera.lookAt(sp.x, 1.15, sp.z);
     } else {
       camera.position.copy(pos);
