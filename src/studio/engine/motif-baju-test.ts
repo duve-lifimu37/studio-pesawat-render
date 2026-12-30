@@ -80,7 +80,7 @@ export function createMotifTest(): MotifTest {
         female: cewek || hijab,
         scale: 0.96 + (i % 3) * 0.04,
       });
-      const x = -3.1 + i * 1.24;
+      const x = -2.85 + i * 1.14;
       const z = i % 2 ? 1.15 : 0.1;
       grup.add(c.root);
       return { c, motif, x, z, fase: i * 1.31 + ai * 2.2 };
@@ -114,8 +114,8 @@ export function createMotifTest(): MotifTest {
         applyMotifBaju(a.c, a.motif);
       }
       const geser = Math.sin(u * Math.PI);
-      camera.position.set(-1.6 + u * 3.2, 2.35 - geser * 0.35, 9.6 - geser * 1.5);
-      camera.lookAt(0, 1.35, 0.3);
+      camera.position.set(-1.4 + u * 2.8, 2.7 - geser * 0.3, 13.8 - geser * 1.6);
+      camera.lookAt(0, 1.15, 0.3);
     },
   };
 }
