@@ -493,7 +493,7 @@ export function createLamaranMesinWaktu() {
       const mx = lerp(-13, -0.55, Math.pow(clamp(t / 11.7), 1.6));
       taruhMotor(motor1, mx, -0.35, 1, mx + 13, clamp(t / 10), t, { ekspresi: "galak", alis: "marah" });
       P0(sinta, 3.6, 2.5, -0.7, { mouth: "smile" }, t);
-      P0(nenek, 4.6, 2.7, -0.8, { mouth: "smile" }, t);
+      P0(nenek, 5.15, 2.7, -0.8, { mouth: "smile" }, t);
     } else if (t < 20) { // ===== jalanan: tolong aku, mata tertutup =====
       const mata = clamp((t - 15.2) / 2.2);
       adeganJalanan(t, mata, t >= 13.4 && t < 16.0, t >= 17.0 && t < 20);
@@ -602,7 +602,7 @@ export function createLamaranMesinWaktu() {
           cincin.visible = true; cincin.position.set(1.42, 1.05, 2.55); cincin.rotation.y = 0.4;
           cheer(sinta, 3.6, 2.5, -0.7, t, 1);
           cheer(bimo, -2.6, 2.4, 0.7, t, 2);
-          P0(nenek, 4.6, 2.7, -0.85, { mouth: "grin", alis: "senang", l: [0.5, 0.6, 0.2], r: [-0.5, 0.6, 0.2] }, t);
+          P0(nenek, 5.15, 2.7, -0.85, { mouth: "grin", alis: "senang", l: [0.5, 0.6, 0.2], r: [-0.5, 0.6, 0.2] }, t);
         }
         bunga.visible = true; bunga.position.set(0.45, 1.18, 2.3); bunga.rotation.set(0.3, 0, 0.25);
         tas.visible = true; tas.position.set(1.47, 0.78, 2.05);
@@ -761,7 +761,7 @@ export function createLamaranMesinWaktu() {
 
   // audit jarak aman adegan kunci (throw bila tembus)
   validasiJarakAmanAdegan("hook zebra",
-    [{ nama: "roy", x: -2.3, z: 2.3 }, { nama: "nadia", x: 0.6, z: -1.2 }, { nama: "sinta", x: 3.6, z: 2.5 }, { nama: "nenek", x: 4.6, z: 2.7 }],
+    [{ nama: "roy", x: -2.3, z: 2.3 }, { nama: "nadia", x: 0.6, z: -1.2 }, { nama: "sinta", x: 3.6, z: 2.5 }, { nama: "nenek", x: 5.15, z: 2.7 }],
     [{ nama: "kafe", x: 0.6, z: -6.4, lebar: 13, dalam: 0.6 }, { nama: "kapsul mesin waktu", x: -3.6, z: 2.7, lebar: 1.4, dalam: 1.4 }]);
   validasiJarakAmanAdegan("jalanan menopang",
     [{ nama: "roy", x: 0.02, z: 0.62 }, { nama: "nadia", x: 0.62, z: 0.18 }, { nama: "sinta", x: 2.45, z: 1.35 }, { nama: "bimo", x: -2.3, z: 1.5 }, { nama: "nenek", x: 3.7, z: 2.0 }],
