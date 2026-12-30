@@ -780,7 +780,7 @@ export function createLamaranMesinWaktu() {
       { a: "nadia", b: "kursi mesin waktu", alasan: "Nadia duduk di kursi mesin waktu" },
     ]);
   // titik kontak tangan-kepala Nadia: telapak di permukaan kepala
-  validasiTanganKontak("tangan roy mengangkat kepala nadia", [0.45, 0.55, 0.05], [0.62, 0.85, 0.0], 0.38);
+  validasiTanganKontak("tangan roy mengangkat kepala nadia", [0.45, 0.55, 0.05], [0.62, 0.85, 0.0], 0.34);
 
   update(0);
   return { scene, camera, duration: 92, update, overlay, lines: MW_LINES };
