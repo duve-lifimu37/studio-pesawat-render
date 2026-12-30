@@ -45,7 +45,7 @@ export function createMotifTest(): MotifTest {
   const fill = new THREE.DirectionalLight("#dcefff", 0.65);
   fill.position.set(-7, 6, 12);
   scene.add(fill);
-  const camera = new THREE.PerspectiveCamera(50, 720 / 1280, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(55, 720 / 1280, 0.1, 200);
 
   // latar terang: langit, rumah, pohon bulat, halaman paving
   scene.add(sky("#3a8ad8", "#8ac8f2", "#e4f2fc", "#ffffffcc", 50, 0, 9));
@@ -114,8 +114,8 @@ export function createMotifTest(): MotifTest {
         applyMotifBaju(a.c, a.motif);
       }
       const geser = Math.sin(u * Math.PI);
-      camera.position.set(-1.4 + u * 2.8, 2.7 - geser * 0.3, 13.8 - geser * 1.6);
-      camera.lookAt(0, 1.15, 0.3);
+      camera.position.set(Math.sin(u * Math.PI * 2) * 0.7, 2.5 - geser * 0.25, 15.6 - geser * 1.4);
+      camera.lookAt(0, 0.95, 0.3);
     },
   };
 }
