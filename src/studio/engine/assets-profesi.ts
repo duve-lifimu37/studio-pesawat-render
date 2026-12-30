@@ -257,7 +257,10 @@ function pasangAksesoris(actor: StudioActor, def: DefProfesi) {
 
 /** Buat aktor profesi lengkap: seragam + aksesoris + rambut katalog 100.
  *  `varian` menggeser warna kulit/rambut supaya aktor seprofesi beda. */
-export function makeProfesi(namaAtauIndeks: string | number, varian = 0): { actor: StudioActor; def: DefProfesi } {
+export function makeProfesi(
+  namaAtauIndeks: string | number, varian = 0,
+  opts: { tanpaTool?: boolean; tanpaRansel?: boolean } = {},
+): { actor: StudioActor; def: DefProfesi } {
   const def = typeof namaAtauIndeks === "number"
     ? PROFESI50[((namaAtauIndeks % 50) + 50) % 50]
     : profesiByName(namaAtauIndeks);
@@ -272,7 +275,7 @@ export function makeProfesi(namaAtauIndeks: string | number, varian = 0): { acto
     top: def.atas,
     bottom: def.bawah,
     hat: def.hat,
-    tool: def.tool,
+    tool: opts.tanpaTool ? "none" : def.tool,
     glasses: !!def.kacamata,
     mustache: !!def.kumis,
   };
@@ -280,7 +283,9 @@ export function makeProfesi(namaAtauIndeks: string | number, varian = 0): { acto
   // topi menutupi rambut tinggi: pakai model rendah bila bertopi
   const rambutId = def.hat !== "none" && def.rambut > 40 ? ((def.rambut - 1) % 24) + 1 : def.rambut;
   addHair100(actor, rambutId, def.warnaRambut, def.aksen);
-  pasangAksesoris(actor, def);
+  pasangAksesoris(actor, opts.tanpaRansel
+    ? { ...def, aksesoris: def.aksesoris.filter((a) => a !== "ransel") }
+    : def);
   if (def.gender === "anak") actor.root.scale.setScalar(0.92);
   return { actor, def };
 }

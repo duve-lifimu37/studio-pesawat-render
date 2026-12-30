@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Efek bunyi klip uji pustaka aset lamaran (26,5 dtk), TANPA musik latar.
+"""Efek bunyi klip uji pustaka aset lamaran (29,5 dtk), TANPA musik latar.
 Sumber aset: skill adegan_lamaran/assets/ (disalin ke repo render).
 Bunyi mengikuti adegan: burung di luar, langkah + engsel pintu apartemen,
 dengung pabrik pelan, air mancur hotel, tepuk tangan penutup profesi."""
 import math, random, struct, wave
 
 SR = 48000
-DUR = 26.5
+DUR = 29.5
 N = int(SR * DUR)
 buf = [0.0] * N
 random.seed(7)
@@ -22,7 +22,7 @@ def chirp(t0, f0=2400, f1=3200, amp=0.05):
     add(t0, 0.16, lambda t, u: math.sin(2 * math.pi * (f0 + (f1 - f0) * u) * t) * math.sin(math.pi * u) ** 2, amp)
 
 # burung pagi di adegan luar (sekolah, rumah, gedung, hotel, profesi)
-for t0 in [0.4, 1.3, 2.2, 3.5, 4.4, 15.2, 16.1, 20.2, 21.1, 22.6, 24.8, 25.7]:
+for t0 in [0.4, 1.3, 2.2, 3.5, 4.4, 15.2, 16.1, 20.2, 21.1, 25.6, 27.8, 28.7]:
     chirp(t0, 2200 + random.random() * 700, 3000 + random.random() * 700, 0.045)
     chirp(t0 + 0.22, 2600, 2100, 0.035)
 
@@ -53,9 +53,13 @@ for j in range(s0, s1):
     u = (j - s0) / (s1 - s0)
     buf[j] += smooth_n * 0.05 * min(1, u * 5) * min(1, (1 - u) * 5)
 
-# tepuk tangan penutup barisan profesi (25,2-26,4)
+# mesin motor biru halus (22-25): dengung rendah + putaran roda
+add(22.0, 3.0, lambda t, u: (math.sin(2 * math.pi * (68 + 26 * u) * t) * 0.55
+    + math.sin(2 * math.pi * (136 + 52 * u) * t) * 0.25) * min(1, u * 5) * min(1, (1 - u) * 4), 0.055)
+
+# tepuk tangan penutup barisan profesi (28,2-29,4)
 for k in range(26):
-    t0 = 25.2 + k * 0.045 + random.random() * 0.02
+    t0 = 28.2 + k * 0.045 + random.random() * 0.02
     add(t0, 0.05, lambda t, u: random.uniform(-1, 1) * (1 - u) ** 2, 0.07)
 
 peak = max(abs(x) for x in buf) or 1.0

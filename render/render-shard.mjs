@@ -14,7 +14,7 @@ const SHARD = Number(process.env.SHARD || 0);
 const SHARDS = Number(process.env.SHARDS || 5);
 const FPS = Number(process.env.FPS || 30);
 const MODE = process.env.MODE || "film";
-const DURATION = MODE === "motor" ? 16 : MODE === "pustaka" ? 26.5 : 88;
+const DURATION = MODE === "motor" ? 16 : MODE === "pustaka" ? 29.5 : 88;
 const TOTAL = FPS * DURATION;
 const per = Math.ceil(TOTAL / SHARDS);
 const start = SHARD * per;

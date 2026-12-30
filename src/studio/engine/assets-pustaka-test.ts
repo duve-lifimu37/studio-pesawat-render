@@ -1,6 +1,6 @@
 // ============================================================
 // KLIP UJI PUSTAKA ASET — SKILL ADEGAN LAMARAN (sumber utama)
-// 26,5 detik vertikal: bangunan bergantian + pintu apartemen dibuka
+// 29,5 detik vertikal: bangunan bergantian + pintu apartemen dibuka
 // karakter masuk tanpa tembus + barisan profesi berseragam.
 // Full film tanpa tulisan adegan, tanpa musik latar.
 // Disalin ke repo render src/studio/engine/assets-pustaka-test.ts
@@ -8,7 +8,8 @@
 // ============================================================
 import * as THREE from "three";
 import { clamp, lerp, mat, mesh, sky, smooth } from "../original/util";
-import { bubbleTree } from "./motor-rumah";
+import { bubbleTree, makeRumah } from "./motor-rumah";
+import { makeMotorBiruBerpenumpang } from "./assets-motor";
 import {
   makeApartemen, makeGedungKantorKaca, makeHotelMewah, makeInteriorKantor,
   makeInteriorMewah, makePabrik, makeRumahMewah, makeSekolah,
@@ -246,7 +247,47 @@ export function createPustakaTest(): PustakaTest {
     });
   }
 
-  // ---- 9 & 10) Barisan profesi berseragam ----
+
+  // ---- 9) Motor BIRU, cara bermotor yang baik ----
+  {
+    const grup = new THREE.Group();
+    grup.add(langit());
+    const rumput = mesh(new THREE.PlaneGeometry(60, 30), mat("#69b45e", 0.95), 0, -0.03, -4, grup, false);
+    rumput.rotation.x = -Math.PI / 2;
+    const jalan = mesh(new THREE.PlaneGeometry(60, 4.6), mat("#565a63", 0.92), 0, 0, 1.4, grup, false);
+    jalan.rotation.x = -Math.PI / 2;
+    for (let x = -24; x < 24; x += 2.4) {
+      const garis = mesh(new THREE.PlaneGeometry(1.15, 0.16), mat("#f4ecd2", 0.85), x, 0.015, 1.4, grup, false);
+      garis.rotation.x = -Math.PI / 2;
+    }
+    [-13.5, -4.5, 4.5, 13.5].forEach((x, i) => {
+      const rumah = makeRumah({ wall: ["#f0e3c8", "#e8f0e2", "#f6e8d8", "#eef0e4"][i], seed: i });
+      rumah.position.set(x, 0, -5.6);
+      grup.add(rumah);
+      const pohon = bubbleTree(1.25, i + 31);
+      pohon.position.set(x + 4.2, 0, -2.7);
+      grup.add(pohon);
+    });
+    const { motor } = makeMotorBiruBerpenumpang("Siswa SMA", "Siswi SMA", 1);
+    const kendaraan = new THREE.Group();
+    kendaraan.add(motor.root);
+    kendaraan.position.set(-5.2, 0, 1.4);
+    grup.add(kendaraan);
+    tambah({
+      durasi: 3, grup, bg: "#8ac8f2", fov: 50,
+      camDari: [-4.4, 2.1, 8.8], camKe: [2.6, 1.95, 8.2],
+      lihatDari: [-4.6, 1.25, 0.8], lihatKe: [2.4, 1.2, 0.8],
+      animasi: (u, t) => {
+        const k = smooth(clamp(u / 3));
+        const x = lerp(-5.2, 3.1, k);
+        kendaraan.position.x = x;
+        kendaraan.position.y = Math.abs(Math.sin(t * 9)) * 0.012;
+        motor.update(x + 5.2, 0.85, t);
+      },
+    });
+  }
+
+  // ---- 10 & 11) Barisan profesi berseragam ----
   const barisan = (namaList: string[], lambai: number[]) => {
     const grup = new THREE.Group();
     grup.add(langit());
@@ -275,7 +316,7 @@ export function createPustakaTest(): PustakaTest {
   barisan(["Perawat", "Nelayan", "Tentara", "Siswa SMA", "Siswi SMA", "Marinir"], [0, 3, 4, 5]);
 
   const camera = new THREE.PerspectiveCamera(52, 720 / 1280, 0.1, 400);
-  const duration = jam; // 26,5 detik
+  const duration = jam; // 29,5 detik
 
   return {
     scene, camera, duration,

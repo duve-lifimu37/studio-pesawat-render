@@ -27,14 +27,14 @@ if [ "${MODE:-film}" = "motor" ]; then
 fi
 
 
-# Mode klip uji pustaka aset lamaran (26,5 detik): efek bunyi adegan saja, tanpa dialog/musik.
+# Mode klip uji pustaka aset lamaran (29,5 detik): efek bunyi adegan saja, tanpa dialog/musik.
 if [ "${MODE:-film}" = "pustaka" ]; then
   python3 render/make-pustaka-sfx.py
-  ffmpeg -y -i final/sfx.wav -af "loudnorm=I=-14:TP=-1:LRA=11,aresample=48000" -ar 48000 -t 26.5 -c:a pcm_s16le final/audio.wav
+  ffmpeg -y -i final/sfx.wav -af "loudnorm=I=-14:TP=-1:LRA=11,aresample=48000" -ar 48000 -t 29.5 -c:a pcm_s16le final/audio.wav
   OUT="final/pustaka-aset-lamaran-bangunan-50profesi-uji-vertikal-30fps.mp4"
   ffmpeg -y -i final/video.mp4 -i final/audio.wav \
     -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -ar 48000 -ac 2 \
-    -movflags +faststart -t 26.5 "$OUT"
+    -movflags +faststart -t 29.5 "$OUT"
   ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,channels \
     -of default=noprint_wrappers=1 "$OUT"
   ls -la final
