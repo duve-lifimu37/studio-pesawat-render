@@ -10,6 +10,14 @@
 // gelap, subtitle karaoke saja, tanpa musik latar, anti-kembar
 // rambut perempuan panjang+sanggul campur alis/hidung beda.
 // Mode render "lamaran-tahunbaru".
+// REVISI nine 2026-12-30: zoom berani ala dracin sinematik (FOV 28,
+// kamera jauh lebih dekat, extreme close-up bergantian), watermark
+// kecil "Dunia Bloxe" di TENGAH frame semi transparan, dan adegan
+// wajib Roy duduk menangis di tepi kasur peluk jaket Ayah dihibur
+// Ibu duduk di samping memeluk mengelus kepala (beat titik sedih,
+// dibuat ulang jauh lebih sedih dramatis: diam membeku, mata
+// berkaca air mata jatuh, bibir gemetar, bahu bergetar, bisik
+// polos, jeda hening, Ibu luluh, emosi naik bertahap).
 import * as THREE from "three";
 import { box, canvasTex, clamp, cyl, lerp, mat, mesh, smooth, sph } from "../original/util";
 import { Character, type Pose } from "./lamaran-character";
@@ -33,7 +41,8 @@ export const TB_LINES: TbLine[] = [
   { start: 40.7, dur: 3.767, speaker: "roy", text: "Nomor Ayah tidak aktif. Jaketnya masih kusimpan…" },
   { start: 48.7, dur: 2.979, speaker: "laras", text: "Kita patungan, kita telepon terminal. Sama-sama!" },
   { start: 56.7, dur: 3.619, speaker: "roy", text: "Jaket Ayah… boleh kupeluk sampai jam dua belas?" },
-  { start: 64.7, dur: 3.398, speaker: "ibu", text: "Sabar, usaha, doa. Lihat ke gerbang, Roy." },
+  { start: 60.5, dur: 4.969, speaker: "ibu", text: "Sini, Nak… Ibu di sini. Menangis saja dulu, tidak apa-apa." },
+  { start: 65.6, dur: 3.398, speaker: "ibu", text: "Sabar, usaha, doa. Lihat ke gerbang, Roy." },
   { start: 77.6, dur: 2.051, speaker: "ayah", text: "Roy! Ayah pulang, Nak!" },
   { start: 81.8, dur: 2.716, speaker: "roy", text: "Ayah! Ini hadiah Tahun Baru terbaik!" },
   { start: 85.0, dur: 2.394, speaker: "laras", text: "Selamat Tahun Baru! Subscribe ya!" },
@@ -138,6 +147,7 @@ function papanLangkah(g: THREE.Group) {
 export function createLamaranTahunBaru() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#2a4a7a"); // malam biru lembut
+  scene.fog = new THREE.Fog("#3a5a8a", 10, 30); // latar melunak sinematik
   scene.add(new THREE.HemisphereLight("#bcd4ff", "#5a4a3a", 1.05));
   const moon = new THREE.DirectionalLight("#d8e8ff", 1.15);
   moon.position.set(-7, 13, 9); moon.castShadow = true;
@@ -146,7 +156,7 @@ export function createLamaranTahunBaru() {
   scene.add(moon); scene.add(moon.target);
   const warm = new THREE.DirectionalLight("#ffd9a0", 1.5);
   warm.position.set(6, 7, 11); scene.add(warm);
-  const camera = new THREE.PerspectiveCamera(40, 720 / 1280, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(28, 720 / 1280, 0.05, 200); // zoom berani dracin (dari 40 tanggung)
   const sets: THREE.Group[] = [];
 
   const kotaMalam = (teks: string) => {
@@ -177,8 +187,12 @@ export function createLamaranTahunBaru() {
   const kamar = interiorMalam("#d4e0ea"); scene.add(kamar); sets[5] = kamar; // tas+jaket
   P.bed(kamar, -2.6, -2.0, "#5b9bd5", 0);
   sets[6] = kotaMalam("PATUNGAN WARGA");                // proses
-  const sedih = interiorMalam("#e4d4b4"); scene.add(sedih); sets[7] = sedih; // titik sedih
+  const sedih = interiorMalam("#e4d4b4"); scene.add(sedih); sets[7] = sedih; // titik sedih: kasur
   fotoKeluarga(sedih, -1.6, 4.3, -3.55);
+  P.bed(sedih, 0, -1.7, "#5b9bd5", 0); // kasur Roy, tepi depan z~-0,4
+  P.sofa(sedih, 3.1, -2.4, "#3a8a8a", 0, 2.2);
+  const lampuKasur = new THREE.PointLight("#ffd9a0", 14, 9, 1.6);
+  lampuKasur.position.set(-2.2, 2.6, 0.6); sedih.add(lampuKasur); // cahaya hangat lembut wajah
   const langkah = interiorMalam("#cfe0c8"); scene.add(langkah); sets[8] = langkah;
   papanLangkah(langkah);
   sets[9] = kotaMalam("SELAMAT TAHUN BARU");            // payoff gerbang
@@ -373,13 +387,33 @@ export function createLamaranTahunBaru() {
         P0(nenek, -0.6, 1.6, 0.1, { mouth: "grin" }, t);
         break;
       }
-      case 7: { // titik sedih zoom: bisik ke jaket ayah, jeda hening
-        pelukJaket(roy, -0.2, 0.2, 0.12, t, {
-          mouth: u > 4.6 ? "flat" : "flat", emosi: "takutDitinggal", tear: u > 2.0,
-          talk: u > 4.6 ? 1 : 0, hipY: 0.82, head: [0.3, Math.sin(t * 0.8) * 0.06, 0.07],
-        });
-        P0(laras, 2.8, -1.0, -0.55, { mouth: "flat", emosi: "sedihDalam" }, t);
-        P0(ibu, -3.0, -1.1, 0.6, { mouth: "flat", emosi: "sedihDalam" }, t);
+      case 7: { // TITIK SEDIH DRAMATIS: Roy duduk menangis di tepi kasur
+        // peluk jaket Ayah, Ibu duduk di samping memeluk mengelus kepala.
+        // Emosi naik bertahap: diam membeku -> mata berkaca -> bisik polos
+        // -> jeda hening -> Ibu luluh memeluk. Extreme close-up bergantian.
+        const getar = u > 2.2 ? Math.sin(t * 21) * 0.009 * Math.min(1, (u - 2.2) / 1.2) : 0; // bahu bergetar menahan tangis
+        const dudukRoy = (extra: Partial<Pose>) => P0(roy, -0.48, -0.42, 0.12, {
+          p: [-0.48, getar, -0.42], hipY: 0.8, // duduk penuh di tepi kasur
+          lf: [0.17, 0.07, 0.46], rf: [-0.17, 0.07, 0.46], // kaki menapak lantai
+          l: [0.22, 0.16, 0.42], r: [-0.22, 0.16, 0.42], // peluk jaket erat
+          lean: 0.2, mouth: "flat", alis: "sedih", hidung: "kerut",
+          emosi: "takutDitinggal", tear: u > 1.4, // air mata jatuh perlahan
+          head: [0.34, Math.sin(t * 0.7) * 0.05, 0.07], ...extra,
+        }, t);
+        dudukRoy(u >= 0.7 && u < 4.5 ? { talk: 1 } : {}); // bisik polos 56,7-60,3
+        jaket.visible = true; jaket.scale.setScalar(0.66);
+        jaket.position.set(-0.43, 1.04 + getar, 0.02); jaket.rotation.y = 0.12;
+        // Ibu duduk di samping di kasur yang sama, memeluk + mengelus kepala Roy
+        const elus = Math.sin(t * 2.6) * 0.05;
+        P0(ibu, 0.62, -0.42, -0.18, {
+          hipY: 0.8, lf: [0.17, 0.07, 0.46], rf: [-0.17, 0.07, 0.46],
+          // tangan kanan Ibu melingkungi bahu Roy, mengelus kepalanya perlahan
+          r: [-0.82, 0.92 + elus, 0.12], l: [0.34, 0.14, 0.36],
+          lean: 0.14, mouth: u >= 4.5 ? "open" : "flat", talk: u >= 4.5 ? 1 : 0,
+          alis: "sedih", emosi: "sedihDalam", tear: u > 5.4,
+          head: [0.2, -0.34, -0.06],
+        }, t);
+        P0(laras, 2.9, -1.1, -0.55, { mouth: "flat", emosi: "sedihDalam", alis: "sedih" }, t);
         break;
       }
       case 8: { // papan 3 langkah mentor Ibu
@@ -424,19 +458,46 @@ export function createLamaranTahunBaru() {
       }
     }
 
-    const shotIdx = u < 2.7 ? 0 : u < 5.3 ? 1 : 2;
-    const shot = CAM[beat][shotIdx];
-    const su = shotIdx === 0 ? u / 2.7 : shotIdx === 1 ? (u - 2.7) / 2.6 : (u - 5.3) / 2.7;
-    const look = new THREE.Vector3(...shot.look);
-    const pos = new THREE.Vector3(...shot.pos).sub(look).multiplyScalar(1.4 - su * 0.18).add(look);
-    pos.x += Math.sin(t * 0.7) * 0.05; pos.y += Math.sin(t * 0.9 + 1) * 0.03;
-    camera.position.copy(pos);
-    camera.lookAt(look);
+    if (beat === 7) {
+      // extreme close-up bergantian Roy-Ibu ala dracin (FOV28, jarak ~2,0-2,4
+      // => visibleHeight ~1,0-1,2 wajah memenuhi frame), push-in perlahan
+      const seg = u < 4.5 ? 0 : u < 6.2 ? 1 : 2; // Roy bisik -> Ibu luluh -> Roy dipeluk
+      const su7 = seg === 0 ? u / 4.5 : seg === 1 ? (u - 4.5) / 1.7 : (u - 6.2) / 1.8;
+      const look7 = seg === 1 ? new THREE.Vector3(0.55, 1.82, -0.42) : new THREE.Vector3(-0.45, 1.8, -0.42);
+      const d7 = (seg === 0 ? 2.45 - su7 * 0.5 : 2.3 - su7 * 0.35);
+      camera.position.set(look7.x + (seg === 1 ? -0.35 : 0.3) + Math.sin(t * 0.6) * 0.02, look7.y + 0.12, look7.z + d7);
+      camera.lookAt(look7);
+    } else {
+      const shotIdx = u < 2.7 ? 0 : u < 5.3 ? 1 : 2;
+      const shot = CAM[beat][shotIdx];
+      const su = shotIdx === 0 ? u / 2.7 : shotIdx === 1 ? (u - 2.7) / 2.6 : (u - 5.3) / 2.7;
+      const look = new THREE.Vector3(...shot.look);
+      // ZOOM BERANI: faktor jarak jauh lebih kecil dari lama (1,4->1,22):
+      // establishing singkat 0,8, dialog/reaksi 0,52, penutup beat 0,66
+      const faktor = [0.8, 0.52, 0.66][shotIdx] - su * 0.07;
+      const pos = new THREE.Vector3(...shot.pos).sub(look).multiplyScalar(faktor).add(look);
+      pos.x += Math.sin(t * 0.7) * 0.03; pos.y += Math.sin(t * 0.9 + 1) * 0.02;
+      camera.position.copy(pos);
+      camera.lookAt(look);
+    }
   };
 
   const overlay = (c: CanvasRenderingContext2D, time: number) => {
     const { width: W, height: H } = c.canvas;
     c.clearRect(0, 0, W, H);
+    const vg = c.createRadialGradient(W / 2, H * 0.42, H * 0.28, W / 2, H * 0.5, H * 0.78);
+    vg.addColorStop(0, "rgba(255,244,220,0.08)");
+    vg.addColorStop(0.65, "rgba(20,40,80,0)");
+    vg.addColorStop(1, "rgba(15,35,75,0.22)");
+    c.fillStyle = vg; c.fillRect(0, 0, W, H);
+    // watermark kecil Dunia Bloxe di TENGAH frame, semi transparan halus
+    c.save();
+    c.font = "700 26px Arial, sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.shadowColor = "rgba(10,25,55,0.5)"; c.shadowBlur = 5; c.shadowOffsetY = 1;
+    c.fillStyle = "rgba(255,255,255,0.38)";
+    c.fillText("Dunia Bloxe", W / 2, H / 2);
+    c.restore();
     const line = TB_LINES.find((l) => time >= l.start - 0.05 && time <= l.start + l.dur + 0.55);
     if (!line) return;
     const words = line.text.split(" ");

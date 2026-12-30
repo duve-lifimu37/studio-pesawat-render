@@ -121,8 +121,19 @@
     "label": "roy"
   },
   {
+    "index": 15,
+    "start": 60.5,
+    "speaker": "ibu",
+    "voice": "avocado_v2:vg_id_f32",
+    "speed": 96,
+    "text": "Sini, Nak… Ibu di sini. Menangis saja dulu, tidak apa-apa.",
+    "duration": 4.969,
+    "file": "voices/voice-15.mp3",
+    "label": "ibu"
+  },
+  {
     "index": 11,
-    "start": 64.7,
+    "start": 65.6,
     "speaker": "ibu",
     "voice": "avocado_v2:vg_id_f32",
     "speed": 104,

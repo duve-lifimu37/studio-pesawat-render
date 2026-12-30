@@ -10,10 +10,17 @@ export const KONFIGURASI_FILM = {
     kamera: "framing menyesuaikan format: vertikal rapat tokoh tengah-bawah, 16:9 lebih lebar establishing + kelompok",
   },
   kamera: {
-    gaya: "SeaDreams 2.5 ala dracin, framing rapat vertikal",
-    fov: 28, zoomAkting: "LEBIH ZOOM dari patokan Acara Keluarga FOV28: close-up/medium close-up dominan, wide hanya establishing singkat", potonganDetik: [2, 4],
-    shot: ["close-up hook emosi", "medium dialog sejajar mata", "wide establishing", "insert benda penting", "low-angle menengadah bulan bintang", "tracking kendaraan 360"],
-    gerak: "push-in pelan, orbit drift, pan easing, tidak diam kaku",
+    gaya: "ZOOM BERANI ala dracin sinematik (SeaDreams 2.5 diperketat, nine 2026-12-30 koreksi Tahun Baru: zoom tanggung kurang dekat)",
+    fov: 23, zoomAkting: "wajah MEMENUHI frame saat dialog/emosi; hook 1,5->1,15, medium close-up default 2,0->1,7, reaksi 1,45->1,25 bergantian 1,5-2,5 detik, extreme close-up 0,95->0,85 mata/alis/hidung/bibir, push-in dramatis 2,0->1,2, over-shoulder 1,9->1,65, wide HANYA establishing <=1,5 detik lalu potong tempat lain ala dracin (visibleHeight, preset lengkap assets/camera-settings.ts)",
+    potonganDetik: [1.5, 2.5],
+    shot: ["hook wajah besar detik pertama", "over-shoulder dialog", "reaction close-up bergantian cepat", "extreme close-up mata/alis/hidung/bibir", "push-in dramatis klimaks", "wide establishing sangat singkat", "insert benda besar", "low-angle menengadah bulan bintang", "tracking kendaraan 360 rapat"],
+    gerak: "push-in dalam easing halus, orbit drift rapat, pan easing, tidak diam kaku, tidak lompat",
+    latar: "lembut sederhana terang + vignette/glow sinematik halus (mesin belum DOF/bokeh sungguhan, jangan latar ramai tajam bersaing wajah)",
+    cahayaWajah: "bersih mengkilap terang key+fill lembut, tanpa merah/kuning jenuh, tanpa gelap",
+  },
+  watermark: {
+    teks: "Dunia Bloxe", posisi: "KECIL di TENGAH frame", alpha: 0.38, ukuranPx720: 26,
+    aturan: "nama channel sendiri semi transparan halus di semua video episode selanjutnya, tidak mengganggu wajah/subtitle; watermark platform lain tetap dilarang",
   },
   cahaya: {
     siang: "biru terang cerah enak ditonton",
@@ -68,7 +75,7 @@ export const KONFIGURASI_FILM = {
 
 export const TREND_SHORTS_DAN_ALGORITMA = {
   hook: "gerakan + masalah 1-3 detik pertama, tanpa intro/judul",
-  shot: "ganti shot/angle tiap 2-4 detik, close-up reaksi, insert benda penting",
+  shot: "zoom berani dracin: ganti shot/angle tiap 1,5-2,5 detik, wajah besar, reaction+extreme close-up, over-shoulder, push-in dalam, wide <=1,5 detik, insert benda besar",
   subtitle: "karaoke kata aktif kuning di safe zone, tidak tertutup UI platform",
   struktur: "twist tengah, payoff akhir memuaskan, frame akhir nyambung frame awal untuk loop",
   cta: "ajakan komentar yang nyambung cerita, kata trend secukupnya jika dibutuhkan",

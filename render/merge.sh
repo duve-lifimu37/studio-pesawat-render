@@ -87,6 +87,44 @@ if [ "${MODE:-film}" = "dunia" ]; then
   exit 0
 fi
 
+# Mode klip uji zoom berani dracin (19,6 detik): dialog + efek, tanpa musik.
+if [ "${MODE:-film}" = "zoomberani" ]; then
+  python3 render/make-sfx-zoom.py
+  python3 render/make-voices-zoom.py
+  python3 - <<'PYEOF'
+import json, subprocess, re
+timing = [t for t in json.load(open("voices/timing.json")) if t["text"]]
+inputs = ["-i", "final/sfx.wav"]
+for t in timing: inputs += ["-i", t["file"]]
+filters, labels = [], []
+for n, t in enumerate(timing, start=1):
+    ms = int(t["start"] * 1000)
+    filters.append(f"[{n}:a]apad=pad_dur=0.3,atrim=0:4.5,adelay={ms}|{ms}[v{n}]")
+    labels.append(f"[v{n}]")
+filters.append("".join(labels) + f"amix=inputs={len(labels)}:duration=longest:normalize=0,asplit=2[voice][sc]")
+filters.append("[0:a]volume=0.6[sfxraw]")
+filters.append("[sfxraw][sc]sidechaincompress=threshold=0.02:ratio=6:attack=60:release=500[ducked]")
+filters.append("[ducked][voice]amix=inputs=2:duration=first:normalize=0[aout]")
+subprocess.run(["ffmpeg","-y",*inputs,"-filter_complex",";".join(filters),"-map","[aout]","-t","19.6","-c:a","pcm_s16le","final/premix.wav"], check=True)
+meas = subprocess.run(["ffmpeg","-i","final/premix.wav","-af","loudnorm=I=-12:TP=-3:LRA=11:print_format=json","-f","null","-"], capture_output=True, text=True).stderr
+m = json.loads(re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", meas, re.S).group(0))
+ln = (f"loudnorm=I=-12:TP=-3:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}"
+      f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}"
+      f":offset={m['target_offset']}:linear=true,aresample=48000,volume=-2dB,alimiter=limit=0.8")
+subprocess.run(["ffmpeg","-y","-i","final/premix.wav","-af",ln,"-ar","48000","-t","19.6","-c:a","pcm_s16le","final/audio.wav"], check=True)
+print("loudnorm measured", m)
+PYEOF
+  OUT="final/uji-zoom-berani-dracin-roy-laras-vertikal-30fps.mp4"
+  ffmpeg -y -i final/video.mp4 -i final/audio.wav \
+    -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -ar 48000 -ac 2 \
+    -movflags +faststart -t 19.6 "$OUT"
+  ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,channels \
+    -of default=noprint_wrappers=1 "$OUT"
+  ls -la final
+  echo "FINAL_FILE=$OUT" >> "$GITHUB_ENV"
+  exit 0
+fi
+
 # 2) Efek bunyi aksi di dalam video, disesuaikan adegan per beat
 if [ "${MODE:-film}" = "lamaran-roy" ]; then python3 render/make-sfx-roy.py;
 elif [ "${MODE:-film}" = "lamaran-kursi" ]; then python3 render/make-sfx-kursi.py;
