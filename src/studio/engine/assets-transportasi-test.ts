@@ -116,7 +116,7 @@ export function createTransportasiTest(): TransportasiTest {
       animasi: (u, t) => {
         pesawat.update(0, 0, t);
         // pramugari menyambut di atas tangga dekat pintu
-        diam(pramugari, V3(4.35, 1.5, 2.35), 0.7, t, u > 0.6 && u < 2.2);
+        diam(pramugari, V3(4.75, 0, 3.35), -0.5, t, u > 0.6 && u < 2.6);
         if (u < 1.1) {
           pintu.setOpen(0);
           jalan(penumpang, V3(7.2, 0, 5.6), V3(3.35, 0, 4.35), fase(u, 0, 1.1));
@@ -169,8 +169,8 @@ export function createTransportasiTest(): TransportasiTest {
     const pramugari = aktor(grup, "Pramugari", 1, 0.72);
     tambah({
       durasi: 3.6, grup, bg: "#a8d4f2", fov: 54,
-      camDari: [7.6, 3.9, 9.6], camKe: [4.6, 3.4, 8.2],
-      lihatDari: [0.4, 2.5, 0], lihatKe: [0.9, 2.45, 0],
+      camDari: [6.6, 3.7, 8.8], camKe: [4.0, 3.35, 7.4],
+      lihatDari: [-0.6, 2.4, 0], lihatKe: [-0.2, 2.35, 0],
       animasi: (u, t) => {
         pesawat.update(u * 3, 0.7, t);
         // pilot pegang yoke, sesekali menoleh
@@ -316,7 +316,7 @@ export function createTransportasiTest(): TransportasiTest {
     const titikJalan = [V3(-11, 0, 3.5), V3(-5, 0, 1.2), V3(0.5, 0, 2.6), V3(5.5, 0, 0.4), V3(11, 0, 2.8)];
     const jalanKurva = makeJalanKurva(titikJalan, 3.6);
     grup.add(jalanKurva.grup);
-    [[-8, -2.5], [-2, 5.6], [3.5, -2.2], [8.5, 5.4]].forEach(([x, z], i) => {
+    [[-8, -2.8], [-2, -3.0], [3.5, -2.6], [8.5, -2.8]].forEach(([x, z], i) => {
       const pohon = bubbleTree(1.25, i + 51);
       pohon.position.set(x, 0, z);
       grup.add(pohon);
@@ -335,8 +335,8 @@ export function createTransportasiTest(): TransportasiTest {
     mobil.root.attach(penumpang.root);
     tambah({
       durasi: 4.0, grup, bg: "#8ac8f2", fov: 52,
-      camDari: [-6.5, 3.0, 10.5], camKe: [5.0, 2.8, 9.6],
-      lihatDari: [-4.5, 1.2, 1.8], lihatKe: [4.2, 1.15, 1.6],
+      camDari: [-6.5, 4.7, 9.8], camKe: [5.0, 4.5, 9.2],
+      lihatDari: [-4.5, 1.1, 1.8], lihatKe: [4.2, 1.05, 1.6],
       animasi: (u, t) => {
         const k = fase(u, 0, 4.0);
         const { jarak, belok } = ikutiJalur(mobil, jalanKurva.kurva, lerp(0.08, 0.86, k));
@@ -369,19 +369,19 @@ export function createTransportasiTest(): TransportasiTest {
     const pintu = bus.pintu[0];
     tambah({
       durasi: 4.0, grup, bg: "#8ac8f2", fov: 52,
-      camDari: [6.8, 3.2, 11.5], camKe: [3.4, 2.9, 9.8],
-      lihatDari: [0.8, 1.7, 0.4], lihatKe: [0.9, 1.65, 0.3],
+      camDari: [6.2, 4.6, 10.8], camKe: [3.2, 4.3, 9.4],
+      lihatDari: [0.7, 1.55, 0.3], lihatKe: [0.8, 1.5, 0.2],
       animasi: (u, t) => {
         bus.update(0, 0, t);
         dudukkan(sopir, bus, 0, { tangan: "setir", pandang: [Math.sin(t * 0.9) * 0.25, 0] });
         dudukkan(penumpangDuduk, bus, 3, { tangan: "pangku" });
         penumpangDuduk.head.rotation.y = 0.55; // ngintip jendela bus
         // penumpang berdiri pegang gantungan
-        berdiri.root.position.set(0.65, 0.7, 0);
+        berdiri.root.position.set(2.2, 0.7, 0);
         berdiri.root.rotation.y = Math.PI / 2;
         resetPose(berdiri);
-        poseTangan(berdiri, 1, bus.pegangan[2]);
-        poseTangan(berdiri, 0, V3(0.95, 1.55, -0.35));
+        poseTangan(berdiri, 1, bus.pegangan[0]);
+        poseTangan(berdiri, 0, V3(2.5, 1.55, -0.35));
         berdiri.body.rotation.z = Math.sin(t * 1.8) * 0.03;
         if (u < 1.0) {
           pintu.setOpen(0);
@@ -431,8 +431,8 @@ export function createTransportasiTest(): TransportasiTest {
     const pintuGeser = kereta.pintu[0];
     tambah({
       durasi: 4.0, grup, bg: "#8ac8f2", fov: 52,
-      camDari: [2.5, 3.4, 12.5], camKe: [0.4, 3.1, 10.8],
-      lihatDari: [0.6, 2.1, 0.3], lihatKe: [0.3, 2.05, 0.2],
+      camDari: [2.2, 4.8, 11.2], camKe: [0.2, 4.5, 9.8],
+      lihatDari: [0.5, 1.95, 0.2], lihatKe: [0.2, 1.9, 0.1],
       animasi: (u, t) => {
         const geserX = lerp(-0.7, 0.9, fase(u, 0, 4.0));
         kereta.root.position.x = geserX;
@@ -476,11 +476,11 @@ export function createTransportasiTest(): TransportasiTest {
       grup.add(pohon);
     });
     const sepeda = makeSepeda();
-    sepeda.root.position.set(-6.5, 0, 2.6);
+    sepeda.root.position.set(-5.6, 0, 2.6);
     grup.add(sepeda.root);
     const pengayuh = aktor(grup, "Siswa SMA", 8, 0.66);
     const becak = makeBecak();
-    becak.root.position.set(-3.4, 0, -0.9);
+    becak.root.position.set(-2.7, 0, -0.9);
     grup.add(becak.root);
     const tukangBecak = aktor(grup, "Pedagang", 1, 0.66);
     const penumpangBecak = aktor(grup, "Guru", 5, 0.64);
@@ -489,32 +489,32 @@ export function createTransportasiTest(): TransportasiTest {
     becak.root.attach(tukangBecak.root);
     becak.root.attach(penumpangBecak.root);
     const angkot = makeAngkot();
-    angkot.root.position.set(2.2, 0, 2.9);
+    angkot.root.position.set(1.1, 0, 2.9);
     angkot.pintu[2].setOpen(0.85); // pintu geser terbuka
     grup.add(angkot.root);
     const sopirAngkot = aktor(grup, "Sopir", 6, 0.68);
     dudukkan(sopirAngkot, angkot, 0, { tangan: "setir" });
     angkot.root.attach(sopirAngkot.root);
     const truk = makeTruk();
-    truk.root.position.set(6.8, 0, -1.6);
+    truk.root.position.set(4.7, 0, -1.6);
     grup.add(truk.root);
     const sopirTruk = aktor(grup, "Kurir", 2, 0.68);
     dudukkan(sopirTruk, truk, 0, { tangan: "setir" });
     truk.root.attach(sopirTruk.root);
     tambah({
       durasi: 4.0, grup, bg: "#8ac8f2", fov: 54,
-      camDari: [-4.5, 3.4, 14.5], camKe: [4.5, 3.2, 13.8],
-      lihatDari: [-3.2, 1.5, 0.4], lihatKe: [4.6, 1.5, 0.2],
+      camDari: [-3.8, 3.6, 15.5], camKe: [3.8, 3.4, 14.8],
+      lihatDari: [-2.6, 1.45, 0.4], lihatKe: [3.9, 1.45, 0.2],
       animasi: (u, t) => {
         const k = fase(u, 0, 4.0);
-        sepeda.root.position.x = lerp(-6.5, 1.5, k);
+        sepeda.root.position.x = lerp(-5.6, 0.6, k);
         sepeda.update(k * 8, 0.8, t, Math.sin(u * 1.4) * 0.35);
         poseKayuh(pengayuh, sepeda, t);
-        becak.root.position.x = lerp(-3.4, 3.4, k);
+        becak.root.position.x = lerp(-2.7, 2.7, k);
         becak.update(k * 6.8, 0.7, t);
-        angkot.root.position.x = lerp(2.2, 8.6, k);
+        angkot.root.position.x = lerp(1.1, 6.3, k);
         angkot.update(k * 6.4, 0.8, t);
-        truk.root.position.x = lerp(6.8, 12.4, k);
+        truk.root.position.x = lerp(4.7, 9.7, k);
         truk.update(k * 5.6, 0.75, t);
         penumpangBecak.head.rotation.y = Math.sin(t * 0.9) * 0.4;
       },
@@ -649,7 +649,7 @@ export function createTransportasiTest(): TransportasiTest {
     siswa.root.rotation.y = 0.55;
     const guru = aktor(grup, "Guru", 2, 0.95);
     const kunci = makeBarangLantai("kunci");
-    kunci.position.set(-0.35, 0.03, 1.35);
+    kunci.position.set(-0.52, 0.03, 1.18);
     grup.add(kunci);
     const buku = makeBarangLantai("buku");
     buku.position.set(1.7, 0.03, 0.9);
@@ -666,22 +666,23 @@ export function createTransportasiTest(): TransportasiTest {
           const k = Math.sin(fase(u, 0.15, 1.5) * Math.PI);
           siswa.root.position.set(-0.9, 0, 0.5);
           siswa.root.rotation.y = 0.55;
-          poseMembungkuk(siswa, k, "ambil", V3(-0.35, 0.06, 1.35), t);
+          poseMembungkuk(siswa, k, "ambil", V3(-0.52, 0.06, 1.18), t);
           if (u > 0.95) {
             // kunci terangkat di genggaman
-            const tangan = V3(-0.35, 0.06, 1.35).lerp(V3(-0.55, 1.15, 1.0), fase(u, 0.95, 1.5));
+            const tangan = V3(-0.52, 0.06, 1.18).lerp(V3(-0.62, 1.05, 0.95), fase(u, 0.95, 1.5));
             kunci.position.copy(tangan);
-          } else kunci.position.set(-0.35, 0.03, 1.35);
+          } else kunci.position.set(-0.52, 0.03, 1.18);
           siswa.face(u > 1.2 ? "happy" : "normal");
         } else if (u < 2.7) {
           // hormat membungkuk ke guru
-          kunci.position.set(-0.55, 1.15, 1.0);
+          kunci.position.set(-0.05, 0.95, 0.75); // kunci di genggaman depan badan
           const k = Math.sin(fase(u, 1.6, 2.7) * Math.PI);
           siswa.root.position.set(-0.35, 0, 0.35);
           siswa.root.rotation.y = headingAktor(1.55 + 0.35, -0.5 - 0.35);
           poseMembungkuk(siswa, k, "hormat", undefined, t);
           guru.face("happy");
         } else {
+          kunci.position.set(0.85, 0.95, 1.05);
           // membungkuk ikat tali sepatu
           const k = fase(u, 2.85, 3.5) * (1 - fase(u, 3.95, 4.2) * 0.85);
           siswa.root.position.set(0.55, 0, 0.75);
@@ -718,11 +719,12 @@ export function createTransportasiTest(): TransportasiTest {
         siswa.root.position.set(-0.55, 0, 0.6);
         siswa.body.position.y = Math.sin(t * 2.1) * 0.015;
         if (u < 1.5) {
-          siswa.root.rotation.y = 0.42;
+          siswa.root.rotation.y = 2.35; // layar chat terlihat kamera
+          siswa.root.position.set(-0.35, 0, 0.75);
           poseHP(siswa, hp, u < 0.75 ? "scroll" : "duaTangan", t);
           diam(teman, V3(1.35, 0, 0.2), -0.45, t, false);
         } else if (u < 2.8) {
-          siswa.root.rotation.y = 0.25;
+          siswa.root.rotation.y = 0.85;
           poseHP(siswa, hp, "telepon", t);
           diam(teman, V3(1.35, 0, 0.2), -0.45, t, u > 2.3);
         } else {

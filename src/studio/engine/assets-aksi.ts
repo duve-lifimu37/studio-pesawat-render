@@ -474,7 +474,7 @@ export function poseHP(actor: StudioActor, hp: HP, mode: ModeHP, t: number) {
     const geser = Math.sin(t * 2.6);
     hp.ibuJari.position.y = -0.06 + geser * 0.055;
     hp.ibuJari.rotation.x = -Math.max(0, geser) * 0.35;
-    actor.head.rotation.x = 0.34; // menunduk melihat layar
+    actor.head.rotation.x = 0.42; // menunduk melihat layar
     actor.head.rotation.y = Math.sin(t * 0.7) * 0.06;
     if (mode === "duaTangan") {
       hp.root.updateWorldMatrix(true, false);
@@ -514,7 +514,7 @@ export function poseHP(actor: StudioActor, hp: HP, mode: ModeHP, t: number) {
     hp.setLayar("kamera");
     hp.root.rotation.set(0.35, 0, 0.15);
     hp.ibuJari.position.y = -0.12;
-    poseTangan(actor, 1, titikAktor(actor, 0.34, 1.95, 0.62));
+    poseTangan(actor, 1, titikAktor(actor, 0.44, 2.1, 0.95));
     poseTangan(actor, 0, titikAktor(actor, -0.5, 1.35, 0.25));
     actor.arms[0].rotation.z = 0.9;
     actor.head.rotation.z = 0.16;
@@ -631,7 +631,7 @@ export function poseNgintip(actor: StudioActor, j: JendelaNgintip, k: number, t:
   // kaki tetap menapak, satu kaki sedikit di depan (jinjit penasaran)
   const s = skalaAktor(actor);
   poseKaki(actor, 0, titikAktor(actor, -0.16, 0.06, -0.05));
-  poseKaki(actor, 1, titikAktor(actor, 0.17, 0.06 + kk * 0.05, 0.22));
+  poseKaki(actor, 1, titikAktor(actor, 0.17, 0.06 + kk * 0.02, 0.22));
   void s;
 }
 

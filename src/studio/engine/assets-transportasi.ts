@@ -93,18 +93,18 @@ export function makeKursiKendaraan(warna = "#3a6a96", aksen = "#7ab0d8", lebar =
   const kain = mat(warna, 0.92), kain2 = mat(aksen, 0.92);
   box(0.72, 0.18, lebar, kain, 0, 0.53, 0, g); // bantalan duduk, atas 0.62
   box(0.66, 0.1, lebar * 0.86, kain2, 0.02, 0.6, 0, g);
-  const sandar = box(0.18, 0.95, lebar, kain, -0.38, 1.05, 0, g);
+  const sandar = box(0.18, 0.78, lebar, kain, -0.38, 0.98, 0, g);
   sandar.rotation.z = 0.1;
-  const sandar2 = box(0.1, 0.8, lebar * 0.82, kain2, -0.3, 1.02, 0, g);
+  const sandar2 = box(0.1, 0.66, lebar * 0.82, kain2, -0.3, 0.96, 0, g);
   sandar2.rotation.z = 0.1;
-  box(0.16, 0.3, lebar * 0.55, kain, -0.46, 1.68, 0, g); // sandaran kepala
+  box(0.16, 0.26, lebar * 0.55, kain, -0.45, 1.48, 0, g); // sandaran kepala
   [-1, 1].forEach((s) => {
     box(0.55, 0.08, 0.11, gelap(), -0.02, 0.86, s * (lebar / 2 + 0.02), g); // sandaran lengan
     box(0.08, 0.24, 0.08, gelap(), -0.24, 0.72, s * (lebar / 2 + 0.02), g);
   });
   box(0.5, 0.44, lebar * 0.8, gelap(), -0.02, 0.22, 0, g); // kaki kursi
   // sabuk pengaman terlipat di sandaran
-  tube([[-0.28, 1.45, -lebar * 0.32], [-0.18, 0.95, 0], [-0.05, 0.66, lebar * 0.3]],
+  tube([[-0.28, 1.3, -lebar * 0.32], [-0.18, 0.92, 0], [-0.05, 0.66, lebar * 0.3]],
     0.028, mat("#3a3f48", 0.8), g, 10);
   return g;
 }
@@ -390,10 +390,10 @@ export function makePesawat(warna = "#f2f6fa", aksen = "#2e6fd8"): Kendaraan {
   }
   // bagasi atas + lampu kabin memanjang
   [-1, 1].forEach((s) => {
-    const bagasi = box(7.6, 0.62, 0.95, mat("#e4ecf4", 0.7), -0.7, CY + 1.28, s * 1.18, kabin);
+    const bagasi = box(7.6, 0.55, 0.85, mat("#e4ecf4", 0.7), -0.7, CY + 1.38, s * 1.22, s > 0 ? kulit : kabin);
     bagasi.rotation.x = s * 0.18;
     for (let i = 0; i < 6; i++)
-      box(0.04, 0.5, 0.06, mat("#b8c4d2", 0.7), -4 + i * 1.3, CY + 1.24, s * 0.72, kabin);
+      box(0.04, 0.44, 0.06, mat("#b8c4d2", 0.7), -4 + i * 1.3, CY + 1.34, s * 0.82, s > 0 ? kulit : kabin);
     const lampu = box(7.6, 0.07, 0.22, mat("#fff6dc", 0.3, "#ffedb8", 1.5), -0.7, CY + 1.62, s * 0.55, kabin);
     void lampu;
   });
@@ -470,7 +470,7 @@ export function makePesawat(warna = "#f2f6fa", aksen = "#2e6fd8"): Kendaraan {
     panjang: 12.5,
     setCutaway: (k) => {
       kulit.visible = !k;
-      hidungBelakang.visible = k;
+      hidungBelakang.visible = false; // kokpit terbuka terlihat saat cutaway
       tangga.grup.visible = !k;
     },
     update: (jarak, kecepatan, t) => {
@@ -543,7 +543,8 @@ export function makeKapal(warna = "#2e6a96", aksen = "#e8b45a"): Kendaraan {
   bendera.rotation.y = 0.3;
   // pagar dek keliling + pelampung cincin
   pagar(root, V3(-5.1, dekY + 0.1, 1.68), V3(-4.75, dekY + 0.1, 1.68)); // celah tangga naik
-  pagar(root, V3(-3.65, dekY + 0.1, 1.68), V3(4.9, dekY + 0.1, 1.68));
+  pagar(root, V3(-3.65, dekY + 0.1, 1.68), V3(-0.08, dekY + 0.1, 1.68));
+  pagar(root, V3(1.18, dekY + 0.1, 1.68), V3(4.9, dekY + 0.1, 1.68)); // celah pintu kabin
   pagar(root, V3(-5.1, dekY + 0.1, -1.68), V3(4.9, dekY + 0.1, -1.68));
   pagar(root, V3(4.9, dekY + 0.1, 1.68), V3(5.7, dekY + 0.1, 0));
   pagar(root, V3(4.9, dekY + 0.1, -1.68), V3(5.7, dekY + 0.1, 0));
@@ -667,7 +668,7 @@ export function makeMobil(jenis: JenisMobil = "sedan", warna = "#4a7ab8"): Kenda
   const roda: THREE.Group[] = [];
   const rodaDepan: THREE.Group[] = [];
   const cat = catMat(warna);
-  const tinggiAtap = jenis === "sedan" ? 2.02 : jenis === "mpv" ? 2.3 : jenis === "van" ? 2.55 : 2.15;
+  const tinggiAtap = jenis === "sedan" ? 2.22 : jenis === "mpv" ? 2.3 : jenis === "van" ? 2.55 : 2.15;
   const panjangBodi = jenis === "van" ? 5.1 : jenis === "mpv" ? 4.95 : 4.75;
   const lebarBodi = 1.95;
   const lantaiY = 0.42;
@@ -1334,10 +1335,10 @@ export function makeBecak(warna = "#3a9a8a", aksen = "#e8b45a"): Kendaraan {
   box(0.85, 0.1, 1.6, gelap(), 1.55, 0.42, 0, root); // pijakan kaki penumpang
   box(0.1, 0.75, 1.6, cat, 1.95, 0.85, 0, root); // panel depan
   sph(0.11, mat("#fff3cf", 0.2, "#ffe9a8", 1.2), 2.02, 1.0, 0, root, 12).scale.x = 0.6;
-  const kanopi = mesh(new THREE.CylinderGeometry(1.05, 1.05, 1.75, 20, 1, true, 0, Math.PI),
-    mat(aksen, 0.85), 0.95, 1.95, 0, root);
-  kanopi.rotation.z = Math.PI / 2;
-  kanopi.rotation.y = Math.PI / 2;
+  const kanopi = mesh(new THREE.CylinderGeometry(1.0, 1.0, 1.75, 20, 1, true, Math.PI / 2, Math.PI),
+    mat(aksen, 0.85), 0.95, 1.92, 0, root);
+  kanopi.rotation.x = Math.PI / 2;
+  kanopi.scale.x = 0.78;
   (kanopi.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
   [-0.8, 0.8].forEach((z) => {
     tube([[0.35, 1.2, z], [0.35, 2.35, z]], 0.03, logam(), root, 3);
