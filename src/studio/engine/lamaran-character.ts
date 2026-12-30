@@ -1,6 +1,4 @@
-// Karakter skill lamaran (salinan dari ~/workspace/custom-skills/adegan_lamaran/app/src/film/character.ts,
-// sumber kebenaran di skill lamaran). Dipakai klip uji motor: basis karakter
-// lamaran yang sudah bagus, hanya model rambut (hair100) + skin diganti.
+// Karakter skill lamaran (salinan sumber kebenaran skill lamaran).
 import * as THREE from "three";
 import { batik, flowers, jarik, plaid, labelTex } from "./lamaran-textures";
 import { makeProp, type PropName } from "./lamaran-props";
@@ -60,7 +58,20 @@ export const ball = (r: number, mat: THREE.Material, pos: V3, s: V3 = [1, 1, 1],
 export interface Spec {
   skin: string;
   hair: string;
-  hairStyle: "swoop" | "long" | "gray" | "curly" | "bun" | "hijab" | "short" | "none";
+  hairStyle: "swoop" | "long" | "gray" | "curly" | "bun" | "hijab" | "short"
+    | "parting" | "spike" | "ponytail" | "bob" | "bunTinggi" | "curlyPendek" | "grayTipis"
+    // Katalog gaya rambut dunia nyata (data AI, nine 2026-12-30):
+    | "buzz" | "crew" | "undercut" | "fade" | "pompadour" | "quiff" | "slickBack"
+    | "curtain" | "fringe" | "mohawk" | "mullet" | "manBun" | "topKnot" | "afro"
+    | "waves" | "pixie" | "braids" | "sanggul" | "hijabSegi" | "hijabPashmina" | "none";
+  // ATURAN ANTI-KEMBAR (nine, 2026-12-30): dalam satu film dilarang
+  // rambut kembar, skin kembar, gigi/senyum-ketawa kembar, mimik kembar.
+  // Tiga varian ini yang membedakan tiap pemeran (lihat karakter200.ts
+  // validasiCastAntiKembar / pilihCastAntiKembar).
+  hairVariant?: number;  // bentuk/volume/belah rambut dalam look asli
+  smileVariant?: number; // lebar senyum, jumlah gigi, lesung pipi
+  mimicVariant?: number; // alis, mata, iris, blush, hidung baseline
+  keriput?: number;      // 0 muda mulus, 1 orang tua agak keriput, 2-3 nenek/kakek keriput jelas (hangat berwibawa)
   outfit: string;
   female?: boolean;
   glasses?: boolean;
@@ -139,7 +150,6 @@ export class Character {
   private body = new THREE.Group();
   private torso = new THREE.Group();
   private head = new THREE.Group();
-  get headGroup() { return this.head; }
   private arms: { s: THREE.Group; e: THREE.Group; side: number; upper: THREE.Mesh; fore: THREE.Mesh; cuff: THREE.Mesh }[] = [];
   private legs: { h: THREE.Group; k: THREE.Group; side: number; thigh: THREE.Mesh; shin: THREE.Mesh; shoe: THREE.Group }[] = [];
   private torsoMesh!: THREE.Mesh;
@@ -154,6 +164,7 @@ export class Character {
   private skinMat: THREE.MeshStandardMaterial;
   private spec: Spec;
   private outfit = "";
+  get headGroup() { return this.head; }
 
   constructor(spec: Spec) {
     this.spec = spec;
@@ -250,17 +261,24 @@ export class Character {
       return R * 0.95 * Math.sqrt(Math.max(0, k)) + off;
     };
     const white = std("#fbf7f0", 0.25);
-    const irisM = std("#6a3a1f", 0.2);
+    const mv = ((s.mimicVariant ?? 0) % 24 + 24) % 24;
+    const IRIS = ["#6a3a1f", "#4a2a16", "#7a4a22", "#3a2012", "#5d3418", "#83552a"];
+    const irisM = std(IRIS[mv % IRIS.length], 0.2);
+    const eyeScale = 0.92 + (mv % 5) * 0.04;          // ukuran mata beda
+    const eyeGap = 0.16 + (mv % 4) * 0.006;           // jarak mata beda
+    const browThick = (s.female ? 0.012 : 0.019) + (mv % 4) * 0.0025;
+    const browLift = ((mv * 7) % 5 - 2) * 0.008;      // tinggi alis baseline
+    const blushOp = (s.female ? 0.14 : 0.06) + (mv % 4) * 0.035;
     const black = std("#160c08", 0.2);
     const shine = new THREE.MeshBasicMaterial({ color: "#ffffff" });
     for (const side of [-1, 1]) {
-      const x = side * 0.168;
+      const x = side * eyeGap;
       const y = 0.005;
       const g = new THREE.Group();
       g.position.set(x, y, surf(x, y, -0.022));
       g.rotation.y = Math.asin(x / R) * 0.75;
       const open = new THREE.Group();
-      open.add(ball(0.098, white, [0, 0, 0], [1.08, 0.88, 0.38]));
+      open.add(ball(0.098 * eyeScale, white, [0, 0, 0], [1.08, 0.88, 0.38]));
       const iris = new THREE.Group();
       iris.add(ball(0.054, irisM, [0, 0, 0.032], [1, 1, 0.3]));
       iris.add(ball(0.032, black, [0, 0, 0.045], [1, 1, 0.25]));
@@ -273,7 +291,7 @@ export class Character {
       h.add(g);
       this.eyes.push({ g, iris, lid, open, closed });
 
-      const brow = mesh(new THREE.TorusGeometry(0.11, s.female ? 0.014 : 0.022, 8, 18, 1.5), std(s.hairStyle === "gray" ? "#4a4446" : "#1c1210", 0.6), [x, 0.045, surf(x, 0.145, 0.012)], [1, 1, 1], [0, Math.asin(x / R) * 0.8, Math.PI / 2 - 0.75]);
+      const brow = mesh(new THREE.TorusGeometry(0.105 + (mv % 3) * 0.008, browThick, 8, 18, 1.5), std(s.hairStyle === "gray" || s.hairStyle === "grayTipis" ? "#4a4446" : "#1c1210", 0.6), [x, 0.045 + browLift, surf(x, 0.145, 0.012)], [1, 1, 1], [0, Math.asin(x / R) * 0.8, Math.PI / 2 - 0.75 + ((mv % 5) - 2) * 0.05]);
       h.add(brow);
       this.brows.push(brow);
 
@@ -281,7 +299,7 @@ export class Character {
       h.add(ball(0.045, std("#b96a48", 0.6), [side * 0.515, -0.04, -0.005], [0.35, 1.1, 0.8]));
       const blush = new THREE.Mesh(
         new THREE.CircleGeometry(0.075, 24),
-        new THREE.MeshBasicMaterial({ color: "#d9443a", transparent: true, opacity: s.female ? 0.2 : 0.1, depthWrite: false }),
+        new THREE.MeshBasicMaterial({ color: "#d9443a", transparent: true, opacity: blushOp, depthWrite: false }),
       );
       blush.position.set(side * 0.27, -0.13, surf(side * 0.27, -0.13, 0.008));
       blush.rotation.set(0.25, side * 0.62, 0);
@@ -296,10 +314,14 @@ export class Character {
       }
     }
     h.add(this.tears);
-    h.add(ball(0.072, std(new THREE.Color(s.skin).multiplyScalar(0.93).getStyle(), 0.45), [0, -0.105, surf(0, -0.1, 0.015)], [1.05, 0.95, 0.9]));
+    h.add(ball(0.066 + (mv % 4) * 0.004, std(new THREE.Color(s.skin).multiplyScalar(0.93).getStyle(), 0.45), [0, -0.105, surf(0, -0.1, 0.015)], [0.95 + (mv % 3) * 0.09, 0.95, 0.9]));
 
     // mouths
-    const lip = std("#7a2320", 0.45);
+    const sv = ((s.smileVariant ?? 0) % 24 + 24) % 24;
+    const smileW = 0.78 + (sv % 6) * 0.09;            // lebar senyum beda
+    const teethN = 2 + (sv % 3);                      // gigi terlihat 2-4
+    const LIPS = ["#7a2320", "#8c2f28", "#6e1f22", "#94403a", "#7f2a30"];
+    const lip = std(LIPS[sv % LIPS.length], 0.45);
     const inside = std("#4a1210", 0.6);
     const tooth = std("#fffaf0", 0.3);
     const my = -0.232;
@@ -312,12 +334,19 @@ export class Character {
       return g;
     };
     const smile = mk();
-    smile.add(mesh(new THREE.TorusGeometry(0.085, 0.013, 8, 24, 1.9), lip, [0, 0.055, 0], [1, 1, 1], [0, 0, -Math.PI / 2 - 0.95]));
+    smile.add(mesh(new THREE.TorusGeometry(0.085 * smileW, 0.013, 8, 24, 1.9), lip, [0, 0.055, 0], [1, 0.85 + (sv % 4) * 0.12, 1], [0, 0, -Math.PI / 2 - 0.95]));
+    // lesung pipi: kiri / kanan / dua / tidak ada, sesuai varian
+    for (const sx of [-1, 1]) if (sv % 4 === 3 || (sv % 4 === 1 && sx < 0) || (sv % 4 === 2 && sx > 0))
+      smile.add(ball(0.016, std(new THREE.Color(s.skin).multiplyScalar(0.82).getStyle(), 0.6), [sx * 0.085 * smileW, 0.01, 0.012], [1, 1, 0.5]));
     const half = (r: number) => new THREE.CircleGeometry(r, 28, Math.PI, Math.PI);
     const grin = mk();
-    grin.add(mesh(half(0.092), inside, [0, 0.022, 0.006], [1, 0.72, 1]));
-    for (const sx of [-1, 1]) grin.add(mesh(new THREE.BoxGeometry(0.042, 0.038, 0.008), tooth, [sx * 0.023, 0.002, 0.012]));
-    grin.add(mesh(new THREE.TorusGeometry(0.092, 0.009, 8, 24, Math.PI), lip, [0, 0.022, 0.008], [1, 0.72, 1], [0, 0, Math.PI]));
+    grin.add(mesh(half(0.092 * smileW), inside, [0, 0.022, 0.006], [1, 0.62 + (sv % 4) * 0.09, 1]));
+    for (let i = 0; i < teethN; i++) {
+      const tw = (0.15 * smileW) / teethN;
+      grin.add(mesh(new THREE.BoxGeometry(tw - 0.004, 0.03 + (sv % 3) * 0.006, 0.008), tooth,
+        [(i - (teethN - 1) / 2) * tw, 0.004, 0.012]));
+    }
+    grin.add(mesh(new THREE.TorusGeometry(0.092 * smileW, 0.009, 8, 24, Math.PI), lip, [0, 0.022, 0.008], [1, 0.72, 1], [0, 0, Math.PI]));
     const open = mk();
     open.add(mesh(half(0.072), inside, [0, 0.022, 0.008]));
     open.add(mesh(new THREE.BoxGeometry(0.085, 0.02, 0.008), tooth, [0, 0.01, 0.012]));
@@ -328,6 +357,35 @@ export class Character {
     flat.add(mesh(new THREE.CapsuleGeometry(0.011, 0.085, 4, 8), lip, [0, 0, 0.004], [1, 1, 1], [0, 0, Math.PI / 2]));
     this.mouths = { smile, grin, open, o, flat };
 
+    // Keriput orang tua (nine 2026-12-30): tua agak keriput halus,
+    // nenek/kakek lebih jelas, tetap hangat bersih tidak menakutkan.
+    // Pola garis beda tiap pemeran mengikuti mimicVariant (anti-kembar).
+    const kr = s.keriput ?? 0;
+    if (kr > 0) {
+      const garis = std(new THREE.Color(s.skin).multiplyScalar(0.78).getStyle(), 0.65);
+      const tebal = 0.005 + kr * 0.0022;
+      const nDahi = kr; // garis dahi 1-3
+      for (let i = 0; i < nDahi; i++) {
+        const y = 0.24 + i * 0.055 + ((mv + i) % 3) * 0.008;
+        h.add(mesh(new THREE.TorusGeometry(0.2 - i * 0.02, tebal, 6, 24, 1.5), garis,
+          [0, y, surf(0, y, 0.004)], [1, 0.55, 1], [0.35, 0, Math.PI / 2 - 0.75]));
+      }
+      for (const sx of [-1, 1]) {
+        // sudut mata (crow's feet) 1-3 garis
+        for (let i = 0; i < kr; i++)
+          h.add(mesh(new THREE.CapsuleGeometry(tebal, 0.045, 3, 6), garis,
+            [sx * 0.3, 0.02 - i * 0.035, surf(0.3, 0, 0.006)], [1, 1, 1], [0, sx * 0.7, sx * (1.1 + i * 0.25)]));
+        // garis pipi / nasolabial dari hidung ke sudut mulut
+        h.add(mesh(new THREE.CapsuleGeometry(tebal + 0.001, 0.11 + kr * 0.02, 3, 6), garis,
+          [sx * (0.13 + (mv % 3) * 0.012), -0.19, surf(0.13, -0.19, 0.006)], [1, 1, 1], [0.3, sx * 0.35, sx * 0.5]));
+        if (kr >= 2) // garis bawah mata nenek/kakek
+          h.add(mesh(new THREE.TorusGeometry(0.075, tebal, 6, 18, 1.6), garis,
+            [sx * eyeGap, -0.085, surf(eyeGap, -0.085, 0.01)], [1, 0.6, 1], [0.2, sx * 0.3, Math.PI + 0.75]));
+      }
+      if (kr >= 3) // garis sekitar mulut kakek/nenek paling tua
+        h.add(mesh(new THREE.TorusGeometry(0.11, tebal, 6, 24, Math.PI), garis,
+          [0, -0.21, surf(0, -0.21, 0.008)], [1, 0.8, 1], [0.42, 0, Math.PI]));
+    }
     if (s.mustache)
       for (const sx of [-1, 1])
         h.add(ball(0.055, std("#2a1c18", 0.8), [sx * 0.052, -0.18, surf(0.05, -0.18, 0.008)], [1.4, 0.45, 0.6], [0, 0, -sx * 0.3]));
@@ -339,12 +397,11 @@ export class Character {
       }
       h.add(mesh(new THREE.BoxGeometry(0.09, 0.016, 0.016), gm, [0, 0.025, 0.505]));
     }
-    this.buildHair();
+    if (s.hairStyle !== "none") this.buildHair();
   }
 
   private buildHair() {
     const s = this.spec;
-    const skipHair = s.hairStyle === "none";
     const h = this.head;
     const hm = new THREE.MeshStandardMaterial({ color: s.hair, roughness: s.hairStyle === "gray" ? 0.55 : 0.27, metalness: 0.08 });
     const back = (r: number, gap: number, theta: number, pos: V3, sc: V3 = [1, 1, 1], mat: THREE.Material = hm) => {
@@ -357,31 +414,82 @@ export class Character {
       mesh(new THREE.SphereGeometry(r, 48, 20, 0, Math.PI * 2, 0, theta), mat, pos, sc, [tilt, 0, 0]);
     const lock = (r: number, pos: V3, sc: V3, rot: V3) => h.add(ball(r, hm, pos, sc, rot));
 
-    if (skipHair) {
-      // rambut diganti katalog hair100 dari luar
-    } else if (s.hairStyle === "swoop" || s.hairStyle === "short") {
-      h.add(back(0.497, 1.45, Math.PI * 0.6, [0, 0.02, -0.035]));
-      h.add(cap(0.5, Math.PI * 0.34, [0, 0.035, -0.015], -0.18, [1.03, 1, 1]));
-      lock(0.27, [-0.14, 0.36, 0.14], [1.55, 0.72, 1.3], [0.22, 0.2, 0.28]);
-      lock(0.25, [0.22, 0.35, 0.15], [1.2, 0.72, 1.3], [0.22, -0.25, -0.5]);
-      lock(0.24, [0.02, 0.45, -0.02], [1.45, 0.75, 1.35], [0, 0, 0.1]);
-    } else if (s.hairStyle === "long") {
+    const hv = ((s.hairVariant ?? 0) % 24 + 24) % 24;
+    const mir = hv % 2 ? -1 : 1;                       // belah kiri/kanan
+    const vol = 0.92 + (hv % 5) * 0.05;                // volume rambut
+
+    // --- Katalog gaya rambut dunia (bentuk 3D beda terlihat) ---
+    const gaya = s.hairStyle;
+    if (["buzz","crew","undercut","fade","pompadour","quiff","slickBack","curtain","fringe","mohawk","mullet","manBun","topKnot","afro","waves","pixie","braids","sanggul","hijabSegi","hijabPashmina"].includes(gaya)) {
+      const clothCols = ["#f2e3c4","#e8d8ee","#d7ecd9","#f6d9d2","#d9e6f2","#efe0b8"];
+      if (gaya === "buzz") { h.add(cap(0.492, Math.PI*0.42, [0,0.03,-0.02], -0.12, [1.02,0.9,1])); }
+      else if (gaya === "crew") { h.add(back(0.495,1.5,Math.PI*0.55,[0,0.02,-0.035])); h.add(cap(0.5,Math.PI*0.3,[0,0.04,-0.01],-0.15,[1.02,vol,1])); lock(0.2,[0,0.43,0.08],[1.5,0.55*vol,1.2],[0.15,0,0]); }
+      else if (gaya === "undercut" || gaya === "fade") {
+        h.add(cap(0.5,Math.PI*0.3,[0,0.05,-0.01],-0.18,[1.0,vol,1]));
+        lock(0.26,[mir*-0.08,0.42,0.1],[1.5,0.8*vol,1.3],[0.2,mir*0.15,mir*0.2]);
+        if (gaya === "fade") h.add(cap(0.494,Math.PI*0.46,[0,0.015,-0.03],-0.1,[1.01,0.85,1]));
+      }
+      else if (gaya === "pompadour") { h.add(back(0.497,1.45,Math.PI*0.58,[0,0.02,-0.035])); lock(0.3,[0,0.5,0.16],[1.25,1.05*vol,1.25],[0.35,0,0]); lock(0.24,[0,0.44,-0.08],[1.4,0.8*vol,1.3],[0,0,0]); }
+      else if (gaya === "quiff") { h.add(back(0.497,1.45,Math.PI*0.58,[0,0.02,-0.035])); h.add(cap(0.5,Math.PI*0.32,[0,0.04,-0.01],-0.15)); lock(0.22,[mir*0.05,0.48,0.2],[1.15,0.95*vol,1.0],[0.45,0,mir*-0.15]); }
+      else if (gaya === "slickBack") { h.add(back(0.5,1.35,Math.PI*0.66,[0,0.03,-0.05])); for(let i=-1;i<=1;i++) lock(0.2,[i*0.16,0.44,-0.12],[0.85,0.6*vol,1.7],[-0.35,0,i*0.1]); }
+      else if (gaya === "curtain") { h.add(back(0.5,1.3,Math.PI*0.64,[0,0.02,-0.04])); h.add(cap(0.505,Math.PI*0.3,[0,0.04,-0.01],-0.1)); for(const sx of[-1,1]) lock(0.2,[sx*0.2,0.32,0.24],[0.95,1.15*vol,0.9],[0.25,sx*-0.2,sx*0.35]); }
+      else if (gaya === "fringe") { h.add(back(0.5,1.35,Math.PI*0.62,[0,0.02,-0.04])); h.add(cap(0.505,Math.PI*0.34,[0,0.04,0],0.05)); lock(0.24,[0,0.3,0.3],[1.7,0.75*vol,0.7],[0.3,0,0]); }
+      else if (gaya === "mohawk") { for(let i=0;i<6;i++){ const z=0.3-i*0.13; lock(0.15,[0,0.5-Math.abs(i-2)*0.03,z],[0.42,1.45*vol,0.85],[-0.15,0,0]); } }
+      else if (gaya === "mullet") { h.add(cap(0.5,Math.PI*0.3,[0,0.04,-0.01],-0.15)); lock(0.22,[0,0.42,0.12],[1.4,0.65*vol,1.2],[0.2,0,0]); lock(0.3,[0,-0.18,-0.34],[1.15,1.7,0.62],[0.1,0,0]); }
+      else if (gaya === "manBun" || gaya === "topKnot") { h.add(back(0.5,1.35,Math.PI*0.64,[0,0.02,-0.04])); h.add(cap(0.505,Math.PI*0.32,[0,0.04,-0.01],-0.12)); lock(gaya==="topKnot"?0.15:0.19,[0,gaya==="topKnot"?0.56:0.5,-0.14],[1,1,1],[0,0,0]); }
+      else if (gaya === "afro") { for(let i=0;i<42;i++){ const u=(i+0.5)/42, th=Math.acos(1-u*0.8), ph=i*2.39996, rr=0.5; const x=Math.sin(th)*Math.cos(ph)*rr, z=Math.sin(th)*Math.sin(ph)*rr*0.95-0.03; let y=Math.cos(th)*rr+0.08; if(z>0.24&&y<0.32)y=0.33; h.add(ball(0.17*vol,hm,[x,y,z],[1,0.9,1])); } }
+      else if (gaya === "waves") { h.add(back(0.53,1.1,Math.PI*0.74,[0,0.015,-0.05])); h.add(cap(0.515,Math.PI*0.3,[0,0.04,-0.01],-0.1)); for(const sx of[-1,1]) for(let i=0;i<4;i++) lock(0.16,[sx*(0.4+((i%2)?0.05:-0.02)),0.05-i*0.24,-0.1],[0.85,1.15,0.9],[0,0,sx*(i%2?0.3:-0.15)]); }
+      else if (gaya === "pixie") { h.add(back(0.5,1.3,Math.PI*0.6,[0,0.02,-0.04])); h.add(cap(0.505,Math.PI*0.32,[0,0.04,-0.01],-0.12)); lock(0.2,[mir*-0.16,0.36,0.18],[1.3,0.7*vol,1.1],[0.25,mir*0.2,mir*0.4]); }
+      else if (gaya === "braids") { h.add(back(0.51,1.2,Math.PI*0.68,[0,0.02,-0.04])); h.add(cap(0.51,Math.PI*0.3,[0,0.04,-0.01],-0.1)); for(const sx of[-1,1]) for(let i=0;i<6;i++) lock(0.085,[sx*(0.42-(i%2)*0.05),0.02-i*0.16,-0.08],[1,1.15,1],[0,0,sx*0.2]); }
+      else if (gaya === "sanggul") { h.add(back(0.51,1.25,Math.PI*0.67,[0,0.02,-0.035])); h.add(cap(0.505,Math.PI*0.32,[0,0.04,-0.01],-0.14)); lock(0.3,[0,-0.02,-0.44],[1.35,1.05,0.9],[0,0,0]); }
+      else { // hijabSegi / hijabPashmina
+        const cloth = std(clothCols[hv % clothCols.length], 0.65);
+        h.add(back(0.54,1.02,Math.PI*0.8,[0,0.02,-0.03],[1,1.02,1],cloth));
+        h.add(cap(0.525,Math.PI*0.26,[0,0.04,0],0.02,[1.03,1,1.02],cloth));
+        h.add(mesh(new THREE.CylinderGeometry(0.25,0.42,0.3,28),cloth,[0,-0.48,-0.03]));
+        if (gaya === "hijabSegi") h.add(mesh(new THREE.ConeGeometry(0.3,0.42,24),cloth,[0,-0.62,0.16],[1,1,0.55],[0.25,0,0]));
+        else lock(0.2,[mir*0.42,-0.3,0.05],[0.6,1.9,0.9],[0,0,mir*0.12]);
+      }
+    } else if (s.hairStyle === "swoop" || s.hairStyle === "short" || s.hairStyle === "parting" || s.hairStyle === "spike") {
+      const pendek = s.hairStyle === "short";
+      h.add(back(0.497, 1.45, Math.PI * (pendek ? 0.52 : 0.6), [0, 0.02, -0.035]));
+      h.add(cap(0.5, Math.PI * (pendek ? 0.27 : 0.34), [0, 0.035, -0.015], -0.18, [1.03, vol, 1]));
+      if (s.hairStyle === "spike") {
+        for (let i = -2; i <= 2; i++)
+          lock(0.16, [i * 0.13, 0.47 + (2 - Math.abs(i)) * 0.035, 0.05 - Math.abs(i) * 0.03], [0.75, 1.5 * vol, 0.9], [0.15, 0, -i * 0.22]);
+      } else if (s.hairStyle === "parting") {
+        lock(0.26, [mir * -0.2, 0.37, 0.13], [1.25, 0.66 * vol, 1.3], [0.22, mir * 0.25, mir * 0.45]);
+        lock(0.24, [mir * 0.24, 0.34, 0.14], [1.05, 0.62 * vol, 1.25], [0.22, mir * -0.2, mir * -0.35]);
+        lock(0.22, [mir * 0.05, 0.46, -0.04], [1.3, 0.7 * vol, 1.3], [0, 0, mir * -0.15]);
+      } else {
+        const k = pendek ? 0.62 : 1; // short jauh lebih tipis/pendek dari swoop
+        lock(0.27, [mir * -0.14, 0.36, 0.14], [1.55 * k, 0.72 * vol * k, 1.3], [0.22, mir * 0.2, mir * 0.28]);
+        lock(0.25, [mir * 0.22, 0.35, 0.15], [1.2 * k, 0.72 * vol * k, 1.3], [0.22, mir * -0.25, mir * -0.5]);
+        lock(0.24, [0.02, 0.45, -0.02], [1.45 * k, 0.75 * vol * k, 1.35], [0, 0, 0.1]);
+      }
+    } else if (s.hairStyle === "long" || s.hairStyle === "bob" || s.hairStyle === "ponytail") {
       h.add(back(0.53, 1.12, Math.PI * 0.72, [0, 0.015, -0.05]));
       h.add(cap(0.515, Math.PI * 0.3, [0, 0.04, -0.01], -0.1));
       lock(0.26, [-0.2, 0.34, 0.14], [1.35, 0.68, 1.3], [0.2, 0.2, 0.55]);
       lock(0.26, [0.22, 0.33, 0.13], [1.3, 0.68, 1.3], [0.2, -0.2, -0.55]);
-      for (const sx of [-1, 1]) lock(0.21, [sx * 0.4, -0.27, -0.13], [0.82, 1.9, 1], [0.05, 0, sx * 0.1]);
-      lock(0.4, [0, -0.2, -0.22], [1.15, 1.25, 0.65], [0, 0, 0]);
-    } else if (s.hairStyle === "bun") {
+      const panjang = s.hairStyle === "bob" ? 0.95 : s.hairStyle === "ponytail" ? 0.55 : 1.55 + (hv % 4) * 0.22;
+      for (const sx of [-1, 1]) lock(0.21, [sx * 0.4, -0.1 - panjang * 0.1, -0.13], [0.82, panjang, 1], [0.05, 0, sx * 0.1]);
+      lock(0.4, [0, -0.2, -0.22], [1.15, s.hairStyle === "bob" ? 0.8 : 1.25, 0.65], [0, 0, 0]);
+      if (s.hairStyle === "ponytail") {
+        lock(0.17, [mir * 0.1, 0.42, -0.34], [0.85, 0.85, 0.85], [0, 0, 0]);
+        lock(0.15, [mir * 0.16, -0.05, -0.42], [0.72, 2.1, 0.72], [0.18, 0, mir * -0.14]);
+      }
+    } else if (s.hairStyle === "bun" || s.hairStyle === "bunTinggi") {
       h.add(back(0.51, 1.25, Math.PI * 0.67, [0, 0.02, -0.035]));
       h.add(cap(0.505, Math.PI * 0.32, [0, 0.04, -0.01], -0.14));
       lock(0.29, [-0.13, 0.34, 0.12], [1.5, 0.7, 1.3], [0.2, 0.2, 0.3]);
       lock(0.23, [0.25, 0.33, 0.12], [1.15, 0.72, 1.3], [0.2, -0.2, -0.55]);
-      lock(0.25, [0, 0.12, -0.47], [1.2, 1, 0.9], [0, 0, 0]);
-    } else if (s.hairStyle === "gray" || s.hairStyle === "curly") {
+      const tinggi = s.hairStyle === "bunTinggi";
+      lock(0.25 * vol, [mir * (hv % 3) * 0.03, tinggi ? 0.44 : 0.12, tinggi ? -0.3 : -0.47], [1.2, 1, 0.9], [0, 0, 0]);
+    } else if (s.hairStyle === "gray" || s.hairStyle === "curly" || s.hairStyle === "curlyPendek" || s.hairStyle === "grayTipis") {
       h.add(back(0.5, 1.4, Math.PI * 0.62, [0, 0.02, -0.035]));
       h.add(cap(0.49, Math.PI * 0.33, [0, 0.05, -0.02], -0.2));
-      const n = s.hairStyle === "curly" ? 34 : 30;
+      const n = s.hairStyle === "curly" ? 34 : s.hairStyle === "curlyPendek" ? 26 : s.hairStyle === "grayTipis" ? 18 : 30;
       for (let i = 0; i < n; i++) {
         const u = (i + 0.5) / n;
         const th = Math.acos(1 - u * 0.75);
@@ -391,11 +499,12 @@ export class Character {
         const z = Math.sin(th) * Math.sin(ph) * rr * 0.95 - 0.03;
         let y = Math.cos(th) * rr + 0.06;
         if (z > 0.22 && y < 0.3) y = 0.31;
-        h.add(ball(s.hairStyle === "curly" ? 0.14 : 0.125, hm, [x, y, z], [1, 0.82, 1]));
+        h.add(ball((s.hairStyle === "curly" ? 0.14 : s.hairStyle === "curlyPendek" ? 0.105 : 0.125) * vol, hm, [x, y, z], [1, 0.82, 1]));
       }
-      if (s.hairStyle === "curly") lock(0.2, [0, 0.46, 0.2], [1.6, 0.85, 1.1], [0.2, 0, 0]);
+      if (s.hairStyle === "curly") lock(0.2, [mir * 0.04, 0.46, 0.2], [1.6, 0.85 * vol, 1.1], [0.2, 0, mir * 0.12]);
     } else if (s.hairStyle === "hijab") {
-      const cloth = std("#f2e3c4", 0.65);
+      const HIJAB = ["#f2e3c4", "#e8d8ee", "#d7ecd9", "#f6d9d2", "#d9e6f2", "#efe0b8"];
+      const cloth = std(HIJAB[hv % HIJAB.length], 0.65);
       h.add(back(0.54, 1.02, Math.PI * 0.8, [0, 0.02, -0.03], [1, 1.02, 1], cloth));
       h.add(cap(0.525, Math.PI * 0.26, [0, 0.04, 0], 0.02, [1.03, 1, 1.02], cloth));
       h.add(mesh(new THREE.CylinderGeometry(0.25, 0.42, 0.3, 28), cloth, [0, -0.48, -0.03]));
@@ -424,17 +533,13 @@ export class Character {
     h.add(fl);
     this.flower = fl;
 
-    for (const [name, color] of [["red", "#d81f26"], ["blue", "#2563c9"]] as const) {
+    for (const [name, color] of [["red", "#d81f26"], ["blue", "#5b86a8"]] as const) {
       const g = new THREE.Group();
       const m = new THREE.MeshStandardMaterial({ color, roughness: 0.12, metalness: 0.15, side: THREE.DoubleSide });
       g.add(cap(0.6, Math.PI * 0.44, [0, 0.07, -0.02], -0.16, [1.02, 1, 1.04], m));
       g.add(back(0.6, 1.2, Math.PI * 0.6, [0, 0.07, -0.02], [1.02, 1, 1.02], m));
       const strap = std("#17151a", 0.6);
-      for (const sx of [-1, 1]) {
-        const st = mesh(new THREE.CapsuleGeometry(0.016, 0.3, 4, 8), strap, [sx * 0.43, -0.22, 0.1], [1, 1, 1], [0.25, 0, sx * 0.18]);
-        g.add(st);
-      }
-      g.add(ball(0.045, strap, [0, -0.43, 0.2], [1.3, 0.6, 0.8]));
+      for (const sx of [-1, 1]) g.add(mesh(new THREE.CapsuleGeometry(0.018, 0.5, 4, 8), strap, [sx * 0.44, -0.28, 0.14], [1, 1, 1], [0, 0, sx * 0.55]));
       if (name === "red") {
         const t = labelTex(256, 128, "#d81f26", "#ffffff", ["PANTANG", "MUNDUR"], 48);
         const label = mesh(new THREE.CylinderGeometry(0.605, 0.622, 0.17, 24, 1, true, -0.5, 1.0), new THREE.MeshStandardMaterial({ map: t, roughness: 0.2 }), [0, 0.36, -0.08]);
@@ -529,7 +634,7 @@ export class Character {
     if (talking) mouth = Math.sin(time * 17) + Math.sin(time * 9.3) > 0.1 ? "open" : mouth === "open" ? "smile" : mouth;
     (Object.keys(this.mouths) as Mouth[]).forEach((k) => (this.mouths[k].visible = k === mouth));
     const blink = (time + phase * 0.37) % 3.7 < 0.13;
-    const lids = blink ? 1 : (o.lids ?? 0.08);
+    const lids = blink ? 1 : (o.lids ?? 0.08 + (((this.spec.mimicVariant ?? 0) % 4) * 0.035));
     const look = o.look ?? [0, 0];
     for (const e of this.eyes) {
       e.open.visible = lids < 0.9;

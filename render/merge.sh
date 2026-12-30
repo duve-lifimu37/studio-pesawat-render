@@ -57,6 +57,21 @@ if [ "${MODE:-film}" = "motif" ]; then
   exit 0
 fi
 
+# Mode parade anti-kembar (20 detik): efek bunyi saja.
+if [ "${MODE:-film}" = "antikembar" ]; then
+  python3 render/make-motif-sfx.py
+  ffmpeg -y -i final/sfx.wav -af "loudnorm=I=-14:TP=-1:LRA=11,aresample=48000" -ar 48000 -t 20 -c:a pcm_s16le final/audio.wav
+  OUT="final/parade-anti-kembar-lamaran-uji-vertikal-30fps.mp4"
+  ffmpeg -y -i final/video.mp4 -i final/audio.wav \
+    -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -ar 48000 -ac 2 \
+    -movflags +faststart -t 20 "$OUT"
+  ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,channels \
+    -of default=noprint_wrappers=1 "$OUT"
+  ls -la final
+  echo "FINAL_FILE=$OUT" >> "$GITHUB_ENV"
+  exit 0
+fi
+
 # Mode klip uji dunia + kendaraan besar (48 detik): efek bunyi saja.
 if [ "${MODE:-film}" = "dunia" ]; then
   python3 render/make-motif-sfx.py

@@ -10,7 +10,7 @@
 import * as THREE from "three";
 import { box, canvasTex, clamp, cyl, lerp, mat, mesh, smooth, sph, tube } from "../original/util";
 import { Character, type Pose } from "./lamaran-character";
-import { specKarakter200 } from "./karakter200";
+import { pilihCastAntiKembar } from "./karakter200";
 import { applyMotifBaju } from "./motif-baju";
 import { bubbleTree, makeRumah } from "./motor-rumah";
 import * as P from "./props";
@@ -332,22 +332,26 @@ export function createLamaranNasi() {
   }
 
   interface Aktor { c: Character; motif: number }
-  const mk = (id: number, motif: number, outfit: string, scale = 1): Aktor => {
-    const c = new Character(specKarakter200(id, { outfit }));
-    c.root.scale.setScalar(scale);
+  // ATURAN PENAMPILAN anti-kembar: cast wajib lewat pilihCastAntiKembar
+  const castAnti = pilihCastAntiKembar([
+    { nama: "raka", id: 7, motif: 2, outfit: "green" },
+    { nama: "sinta", id: 41, motif: 13, outfit: "kebayaG" },
+    { nama: "ibu", id: 103, motif: 16, outfit: "kebayaM" },
+    { nama: "bapak", id: 65, motif: 37, outfit: "maroon" },
+    { nama: "nenek", id: 135, motif: 64, outfit: "mustard" },
+    { nama: "sis", id: 171, motif: 15, outfit: "kebayaC" },
+    { nama: "teman", id: 83, motif: 19, outfit: "plaid" },
+    { nama: "sepupu", id: 151, motif: 59, outfit: "navy" },
+    { nama: "pakrt", id: 189, motif: 25, outfit: "brown" },
+    { nama: "nara", id: 173, motif: 21, outfit: "kebayaC", scale: 0.62 },
+  ]);
+  const mk = (i: number): Aktor => {
+    const c = new Character(castAnti[i].spec);
     scene.add(c.root);
-    return { c, motif };
+    return { c, motif: castAnti[i].motif! };
   };
-  const raka = mk(7, 2, "green");            // hero muda ganteng batik parang
-  const sinta = mk(41, 13, "kebayaG");       // girl muda cantik floral
-  const ibu = mk(103, 16, "kebayaM");        // mom mentor sanggul
-  const bapak = mk(65, 37, "maroon");        // papa uban
-  const nenek = mk(135, 64, "mustard");      // aunt hijab = nenek warga
-  const sis = mk(171, 15, "kebayaC");
-  const teman = mk(83, 19, "plaid");         // friend orator megafon
-  const sepupu = mk(151, 59, "navy");
-  const pakrt = mk(189, 25, "brown");        // uncle peci
-  const nara = mk(173, 21, "kebayaC", 0.62);
+  const [raka, sinta, ibu, bapak, nenek, sis, teman, sepupu, pakrt, nara] =
+    castAnti.map((_, i) => mk(i));
   const all = [raka, sinta, ibu, bapak, nenek, sis, teman, sepupu, pakrt, nara];
 
   const P0 = (a: Aktor, x: number, z: number, ry: number, extra: Partial<Pose>, t: number) => {

@@ -10,6 +10,14 @@
 // proporsi, mimik, gerakan TIDAK diganti. Variasi hanya skin dalam
 // palet asli pemeran lamaran, rambut model asli sesuai gender/umur,
 // outfit/motif. Wajah bersih tanpa jerawat/tonggos.
+// ATURAN ANTI-KEMBAR (nine, 2026-12-30, setelah Demo Nasi Kotak):
+// "rambut banyak yang kembar harus kasi aturan setiap film dilarang
+// rambut kembar skin gigi ketawa juga banyak sama mimik muka
+// bervariasi". Setiap film DILARANG: rambut kembar (gaya+varian+warna),
+// skin kembar (terlalu mirip), gigi/senyum-ketawa kembar, mimik muka
+// kembar, motif kembar antar pemeran. Wajib lewat
+// pilihCastAntiKembar()/validasiCastAntiKembar() di bawah — gagal keras
+// (throw) bila ada yang kembar. Varian tetap dalam look asli lamaran.
 // Pakai: new Character(specKarakter200(nomor 1..200))
 // Ganti sesuai film: specKarakter200(7, { skin: "#c98052",
 // hairStyle: "curly", hair: "#2d1812", outfit: "navy" })
@@ -50,25 +58,25 @@ const OUTFIT_COWOK = ["green", "plaid", "navy", "jacket", "maroon", "brown"];
 const OUTFIT_CEWEK = ["kebayaG", "kebayaM", "mustard", "kebayaC"];
 
 const BASIS: Basis[] = [
-  { nama: "hero", kelompok: "laki-laki muda", rambut: ["swoop", "curly", "short"], outfit: OUTFIT_COWOK,
+  { nama: "hero", kelompok: "laki-laki muda", rambut: ["swoop","parting","quiff","pompadour","curtain","fringe","undercut","fade","crew","spike"], outfit: OUTFIT_COWOK,
     spec: { skin: "#d98a57", hair: "#17131a", hairStyle: "swoop", outfit: "green", freckles: false } },
-  { nama: "girl", kelompok: "perempuan muda", rambut: ["long", "bun"], outfit: OUTFIT_CEWEK,
+  { nama: "girl", kelompok: "perempuan muda", rambut: ["long","waves","ponytail","bob","pixie","braids","bun","bunTinggi","curtain","fringe"], outfit: OUTFIT_CEWEK,
     spec: { skin: "#eaa878", hair: "#1b1114", hairStyle: "long", outfit: "kebayaG", female: true, pins: true, scale: 0.98 } },
-  { nama: "papa", kelompok: "laki-laki tua", rambut: ["gray", "short"], outfit: OUTFIT_COWOK,
+  { nama: "papa", kelompok: "laki-laki tua", rambut: ["gray","grayTipis","short","parting","slickBack","crew"], outfit: OUTFIT_COWOK,
     spec: { skin: "#bd7046", hair: "#5d5558", hairStyle: "gray", outfit: "maroon", glasses: true, mustache: true, scale: 1.04 } },
-  { nama: "friend", kelompok: "laki-laki muda", rambut: ["curly", "swoop", "short"], outfit: OUTFIT_COWOK,
+  { nama: "friend", kelompok: "laki-laki muda", rambut: ["curly","curlyPendek","afro","spike","mohawk","mullet","manBun","topKnot","buzz","undercut"], outfit: OUTFIT_COWOK,
     spec: { skin: "#bd7147", hair: "#2d1812", hairStyle: "curly", outfit: "plaid" } },
-  { nama: "mom", kelompok: "perempuan tua", rambut: ["bun", "hijab"], outfit: OUTFIT_CEWEK,
+  { nama: "mom", kelompok: "perempuan tua", rambut: ["bun","sanggul","bunTinggi","hijab","hijabSegi","hijabPashmina","bob"], outfit: OUTFIT_CEWEK,
     spec: { skin: "#c27a4e", hair: "#1c1215", hairStyle: "bun", outfit: "kebayaM", female: true, scale: 0.97 } },
-  { nama: "mc", kelompok: "laki-laki tua", rambut: ["curly", "short", "gray"], outfit: OUTFIT_COWOK,
+  { nama: "mc", kelompok: "laki-laki tua", rambut: ["curly","short","gray","parting","slickBack","crew"], outfit: OUTFIT_COWOK,
     spec: { skin: "#b86e44", hair: "#1b1214", hairStyle: "curly", outfit: "brown", mustache: true, peci: true } },
-  { nama: "aunt", kelompok: "perempuan tua", rambut: ["hijab", "bun"], outfit: OUTFIT_CEWEK,
+  { nama: "aunt", kelompok: "perempuan tua", rambut: ["hijab","hijabSegi","hijabPashmina","sanggul","bun","bunTinggi","bob"], outfit: OUTFIT_CEWEK,
     spec: { skin: "#d28c5c", hair: "#222222", hairStyle: "hijab", outfit: "mustard", female: true, scale: 0.95 } },
-  { nama: "cousin", kelompok: "laki-laki muda", rambut: ["curly", "swoop", "short"], outfit: OUTFIT_COWOK,
+  { nama: "cousin", kelompok: "laki-laki muda", rambut: ["curlyPendek","swoop","parting","quiff","curtain","fade","buzz","fringe","spike","crew"], outfit: OUTFIT_COWOK,
     spec: { skin: "#c98052", hair: "#19131a", hairStyle: "curly", outfit: "navy", scale: 0.94 } },
-  { nama: "sis", kelompok: "perempuan muda", rambut: ["bun", "long"], outfit: OUTFIT_CEWEK,
+  { nama: "sis", kelompok: "perempuan muda", rambut: ["bunTinggi","ponytail","long","waves","bob","braids","pixie","bun","fringe","curtain"], outfit: OUTFIT_CEWEK,
     spec: { skin: "#d4905f", hair: "#24151a", hairStyle: "bun", outfit: "kebayaC", female: true, scale: 0.95 } },
-  { nama: "uncle", kelompok: "laki-laki tua", rambut: ["short", "gray"], outfit: OUTFIT_COWOK,
+  { nama: "uncle", kelompok: "laki-laki tua", rambut: ["short","grayTipis","gray","parting","slickBack","buzz"], outfit: OUTFIT_COWOK,
     spec: { skin: "#b06a42", hair: "#1b1214", hairStyle: "short", outfit: "brown", peci: true } },
 ];
 
@@ -116,9 +124,14 @@ export const KARAKTER200: Karakter200[] = BASIS.flatMap((basis, bi) =>
     const spec: Spec = {
       ...basis.spec,
       skin: skinUnik,
-      hair: hairStyle === "gray" ? "#5d5558" : PALET_RAMBUT_ASLI.filter((c) => c !== "#5d5558")[(bi + v * 2) % 9],
+      hair: hairStyle === "gray" || hairStyle === "grayTipis" ? (v % 2 ? "#6b6266" : "#5d5558") : PALET_RAMBUT_ASLI.filter((c) => c !== "#5d5558")[(bi + v * 2) % 9],
       hairStyle,
       outfit: basis.outfit[(bi + v) % basis.outfit.length],
+      hairVariant: v + bi * 3,                    // bentuk rambut beda tiap varian
+      smileVariant: (v * 5 + bi * 7) % 24,        // gigi/senyum/lesung beda
+      mimicVariant: (v * 11 + bi * 5) % 24,       // alis/mata/iris/blush beda
+      // orang tua agak keriput, nenek/kakek (varian akhir basis tua) keriput jelas; muda mulus
+      keriput: basis.kelompok.endsWith("tua") ? (v >= JUMLAH_PER_BASIS[bi] - 5 ? 3 : v >= 8 ? 2 : 1) : 0,
       freckles: false, // wajah bersih tanpa jerawat
       scale: (basis.spec.scale ?? 1) * (0.97 + (v % 4) * 0.02),
     };
@@ -150,11 +163,90 @@ export function karakter200(id: number): Karakter200 {
 /** Spec siap Character; skin/rambut/outfit bisa diganti sesuai kebutuhan film. */
 export function specKarakter200(
   id: number,
-  ganti: Partial<Pick<Spec, "skin" | "hair" | "hairStyle" | "outfit" | "scale">> = {},
+  ganti: Partial<Pick<Spec, "skin" | "hair" | "hairStyle" | "outfit" | "scale" | "hairVariant" | "smileVariant" | "mimicVariant">> = {},
 ): Spec {
   return { ...karakter200(id).spec, ...ganti, freckles: false };
 }
 
+export const GAYA_RAMBUT_DUNIA = ["buzz","crew","undercut","fade","pompadour","quiff","slickBack","parting","curtain","fringe","spike","mohawk","mullet","manBun","topKnot","curly","curlyPendek","afro","swoop","short","long","waves","bob","pixie","ponytail","bun","bunTinggi","braids","sanggul","hijab","hijabSegi","hijabPashmina","gray","grayTipis"] as const;
 export function karakterKelompok(kelompok: KelompokKarakter): Karakter200[] {
   return KARAKTER200.filter((k) => k.kelompok === kelompok);
+}
+
+// ============================================================
+// ANTI-KEMBAR: pemilihan cast satu film (aturan mengikat nine)
+// ============================================================
+export interface CastAntiKembar { nama: string; spec: Spec; motif?: number }
+
+function rgb(hex: string): [number, number, number] {
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+}
+export function jarakSkin(a: string, b: string): number {
+  const [x, y] = [rgb(a), rgb(b)];
+  return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
+}
+export const JARAK_SKIN_MIN = 12; // tangga skin berjarak rata, di bawah ini terlihat kembar
+
+/** Gagal keras (throw) bila ada pemeran kembar rambut/skin/gigi/mimik/motif. */
+export function validasiCastAntiKembar(cast: CastAntiKembar[]): true {
+  const masalah: string[] = [];
+  for (let i = 0; i < cast.length; i++) for (let j = i + 1; j < cast.length; j++) {
+    const a = cast[i], b = cast[j], sa = a.spec, sb = b.spec;
+    if (sa.hairStyle === sb.hairStyle)
+      masalah.push(`rambut kembar: ${a.nama} & ${b.nama} (gaya ${sa.hairStyle} sama)`);
+    if (jarakSkin(sa.skin, sb.skin) < JARAK_SKIN_MIN)
+      masalah.push(`skin kembar/mirip: ${a.nama} ${sa.skin} & ${b.nama} ${sb.skin}`);
+    if ((sa.smileVariant ?? 0) % 24 === (sb.smileVariant ?? 0) % 24)
+      masalah.push(`gigi/senyum ketawa kembar: ${a.nama} & ${b.nama}`);
+    if ((sa.mimicVariant ?? 0) % 24 === (sb.mimicVariant ?? 0) % 24)
+      masalah.push(`mimik muka kembar: ${a.nama} & ${b.nama}`);
+    if (a.motif != null && a.motif === b.motif)
+      masalah.push(`motif baju kembar: ${a.nama} & ${b.nama} (motif ${a.motif})`);
+  }
+  if (masalah.length) throw new Error("CAST KEMBAR DILARANG (aturan nine):\n" + masalah.join("\n"));
+  return true;
+}
+
+const SKIN_CAST = ["#f2c69e", "#eaa878", "#e2a468", "#d98a57", "#c98052", "#bd7147", "#b06a42", "#9c6242", "#eec39a", "#d4905f", "#c27a4e", "#a86a42", "#f0b98a", "#cf8a58", "#b87a4e", "#8f5a3c"];
+export function pilihCastAntiKembar(
+  pilihan: { nama: string; id: number; motif?: number; outfit?: string; scale?: number }[],
+): CastAntiKembar[] {
+  const cast: CastAntiKembar[] = pilihan.map((p) => ({
+    nama: p.nama,
+    motif: p.motif ?? karakter200(p.id).motif,
+    spec: specKarakter200(p.id, { ...(p.outfit ? { outfit: p.outfit } : {}), ...(p.scale ? { scale: p.scale } : {}) }),
+  }));
+  for (let j = 0; j < cast.length; j++) {
+    const s = cast[j].spec, sebelum = cast.slice(0, j);
+    // gigi & mimik: ambil nomor varian yang belum dipakai pemeran lain
+    const pakaiSmile = new Set(sebelum.map((a) => (a.spec.smileVariant ?? 0) % 24));
+    while (pakaiSmile.has((s.smileVariant ?? 0) % 24)) s.smileVariant = ((s.smileVariant ?? 0) + 1) % 24;
+    const pakaiMimic = new Set(sebelum.map((a) => (a.spec.mimicVariant ?? 0) % 24));
+    while (pakaiMimic.has((s.mimicVariant ?? 0) % 24)) s.mimicVariant = ((s.mimicVariant ?? 0) + 1) % 24;
+    // rambut: gaya harus beda dari semua pemeran lain; bila bentrok,
+    // ambil gaya lain dari daftar basisnya (tetap sesuai gender/umur,
+    // jangan sembarangan), lalu varian/warna ikut dibedakan
+    const basis = BASIS.find((b) => b.nama === karakter200(pilihan[j].id).basis)!;
+    let gi = basis.rambut.indexOf(s.hairStyle);
+    while (sebelum.some((a) => a.spec.hairStyle === s.hairStyle)) {
+      gi = (gi + 1) % basis.rambut.length;
+      s.hairStyle = basis.rambut[gi];
+      s.hairVariant = ((s.hairVariant ?? 0) + 3) % 24;
+      if (s.hairStyle === "gray" || s.hairStyle === "grayTipis") s.hair = "#5d5558";
+      else if (s.hair === "#5d5558" || s.hair === "#6b6266") s.hair = "#1b1214";
+    }
+    // skin: tangga 14 nada natural terang->cokelat (gelap hanya ujung),
+    // tiap pemeran ambil nada belum dipakai yang terdekat skin aslinya
+    const tangga = Array.from({ length: 14 }, (_, i) => campurSkin("#f6cf9f", "#96603c", i / 13));
+    const nadaDipakai = new Set(sebelum.map((a) => a.spec.skin));
+    if (sebelum.some((a) => jarakSkin(a.spec.skin, s.skin) < JARAK_SKIN_MIN) || nadaDipakai.has(s.skin)) {
+      s.skin = tangga.filter((c) => !nadaDipakai.has(c))
+        .sort((x, y) => jarakSkin(x, s.skin) - jarakSkin(y, s.skin))[0] ?? s.skin;
+    }
+    // motif: geser sampai belum dipakai
+    while (cast[j].motif != null && sebelum.some((a) => a.motif === cast[j].motif))
+      cast[j].motif = (cast[j].motif! % 65) + 1;
+  }
+  validasiCastAntiKembar(cast);
+  return cast;
 }
