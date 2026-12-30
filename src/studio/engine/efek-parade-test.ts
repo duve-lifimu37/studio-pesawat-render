@@ -1,11 +1,18 @@
 // ============================================================
-// KLIP UJI PARADE EFEK — SKILL LAMARAN (nine, 2026-12-30)
-// 26 efek x 2 detik = 52 detik vertikal 720x1280 30fps, mode
-// render "efek". Potongan cepat ala dracin antar tempat, Roy +
-// Laras anti-kembar, terang enak mata, tanpa merah/kuning jenuh,
-// malam biru lembut, TANPA tulisan keterangan adegan / tanpa
-// dialog (efek terlihat sendiri), watermark kecil Dunia Bloxe di
-// tengah, tanpa musik latar (efek bunyi adegan saja).
+// KLIP UJI PARADE EFEK — SKILL LAMARAN (nine, 2026-12-30;
+// diperbaiki 2026-12-31 keluhan "adegan jangan silau ya" +
+// "susah di tonton": ANTI-SILAU + MUDAH DITONTON mengikat).
+// 26 efek x 3,2 detik = 83,2 detik vertikal 720x1280 30fps,
+// mode render "efek". SATU efek fokus tiap adegan, Roy + Laras
+// BESAR terbaca utuh anti-kembar (visibleHeight 5,2-6,5, dulu
+// 7,5-10 karakter kecil), kamera stabil yaw +-2,5 derajat
+// push-in pelan, efek pastel lembut tanpa flash putih (batas
+// di ANTI_SILAU efek-pustaka.ts), partikel sedikit tidak
+// menutupi karakter, latar siang terang / malam biru lembut
+// lampu hangat tanpa merah/kuning jenuh, TANPA tulisan
+// keterangan adegan / tanpa dialog (efek terlihat sendiri),
+// watermark kecil Dunia Bloxe di tengah, tanpa musik latar
+// (SFX lembut per efek saja).
 // Sumber efek: assets/efek-pustaka.ts (KATALOG_EFEK).
 // ============================================================
 import * as THREE from "three";
@@ -17,8 +24,8 @@ import { bubbleTree, makeRumah } from "./motor-rumah";
 import { CAMERA_SETTINGS, WATERMARK_CHANNEL, jarakKamera } from "./camera-settings";
 import { buatEfek, KATALOG_EFEK, type Efek } from "./efek-pustaka";
 
-export const EFEK_DURASI_PER = 2.0;
-export const EFEK_DURATION = KATALOG_EFEK.length * EFEK_DURASI_PER; // 52 detik
+export const EFEK_DURASI_PER = 3.2; // cukup lama dipahami (dulu 2,0 terlalu cepat)
+export const EFEK_DURATION = KATALOG_EFEK.length * EFEK_DURASI_PER; // 83,2 detik
 export const EFEK_URUTAN = KATALOG_EFEK.map((e) => e.id);
 
 // langit + tanah per efek (terang, lembut, tanpa merah/kuning jenuh)
@@ -26,14 +33,14 @@ const LATAR: Record<string, { langit: string; tanah: string; malam?: boolean }> 
   "lari-flash": { langit: "#a8d4f2", tanah: "#cfe3c8" },
   "kekuatan-super": { langit: "#b5dcf5", tanah: "#d8cfb8" },
   "teleport": { langit: "#a8c8ee", tanah: "#c8d8e8" },
-  "petir": { langit: "#7d9cc4", tanah: "#a8bfae" },
+  "petir": { langit: "#8fadd0", tanah: "#a8bfae" },
   "angin-kencang": { langit: "#aedcf5", tanah: "#c2e0b4" },
   "gunung-meletus": { langit: "#b8d4ea", tanah: "#cbb99e" },
   "ombak-kencang": { langit: "#a5dcf7", tanah: "#f0e2c0" },
   "mesin-waktu": { langit: "#b9c9f0", tanah: "#ccd4e8" },
-  "perpindahan-waktu": { langit: "#e8d9b8", tanah: "#d8cdb4" },
+  "perpindahan-waktu": { langit: "#e2d3ac", tanah: "#d8cdb4" },
   "terbang": { langit: "#8fcbf2", tanah: "#bfe0f2" },
-  "api": { langit: "#5d7fb0", tanah: "#b8a888", malam: true },
+  "api": { langit: "#6d8ab5", tanah: "#b8a888", malam: true },
   "es-beku": { langit: "#c4e4f7", tanah: "#eaf6fd" },
   "air-pusaran": { langit: "#a5dcf7", tanah: "#cfe8dd" },
   "tanah-retak": { langit: "#b5dcf5", tanah: "#cbb493" },
@@ -41,11 +48,11 @@ const LATAR: Record<string, { langit: string; tanah: string; malam?: boolean }> 
   "portal": { langit: "#8fb4e0", tanah: "#c3d2e4" },
   "aura-kekuatan": { langit: "#a8d4f2", tanah: "#cfe3c8" },
   "slow-motion": { langit: "#bfe2f7", tanah: "#d4e8c8" },
-  "hujan-deras": { langit: "#86a8c8", tanah: "#9db8a8" },
-  "badai": { langit: "#6d8ab2", tanah: "#93ac9c" },
+  "hujan-deras": { langit: "#93b2cf", tanah: "#9db8a8" },
+  "badai": { langit: "#7f9cbd", tanah: "#93ac9c" },
   "salju": { langit: "#c9e6f7", tanah: "#f4f9ff" },
   "kabut": { langit: "#c9d9e8", tanah: "#b9c9b4" },
-  "kembang-api": { langit: "#33507e", tanah: "#7d94ae", malam: true },
+  "kembang-api": { langit: "#3d5c8a", tanah: "#8299b2", malam: true },
   "cahaya-penyembuh": { langit: "#b5e2c8", tanah: "#cfe8c0" },
   "perisai-energi": { langit: "#a8d4f2", tanah: "#cfe3c8" },
   "jurus-cahaya": { langit: "#b0d8f2", tanah: "#d8cfb0" },
@@ -72,15 +79,15 @@ export function createEfekParadeTest() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#a8d4f2");
   scene.fog = new THREE.Fog("#cfe8f8", 30, 68);
-  scene.add(new THREE.HemisphereLight("#eef6ff", "#8a9a7a", 1.3));
-  const sun = new THREE.DirectionalLight("#fff4e0", 2.05);
+  scene.add(new THREE.HemisphereLight("#eef6ff", "#8a9a7a", 0.95)); // anti-silau: lampu adegan lembut
+  const sun = new THREE.DirectionalLight("#fff1dc", 1.5);
   sun.position.set(6, 12, 9); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 0.5, far: 50 });
   scene.add(sun);
-  const fill = new THREE.DirectionalLight("#eaf6ff", 0.85); fill.position.set(-6, 5, 10); scene.add(fill);
+  const fill = new THREE.DirectionalLight("#eaf6ff", 0.5); fill.position.set(-6, 5, 10); scene.add(fill);
   const camera = new THREE.PerspectiveCamera(CAMERA_SETTINGS.fovDeg, 720 / 1280, 0.05, 220);
-  scene.add(sky("#4a9ad8", "#a8d4f2", "#eaf6fc", "#ffffffcc", 46, 0, 6));
+  scene.add(sky("#6fa8d8", "#a8d4f2", "#dceef8", "#ffffff88", 46, 0, 6)); // langit pastel, tanpa putih menyilaukan
 
   const tanahMat = new THREE.MeshStandardMaterial({ color: "#cfe3c8", roughness: 0.95 });
   const tanah = mesh(new THREE.CylinderGeometry(42, 42, 0.12, 44), tanahMat, 0, -0.06, 0, scene, false);
@@ -126,7 +133,7 @@ export function createEfekParadeTest() {
   // semua efek dibuat sekali, ditampilkan bergantian
   const efekMap = new Map<string, Efek>();
   for (const id of EFEK_URUTAN) {
-    const fx = buatEfek(id, { intensitas: 1.15 });
+    const fx = buatEfek(id, { intensitas: 0.85 }); // anti-silau (dulu 1,15)
     fx.group.visible = false; scene.add(fx.group); efekMap.set(id, fx);
   }
   const mobil = buatMobil(); mobil.visible = false; scene.add(mobil);
@@ -158,30 +165,30 @@ export function createEfekParadeTest() {
     roy.c.root.visible = true; laras.c.root.visible = true;
 
     // kamera dasar: medium-wide rapat, push-in lembut (efek tetap terlihat utuh)
-    let lookX = 0, lookY = 2.05, vh = 7.50 - u * 0.60, yaw = Math.sin(u * Math.PI) * 5;
+    let lookX = 0, lookY = 1.85, vh = 5.45 - u * 0.3, yaw = Math.sin(u * Math.PI) * 2.5; // kamera stabil, karakter besar
 
     switch (id) {
       case "lari-flash": {
         const x = -2.1 + smooth(u) * 4.0;
-        const langkah = Math.sin(t * 13);
+        const langkah = Math.sin(t * 9); // langkah terbaca, tidak blur cepat
         P(roy, x, 0.15, 0.85, t, { ekspresi: "tekad", mouth: "grin", alis: "marah",
-          p: [x, Math.abs(Math.sin(t * 13)) * 0.14, 0.15],
+          p: [x, Math.abs(Math.sin(t * 9)) * 0.12, 0.15],
           l: [0.5, 0.25 + langkah * 0.4, 0.35], r: [-0.5, 0.25 - langkah * 0.4, 0.35],
           head: [0.08, 0.5, 0] });
         fx.group.position.set(x, 0, 0.15);
         kaget(laras, 2.35, -1.15, -0.5, t);
-        lookX = x * 0.5; vh = 7.65 - u * 0.60;
+        lookX = x * 0.5; vh = 5.31 - u * 0.30;
         break;
       }
       case "kekuatan-super": {
         const angkat = smooth(clamp(u * 1.5));
         P(roy, -0.55, 0.1, 0.15, t, { ekspresi: "tekad", mouth: "grin", alis: "kaget",
           l: [0.52, 0.1, 0.15], r: [-0.18, 1.32, 0.12], head: [-0.22, 0.1, 0] });
-        mobil.position.set(-0.35, 2.35 + angkat * 0.8 + Math.sin(t * 2.4) * 0.05, -0.15);
+        mobil.position.set(-0.35, 3.0 + angkat * 0.55 + Math.sin(t * 2.4) * 0.04, -0.15); // di atas kepala, anti-tembus
         mobil.rotation.z = Math.sin(t * 1.8) * 0.035; mobil.rotation.y = -0.18;
         fx.group.position.set(-0.55, 0, 0.1);
         kaget(laras, 1.65, -0.35, -0.45, t);
-        vh = 8.40 - u * 0.75; lookY = 2.05;
+        vh = 5.63 - u * 0.38; lookY = 2.2;
         break;
       }
       case "teleport": {
@@ -191,8 +198,8 @@ export function createEfekParadeTest() {
         P(roy, x, 0.1, pindah ? -0.3 : 0.3, t, { ekspresi: "tekad", mouth: "grin",
           l: [0.55, 0.75, 0.2], r: [-0.55, 0.75, 0.2] });
         fx.group.position.set(x, 0, 0.1);
-        kaget(laras, 0, -0.75, 0, t);
-        vh = 7.50 - u * 0.60;
+        kaget(laras, 0, -1.4, 0, t); // di belakang, jarak aman dari kolom teleport
+        vh = 5.25 - u * 0.30;
         break;
       }
       case "petir": {
@@ -200,7 +207,7 @@ export function createEfekParadeTest() {
           l: [0.6, 0.85, 0.2], r: [-0.6, 0.85, 0.2], head: [-0.3, 0.45, 0] });
         fx.group.position.set(-0.75, 0, -0.25);
         kaget(laras, -2.0, -0.5, 0.45, t);
-        vh = 8.55 - u * 0.60; lookY = 2.15;
+        vh = 5.69 - u * 0.30; lookY = 2.05;
         break;
       }
       case "angin-kencang": {
@@ -208,7 +215,7 @@ export function createEfekParadeTest() {
           l: [0.62, 0.55, 0.25], r: [-0.3, 0.15, 0.3] });
         P(laras, 0.75, -0.25, -0.2, t, { mouth: "o", alis: "kaget", head: [0.12, -0.3, 0.2],
           l: [0.35, 0.95, 0.2], r: [-0.6, 0.4, 0.25] });
-        vh = 7.50 - u * 0.60;
+        vh = 5.25 - u * 0.30;
         break;
       }
       case "gunung-meletus": {
@@ -216,7 +223,7 @@ export function createEfekParadeTest() {
         P(roy, -1.05, 0.7, 0.35, t, { ekspresi: "kaget", mouth: "o", alis: "kaget",
           r: [-0.75, 0.95, -0.25], head: [-0.18, 0.3, 0] });
         kaget(laras, 0.85, 0.55, -0.3, t);
-        vh = 10.35 - u * 0.75; lookY = 2.5;
+        vh = 6.45 - u * 0.38; lookY = 2.5;
         break;
       }
       case "ombak-kencang": {
@@ -225,7 +232,7 @@ export function createEfekParadeTest() {
           l: [0.6, 0.8, 0.2], r: [-0.6, 0.8, 0.2], head: [-0.15, 0.3, 0] });
         P(laras, 0.85, 0.95, -0.3, t, { ekspresi: "kaget", mouth: "grin", alis: "kaget",
           l: [0.62, 0.9, 0.2], r: [-0.62, 0.9, 0.2] });
-        vh = 8.85 - u * 0.68; lookY = 1.95;
+        vh = 5.82 - u * 0.34; lookY = 1.95;
         break;
       }
       case "mesin-waktu": {
@@ -233,7 +240,7 @@ export function createEfekParadeTest() {
         P(roy, -0.75, 0.05, 0.1, t, { ekspresi: "kaget", mouth: "o", alis: "kaget",
           l: [0.5, 0.7, 0.35], r: [-0.5, 0.7, 0.35] });
         P(laras, 1.75, -0.3, -0.45, t, { mouth: "grin", l: [0.6, 0.95 + Math.sin(t * 7) * 0.14, 0.2] });
-        vh = 8.85 - u * 0.68; lookY = 2.0; lookX = 0.25;
+        vh = 5.82 - u * 0.34; lookY = 2.0; lookX = 0.25;
         break;
       }
       case "perpindahan-waktu": {
@@ -245,7 +252,7 @@ export function createEfekParadeTest() {
         P(roy, -0.45, 0.25, 0.1, t, { ekspresi: "kaget", mouth: "o", alis: "kaget",
           l: [0.58, 0.8, 0.2], r: [-0.58, 0.8, 0.2], head: [-0.2, 0.25, 0] });
         kaget(laras, 1.55, -0.4, -0.45, t);
-        vh = 8.25 - u * 0.68; lookY = 1.95;
+        vh = 5.57 - u * 0.34; lookY = 1.95;
         break;
       }
       case "terbang": {
@@ -255,14 +262,14 @@ export function createEfekParadeTest() {
         fx.group.position.set(-0.35, y, 0);
         P(laras, 1.35, 0.55, -0.4, t, { mouth: "grin", alis: "kaget", head: [-0.35, -0.2, 0],
           l: [0.6, 1.0 + Math.sin(t * 7) * 0.15, 0.2] });
-        vh = 8.10 - u * 0.60; lookY = 2.15;
+        vh = 5.50 - u * 0.30; lookY = 2.15;
         break;
       }
       case "api": {
         fx.group.position.set(0, 0, 0.85);
         P(roy, -1.35, 0.25, 0.5, t, { mouth: "grin", l: [0.55, 0.35, 0.5], r: [-0.2, 0.3, 0.55] });
         P(laras, 1.35, 0.25, -0.5, t, { ekspresi: "maluMerona", mouth: "grin", l: [0.2, 0.3, 0.55], r: [-0.55, 0.35, 0.5] });
-        vh = 7.35 - u * 0.60; lookY = 1.6;
+        vh = 5.19 - u * 0.30; lookY = 1.6;
         break;
       }
       case "es-beku": {
@@ -271,7 +278,7 @@ export function createEfekParadeTest() {
           l: [0.72, 0.65, 0.15], r: [-0.72, 0.65, 0.15] });
         P(roy, -1.55, -0.3, 0.45, t, { mouth: "o", alis: "sedih", head: [0.15, 0.3, 0.08],
           l: [0.3, 0.35, 0.42], r: [-0.3, 0.35, 0.42] });
-        vh = 7.65 - u * 0.60;
+        vh = 5.31 - u * 0.30;
         break;
       }
       case "air-pusaran": {
@@ -279,7 +286,7 @@ export function createEfekParadeTest() {
         kaget(roy, -1.95, 0.35, 0.5, t);
         P(laras, 2.15, 0.25, -0.5, t, { ekspresi: "kaget", mouth: "grin", alis: "kaget",
           l: [0.62, 0.9, 0.2], r: [-0.62, 0.9, 0.2] });
-        vh = 8.40 - u * 0.68; lookY = 1.9;
+        vh = 5.63 - u * 0.34; lookY = 1.9;
         break;
       }
       case "tanah-retak": {
@@ -289,7 +296,7 @@ export function createEfekParadeTest() {
           l: [0.55, -0.15, 0.25], r: [-0.55, -0.15, 0.25], head: [0.22, 0.1, 0] });
         P(laras, 1.6, -0.35, -0.45, t, { ekspresi: "kaget", mouth: "o", alis: "kaget",
           p: [1.6, Math.abs(Math.sin(t * 9)) * 0.16, -0.35], l: [0.6, 0.85, 0.2], r: [-0.6, 0.85, 0.2] });
-        vh = 7.80 - u * 0.60;
+        vh = 5.38 - u * 0.30;
         break;
       }
       case "ledakan-lembut": {
@@ -298,7 +305,7 @@ export function createEfekParadeTest() {
           l: [0.45, 0.95, 0.4], r: [-0.2, 0.9, 0.45], head: [0.1, 0.4, 0.12] });
         P(laras, -0.15, -0.15, 0.15, t, { ekspresi: "kaget", mouth: "o", alis: "kaget", hipY: 0.68,
           l: [0.5, 0.8, 0.4], r: [-0.5, 0.8, 0.4] });
-        vh = 8.40 - u * 0.60; lookX = 0.35; lookY = 1.85;
+        vh = 5.63 - u * 0.30; lookX = 0.35; lookY = 1.85;
         break;
       }
       case "portal": {
@@ -306,7 +313,7 @@ export function createEfekParadeTest() {
         P(roy, -0.75, 0.25, 0.55, t, { ekspresi: "kaget", mouth: "o", alis: "kaget",
           l: [0.85, 0.65, 0.15], head: [-0.1, 0.5, 0] });
         P(laras, -1.95, -0.35, 0.5, t, { mouth: "o", alis: "kaget", l: [0.55, 0.7, 0.2] });
-        vh = 8.10 - u * 0.60; lookX = 0.3; lookY = 1.85;
+        vh = 5.50 - u * 0.30; lookX = 0.3; lookY = 1.85;
         break;
       }
       case "aura-kekuatan": {
@@ -314,7 +321,7 @@ export function createEfekParadeTest() {
         P(roy, -0.45, 0.15, 0.1, t, { ekspresi: "tekad", mouth: "grin", alis: "kaget",
           l: [0.68, 0.15, 0.2], r: [-0.68, 0.15, 0.2], head: [-0.16, 0.1, 0] });
         kaget(laras, 1.6, -0.4, -0.45, t);
-        vh = 7.65 - u * 0.68; lookY = 1.85;
+        vh = 5.31 - u * 0.34; lookY = 1.85;
         break;
       }
       case "slow-motion": {
@@ -323,7 +330,7 @@ export function createEfekParadeTest() {
           l: [0.55, 1.05, 0.3], head: [-0.3, 0.1, 0] });
         P(roy, -1.55, -0.25, 0.45, t, { mouth: "o", alis: "kaget", head: [-0.25, 0.35, 0],
           l: [0.6, 0.75, 0.2] });
-        vh = 7.95 - u * 0.60; lookY = 1.95;
+        vh = 5.44 - u * 0.30; lookY = 1.95;
         break;
       }
       case "hujan-deras": {
@@ -331,7 +338,7 @@ export function createEfekParadeTest() {
           l: [0.4, 1.05, 0.25], r: [-0.4, 1.05, 0.25] });
         P(laras, 0.8, -0.1, -0.25, t, { mouth: "o", alis: "kaget", head: [0.15, -0.2, 0],
           l: [0.42, 1.05, 0.25], r: [-0.42, 1.05, 0.25] });
-        vh = 7.80 - u * 0.60; lookY = 1.95;
+        vh = 5.38 - u * 0.30; lookY = 1.95;
         break;
       }
       case "badai": {
@@ -339,14 +346,14 @@ export function createEfekParadeTest() {
           l: [0.62, 0.5, 0.3], r: [-0.35, 0.2, 0.3] });
         P(laras, 0.7, -0.2, -0.2, t, { mouth: "o", alis: "kaget", head: [0.18, -0.25, 0.24],
           l: [0.4, 1.0, 0.2], r: [-0.62, 0.45, 0.25] });
-        vh = 7.95 - u * 0.60; lookY = 1.95;
+        vh = 5.44 - u * 0.30; lookY = 1.95;
         break;
       }
       case "salju": {
         P(laras, 0.65, 0.2, -0.15, t, { ekspresi: "jatuhCinta", mouth: "grin",
           l: [0.55, 0.55, 0.5], r: [-0.55, 0.55, 0.5], head: [-0.28, 0.1, 0] });
         P(roy, -1.25, -0.15, 0.4, t, { mouth: "grin", l: [0.6, 0.9 + Math.sin(t * 7) * 0.14, 0.2] });
-        vh = 7.65 - u * 0.60;
+        vh = 5.31 - u * 0.30;
         break;
       }
       case "kabut": {
@@ -354,7 +361,7 @@ export function createEfekParadeTest() {
           l: [0.55, 0.45, 0.35] });
         P(laras, 0.72, 0.1, -0.3, t, { mouth: "o", alis: "kaget", head: [0.05, -0.4, 0],
           r: [-0.55, 0.45, 0.35] });
-        vh = 7.35 - u * 0.60; lookY = 1.65;
+        vh = 5.19 - u * 0.30; lookY = 1.65;
         break;
       }
       case "kembang-api": {
@@ -362,7 +369,7 @@ export function createEfekParadeTest() {
           l: [0.65, 1.05, 0.1] });
         P(laras, 0.8, 0.25, -0.3, t, { ekspresi: "jatuhCinta", mouth: "grin", head: [-0.42, -0.2, 0],
           r: [-0.65, 1.05, 0.1] });
-        vh = 9.15 - u * 0.68; lookY = 2.35;
+        vh = 5.94 - u * 0.34; lookY = 2.35;
         break;
       }
       case "cahaya-penyembuh": {
@@ -371,7 +378,7 @@ export function createEfekParadeTest() {
           head: [0.25, -0.15, 0], l: [0.35, 0.25, 0.45], r: [-0.35, 0.25, 0.45] });
         P(roy, -1.05, 0.2, 0.5, t, { mouth: "smile", alis: "sedih", head: [0.15, 0.35, 0],
           l: [0.75, 0.55, 0.35], r: [-0.1, 0.45, 0.45] });
-        vh = 7.50 - u * 0.68; lookY = 1.7;
+        vh = 5.25 - u * 0.34; lookY = 1.7;
         break;
       }
       case "perisai-energi": {
@@ -379,7 +386,7 @@ export function createEfekParadeTest() {
         P(laras, 0.55, 0.15, -0.1, t, { ekspresi: "kaget", mouth: "o", alis: "kaget",
           l: [0.6, 0.75, 0.25], r: [-0.6, 0.75, 0.25] });
         P(roy, -1.65, -0.2, 0.5, t, { mouth: "grin", l: [0.8, 0.7, 0.15], head: [-0.15, 0.4, 0] });
-        vh = 7.80 - u * 0.60; lookY = 1.85;
+        vh = 5.38 - u * 0.30; lookY = 1.85;
         break;
       }
       case "jurus-cahaya": {
@@ -389,13 +396,46 @@ export function createEfekParadeTest() {
         P(roy, -1.55, 0.15, 0.35, t, { ekspresi: "tekad", mouth: "grin", alis: "kaget",
           l: [0.88, 0.72, 0.12], r: [-0.45, 0.05, 0.25], head: [0, 0.45, 0] });
         kaget(laras, -2.35, -0.85, 0.5, t);
-        vh = 8.85 - u * 0.68; lookX = 0.45; lookY = 1.8;
+        vh = 5.82 - u * 0.34; lookX = 0.45; lookY = 1.8;
         break;
       }
       default: {
         P(roy, -0.8, 0.1, 0.25, t); P(laras, 0.85, -0.2, -0.25, t);
       }
     }
+    // MUDAH DITONTON: padatkan panggung ke tengah frame vertikal
+    // supaya Roy+Laras BESAR utuh tidak terpotong tepi, satu efek
+    // fokus di sekitar mereka. Jarak antar karakter dijaga
+    // >= 1,32 m (anti-tembus kepala, jarak-aman.ts).
+    const padat = id === "teleport" ? 0.5 : 0.62;
+    for (const a of [roy, laras]) {
+      a.c.root.position.x = Math.max(-1.02, Math.min(1.02, a.c.root.position.x * padat));
+    }
+    fx.group.position.x = Math.max(-1.0, Math.min(1.0, fx.group.position.x * padat));
+    mobil.position.x *= padat; batuSasaran.position.x *= padat;
+    lookX *= padat;
+    if (id === "jurus-cahaya" || id === "portal") {
+      // fokus satu tokoh + efek menyamping: Laras tidak ikut
+      // berdesakan di tepi frame (dulu terpotong/susah dibaca)
+      laras.c.root.visible = false;
+      if (id === "portal") { roy.c.root.position.x = -0.85; fx.group.position.x = 0.5; fx.group.scale.setScalar(0.8); }
+      if (id === "jurus-cahaya") { roy.c.root.position.x = -0.9; fx.group.position.x = -0.9; fx.group.scale.setScalar(0.6); batuSasaran.position.x = 1.12; batuSasaran.scale.setScalar(0.72); }
+    } else if (roy.c.root.visible && laras.c.root.visible) {
+      const dx = laras.c.root.position.x - roy.c.root.position.x;
+      const dz = laras.c.root.position.z - roy.c.root.position.z;
+      if (Math.hypot(dx, dz) < 1.32) {
+        const tengah = (roy.c.root.position.x + laras.c.root.position.x) / 2;
+        const arah = dx >= 0 ? 1 : -1;
+        const setengah = Math.sqrt(Math.max(0.2, 1.32 * 1.32 - dz * dz)) / 2;
+        roy.c.root.position.x = tengah - arah * setengah;
+        laras.c.root.position.x = tengah + arah * setengah;
+      }
+    }
+    if (id === "mesin-waktu") fx.group.scale.setScalar(1.05);
+    if (id === "kembang-api") fx.group.scale.setScalar(0.74);
+    if (id === "slow-motion") fx.group.scale.set(0.62, 1, 1);
+    if (id === "petir") fx.group.scale.setScalar(0.9);
+    if (id === "api") fx.group.position.z = 1.0;
     fx.update(u, t);
     cam(lookX, lookY, vh, yaw);
   };
@@ -404,9 +444,9 @@ export function createEfekParadeTest() {
     const { width: W, height: H } = c.canvas;
     c.clearRect(0, 0, W, H);
     const vg = c.createRadialGradient(W / 2, H * 0.42, H * 0.3, W / 2, H * 0.5, H * 0.8);
-    vg.addColorStop(0, "rgba(255,250,235,0.08)");
+    vg.addColorStop(0, "rgba(255,250,235,0.02)"); // anti-silau
     vg.addColorStop(0.65, "rgba(30,60,100,0)");
-    vg.addColorStop(1, "rgba(25,50,90,0.18)");
+    vg.addColorStop(1, "rgba(25,50,90,0.12)");
     c.fillStyle = vg; c.fillRect(0, 0, W, H);
     // watermark kecil Dunia Bloxe di TENGAH — satu-satunya teks di frame
     c.save();

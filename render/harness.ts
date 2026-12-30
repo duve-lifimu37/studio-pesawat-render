@@ -65,7 +65,7 @@ if (MODE === "antikembar") {
   ui.width = W; ui.height = H;
   const overlay = ui.getContext("2d")!;
   (window as any).__film = {
-    idea: { number: 0 }, title: "Parade Efek Lamaran — 26 Efek (Dunia Bloxe)", beats: [],
+    idea: { number: 0 }, title: "Parade Efek Lamaran Anti-Silau — 26 Efek (Dunia Bloxe)", beats: [],
     duration: film.duration,
     frame(t: number): string {
       film.update(t);

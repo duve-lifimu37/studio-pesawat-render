@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Efek bunyi klip parade efek lamaran (52 dtk, 26 efek x 2 dtk).
+"""Efek bunyi klip parade efek lamaran ANTI-SILAU (83,2 dtk, 26 efek x 3,2 dtk, bunyi lembut).
 TANPA musik latar. Bunyi mengikuti tiap efek: whoosh lari, dentum
 angkat, teleport naik, petir, angin, gunung, ombak, mesin waktu,
 terbang, api, es, pusaran, retak, ledakan lembut, portal, aura,
@@ -8,17 +8,19 @@ perisai, jurus cahaya. Sumber: skill adegan_lamaran/assets/."""
 import math, random, struct, wave
 
 SR = 48000
-DUR = 52.0
+DUR = 83.2
+SKALA_WAKTU = 1.6  # 2,0 -> 3,2 dtk per efek, bunyi lebih pelan/jelas
 N = int(SR * DUR)
 buf = [0.0] * N
 random.seed(31)
 
 def add(t0, dur, fn, amp=1.0):
+    t0 *= SKALA_WAKTU; dur *= SKALA_WAKTU; amp *= 0.8  # lembut, tidak mengagetkan
     s = int(t0 * SR)
     for i in range(int(dur * SR)):
         j = s + i
         if 0 <= j < N:
-            buf[j] += amp * fn(i / SR, i / (dur * SR))
+            buf[j] += amp * fn(i / SR / SKALA_WAKTU, i / (dur * SR))  # bentuk bunyi sama, direntangkan pelan
 
 def noise(t0, dur, amp=0.2, lp=0.25):
     state = [0.0]
@@ -39,7 +41,7 @@ def dentum(t0, amp=0.5, f=70):
     add(t0, 0.7, lambda t, u: math.sin(2 * math.pi * f * t) * math.exp(-t * 7), amp)
     noise(t0, 0.35, amp * 0.5, 0.12)
 
-# urutan sama dengan KATALOG_EFEK (26 x 2 dtk)
+# urutan sama dengan KATALOG_EFEK (26 x 3,2 dtk sesudah SKALA_WAKTU)
 for idx in range(26):
     t0 = idx * 2.0
     if idx == 0:    # lari flash: whoosh berulang cepat
@@ -104,10 +106,10 @@ for idx in range(26):
         tone(t0, 0.55, 300, 1500, 0.16); noise(t0 + 0.55, 1.35, 0.42, 0.65); tone(t0 + 0.55, 1.35, 1800, 900, 0.1)
 
 puncak = max(0.001, max(abs(x) for x in buf))
-skala = 0.85 / puncak
+skala = 0.72 / puncak  # puncak lembut
 with wave.open("final/sfx.wav", "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     frames = b"".join(struct.pack("<hh", int(max(-1, min(1, x * skala)) * 32767),
                                    int(max(-1, min(1, x * skala)) * 32767)) for x in buf)
     w.writeframes(frames)
-print("sfx efek parade 52 dtk ditulis, puncak", round(puncak, 3))
+print("sfx efek parade anti-silau 83,2 dtk ditulis, puncak", round(puncak, 3))

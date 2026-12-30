@@ -1,4 +1,4 @@
-name: Uji Parade Efek Lamaran (5 job paralel)
+name: Uji Parade Efek Lamaran Anti-Silau (5 job paralel)
 
 on:
   workflow_dispatch:
@@ -82,7 +82,7 @@ jobs:
         run: |
           TAG="efek-${{ github.run_number }}"
           gh release create "$TAG" "$FINAL_FILE" \
-            --title "Uji Parade Efek Lamaran #$GITHUB_RUN_NUMBER" \
-            --notes "Klip uji parade 26 efek skill adegan_lamaran: lari flash, kekuatan super, teleport, petir, angin, gunung meletus, ombak, mesin waktu, perpindahan waktu, terbang, api, es, pusaran, tanah retak, ledakan lembut, portal, aura, slow motion, hujan, badai, salju, kabut, kembang api, penyembuh, perisai, jurus cahaya, vertikal 720x1280 30fps, 5 job paralel. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --title "Uji Parade Efek Lamaran Anti-Silau #$GITHUB_RUN_NUMBER" \
+            --notes "Klip uji parade 26 efek skill adegan_lamaran ANTI-SILAU + MUDAH DITONTON (nine 2026-12-31): 3,2 detik per efek = 83,2 detik, karakter Roy+Laras besar utuh, kamera stabil, pastel lembut tanpa flash putih, satu efek fokus tiap adegan, vertikal 720x1280 30fps, 5 job paralel. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             || gh release upload "$TAG" "$FINAL_FILE" --clobber
           echo "Release: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG"

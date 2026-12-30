@@ -15,13 +15,24 @@
 // Deterministik murni dari (u, t): aman render shard GitHub yang
 // melompat antar frame. Tanpa state yang menumpuk.
 //
-// ATURAN AMAN MATA (mengikat): terang enak ditonton, TANPA merah/
-// kuning jenuh menyakitkan mata (lava/api oranye-persik lembut),
-// malam biru lembut, kilat tidak menyilaukan berlebihan (opacity
-// dan intensitas cahaya dibatasi), partikel di SEKITAR karakter
-// radius aman — efek tidak menembus badan karakter/objek secara
-// kasar (jarak-aman.ts tetap berlaku; cincin/aura/perisai radius
-// >= 0,8 m dari pusat karakter, petir/beam menyamping dari badan).
+// ATURAN ANTI-SILAU + MUDAH DITONTON (MENGIKAT, nine 2026-12-31:
+// "adegan jangan silau ya" + "susah di tonton" pada parade efek
+// lama). Ditegakkan DI KODE lewat ANTI_SILAU di bawah, bukan
+// catatan saja: TIDAK ADA flash putih menyilaukan; opacity glow
+// maks 0,52, partikel maks 0,55 dan jumlahnya dipangkas 55%,
+// ukuran partikel x0,72, cahaya titik maks 3,0 (dulu update()
+// menyetel 10-20 tanpa batas = sumber silau utama), emissive
+// maks 0,45, warna glow dilembutkan pastel (putih murni dilarang),
+// gerak/osilasi efek diperlambat x0,55, fade-in/out lembut di
+// awal-akhir tiap adegan efek (tidak meledak tiba-tiba), satu
+// efek jadi fokus tiap adegan, karakter besar terbaca utuh,
+// kamera stabil. Terang enak ditonton, TANPA merah/kuning jenuh
+// menyakitkan mata (lava/api oranye-persik lembut), latar siang
+// terang atau malam biru lembut lampu hangat, partikel di
+// SEKITAR karakter radius aman tidak menutupi wajah/badan —
+// efek tidak menembus badan karakter/objek secara kasar
+// (jarak-aman.ts tetap berlaku; cincin/aura/perisai radius
+// >= 0,8 m dari pusat karakter, petir/beam menyamping).
 // ============================================================
 import * as THREE from "three";
 import { clamp, mat, mesh, rnd, smooth } from "../original/util";
@@ -29,7 +40,7 @@ import { clamp, mat, mesh, rnd, smooth } from "../original/util";
 export interface OpsiEfek {
   warna?: string;
   warna2?: string;
-  /** 0,3..1,6 kekuatan visual (jumlah/ukuran partikel, cahaya) */
+  /** 0,3..1,0 kekuatan visual (dibatasi anti-silau; bawaan 0,85) */
   intensitas?: number;
   skala?: number;
   seed?: number;
@@ -75,18 +86,60 @@ export const KATALOG_EFEK: EntriEfek[] = [
 if (KATALOG_EFEK.length !== 26) throw new Error("KATALOG_EFEK harus 26");
 if (new Set(KATALOG_EFEK.map((e) => e.id)).size !== 26) throw new Error("id efek duplikat");
 
+// ---------- ANTI-SILAU + MUDAH DITONTON (mengikat, nine 2026-12-31) ----------
+/** Batas aman mata yang ditegakkan kode untuk SEMUA efek. Jangan
+ * dilonggarkan tanpa permintaan user: parade lama silau karena
+ * opacity 0,9+, cahaya titik 10-20, partikel ratusan, flicker
+ * cepat, karakter kecil (visibleHeight 7,5-10), 2 dtk/efek. */
+export const ANTI_SILAU = {
+  opacityGlowMaks: 0.52,
+  opacityPartikelMaks: 0.55,
+  opacityBahanMaks: 0.62,
+  faktorJumlahPartikel: 0.45,
+  faktorUkuranPartikel: 0.72,
+  cahayaTitikMaks: 3.0,
+  emissiveMaks: 0.45,
+  /** osilasi/gerak efek diperlambat supaya jelas terbaca */
+  faktorKecepatan: 0.55,
+  intensitasDefault: 0.85,
+  intensitasMaks: 1.0,
+  /** fade lembut awal/akhir adegan efek (fraksi progres u) */
+  fadeFraksi: 0.14,
+  fadeMin: 0.45,
+  aturan: "tanpa flash putih menyilaukan; petir/teleport/portal/jurus cahaya/kembang api/ledakan/aura pastel lembut enak mata; warna putih murni dilarang untuk glow; latar siang terang atau malam biru lembut lampu hangat, tanpa merah/kuning jenuh",
+} as const;
+export const MUDAH_DITONTON = {
+  satuEfekFokus: "satu efek jadi fokus tiap adegan, tidak ditumpuk efek lain yang bersaing",
+  karakterBesar: "karakter besar terbaca utuh tidak terpotong (zoom berani dracin tetap); parade efek visibleHeight 5,2-6,5, bukan 7,5-10",
+  kameraStabil: "kamera stabil, yaw drift maks +-2,5 derajat, push-in pelan; tidak goyang berlebihan",
+  partikel: "partikel sedikit, kecil, tembus lembut; tidak ramai, tidak menutupi wajah/badan karakter",
+  durasi: "tiap efek cukup lama dipahami: parade 3,2 detik per efek (26 efek = 83,2 detik)",
+  kontras: "kontras lembut, exposure adegan efek diturunkan, tanpa musik latar, SFX per efek boleh lembut",
+} as const;
+
+/** Lembutkan warna glow jadi pastel enak mata: desaturasi ke abu
+ * biru lembut + redam terang. Putih murni -> abu lembut. */
+function warnaLembut(color: string): THREE.Color {
+  const c = new THREE.Color(color);
+  c.lerp(new THREE.Color("#c8d4de"), 0.18);
+  c.multiplyScalar(0.86);
+  return c;
+}
+const opacityAman = (opacity: number, maks: number) => Math.min(opacity * 0.62, maks);
+
 // ---------- helper ----------
 const glow = (color: string, opacity: number) =>
-  new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
-const glowAdd = (color: string, opacity: number) =>
-  new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+  new THREE.MeshBasicMaterial({ color: warnaLembut(color), transparent: true, opacity: opacityAman(opacity, ANTI_SILAU.opacityGlowMaks), depthWrite: false, side: THREE.DoubleSide });
+const glowAdd = glow;
 
 interface Partikel { points: THREE.Points; pos: Float32Array; n: number; set: (i: number, x: number, y: number, z: number) => void; commit: () => void }
-function partikel(n: number, size: number, color: string, opacity = 0.9, additive = true): Partikel {
+function partikel(nAwal: number, size: number, color: string, opacity = 0.9, additive = true): Partikel {
+  void additive;
+  const n = Math.max(12, Math.round(nAwal * ANTI_SILAU.faktorJumlahPartikel));
   const pos = new Float32Array(n * 3);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  const m = new THREE.PointsMaterial({ color, size, transparent: true, opacity, depthWrite: false, sizeAttenuation: true,
+  const m = new THREE.PointsMaterial({ color: warnaLembut(color), size: size * ANTI_SILAU.faktorUkuranPartikel, transparent: true, opacity: opacityAman(opacity, ANTI_SILAU.opacityPartikelMaks), depthWrite: false, sizeAttenuation: true,
     blending: THREE.NormalBlending });
   const points = new THREE.Points(geo, m);
   points.frustumCulled = false;
@@ -99,12 +152,19 @@ function cincinTanah(r: number, tube: number, color: string, opacity: number, pa
   m.rotation.x = Math.PI / 2; return m;
 }
 function cahaya(color: string, intensity: number, dist: number, parent: THREE.Group, y = 1.6) {
-  const l = new THREE.PointLight(color, intensity * 0.32, dist, 1.6);
+  const l = new THREE.PointLight(warnaLembut(color), Math.min(intensity * 0.16, ANTI_SILAU.cahayaTitikMaks), dist, 1.6);
+  // ANTI-SILAU: intensitas tidak bisa dinaikkan melewati batas,
+  // berapa pun yang disetel update() tiap efek (dulu 10-20).
+  let nilai = l.intensity;
+  Object.defineProperty(l, "intensity", {
+    get: () => nilai,
+    set: (v: number) => { nilai = Math.max(0, Math.min(v * 0.18, ANTI_SILAU.cahayaTitikMaks)); },
+  });
   l.position.set(0, y, 0.6); parent.add(l); return l;
 }
 function awanPuff(parent: THREE.Group, x: number, y: number, z: number, s: number, color: string, opacity = 0.92) {
   const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
-  const m = new THREE.MeshStandardMaterial({ color, roughness: 1, transparent: true, opacity });
+  const m = new THREE.MeshStandardMaterial({ color, roughness: 1, transparent: true, opacity: Math.min(opacity, 0.8) });
   [[0, 0, 0, 0.62], [0.55, -0.08, 0.1, 0.45], [-0.55, -0.06, -0.05, 0.48], [0.2, 0.22, -0.1, 0.42], [-0.25, 0.18, 0.12, 0.4]]
     .forEach(([px, py, pz, r]) => mesh(new THREE.SphereGeometry(r * s, 14, 10), m, px * s, py * s, pz * s, g, false));
   return g;
@@ -261,7 +321,7 @@ function gunungMeletus(o: OpsiEfek): Efek {
   mesh(new THREE.ConeGeometry(1.15, 1.5, 20), mat("#a08a72", 1), 0, 4.15, 0, g);
   mesh(new THREE.CylinderGeometry(0.62, 0.8, 0.35, 18), mat("#6e5c4c", 1), 0, 4.72, 0, g);
   // lava lembut oranye-persik (BUKAN merah jenuh) mengalir di lereng depan
-  const lavaMat = new THREE.MeshStandardMaterial({ color: "#e87f45", emissive: "#d96f32", emissiveIntensity: 1.05, roughness: 0.6 });
+  const lavaMat = new THREE.MeshStandardMaterial({ color: "#e87f45", emissive: "#d96f32", emissiveIntensity: 0.42, roughness: 0.6 });
   const lava: THREE.Mesh[] = [];
   for (let i = 0; i < 3; i++) {
     const a = -0.5 + i * 0.5;
@@ -289,7 +349,7 @@ function gunungMeletus(o: OpsiEfek): Efek {
     batu.forEach((m) => { const d = m.userData; const k = frac(d.off + t * 0.45);
       m.position.set(Math.cos(d.a) * d.jarak * k, 4.7 + Math.sin(k * Math.PI) * d.tinggi - k * k * 4.4, Math.sin(d.a) * d.jarak * k);
       m.rotation.set(t * 3 + d.a, t * 2.2, 0); });
-    lavaMat.emissiveIntensity = 0.7 + Math.sin(t * 3.4) * 0.22;
+    lavaMat.emissiveIntensity = 0.34 + Math.sin(t * 3.4) * 0.08; // anti-silau
     light.intensity = (11 + Math.sin(t * 5) * 3) * inten;
     void gunung; void lava;
   } };
@@ -298,10 +358,10 @@ function gunungMeletus(o: OpsiEfek): Efek {
 // ---------- 7. OMBAK KENCANG ----------
 function ombakKencang(o: OpsiEfek): Efek {
   const g = new THREE.Group(); const inten = o.intensitas ?? 1;
-  const airMat = new THREE.MeshStandardMaterial({ color: "#1f8fd0", roughness: 0.25, transparent: true, opacity: 0.92, emissive: "#1d6fa8", emissiveIntensity: 0.25 });
+  const airMat = new THREE.MeshStandardMaterial({ color: "#1f8fd0", roughness: 0.25, transparent: true, opacity: 0.78, emissive: "#1d6fa8", emissiveIntensity: 0.25 });
   // dinding gelombang melengkung (silinder terbuka) di belakang tokoh
   const gelombang = mesh(new THREE.CylinderGeometry(2.6, 2.6, 5.6, 28, 1, true, Math.PI * 0.72, Math.PI * 0.62),
-    new THREE.MeshStandardMaterial({ color: "#2a9ede", roughness: 0.2, transparent: true, opacity: 0.9, side: THREE.DoubleSide, emissive: "#2277b5", emissiveIntensity: 0.3 }),
+    new THREE.MeshStandardMaterial({ color: "#2a9ede", roughness: 0.2, transparent: true, opacity: 0.76, side: THREE.DoubleSide, emissive: "#2277b5", emissiveIntensity: 0.30 }),
     0, 1.9, -3.1, g, false);
   gelombang.rotation.z = Math.PI / 2; gelombang.rotation.y = Math.PI / 2;
   const badan = mesh(new THREE.BoxGeometry(5.6, 3.1, 1.1), airMat, 0, 1.35, -2.55, g, false);
@@ -433,7 +493,7 @@ function api(o: OpsiEfek): Efek {
   const warnaApi = ["#f08a3c", "#f6a54e", "#fbc06a", "#ee7f38"] as const;
   for (let i = 0; i < 9; i++) {
     const m = mesh(new THREE.ConeGeometry(0.3 - (i % 3) * 0.06, 1.25, 12),
-      new THREE.MeshStandardMaterial({ color: warnaApi[i % 4], emissive: "#e87f35", emissiveIntensity: 0.95, transparent: true, opacity: 0.88, roughness: 0.5 }),
+      new THREE.MeshStandardMaterial({ color: warnaApi[i % 4], emissive: "#e87f35", emissiveIntensity: 0.42, transparent: true, opacity: 0.72, roughness: 0.5 }),
       Math.sin(i * 2.4) * 0.3, 0.85, Math.cos(i * 2.4) * 0.3, g, false);
     m.userData = { ph: i * 1.37, x: m.position.x, z: m.position.z }; lidah.push(m);
   }
@@ -453,8 +513,8 @@ function api(o: OpsiEfek): Efek {
 // ---------- 12. ES BEKU ----------
 function esBeku(o: OpsiEfek): Efek {
   const g = new THREE.Group(); const inten = o.intensitas ?? 1;
-  const esMat = new THREE.MeshStandardMaterial({ color: "#6fc8f2", transparent: true, opacity: 0.9, roughness: 0.15, emissive: "#3fa8de", emissiveIntensity: 0.5 });
-  mesh(new THREE.CylinderGeometry(2.1, 2.35, 0.13, 30), new THREE.MeshStandardMaterial({ color: "#dff4ff", roughness: 0.3, emissive: "#a8d8f2", emissiveIntensity: 0.2 }), 0, 0.065, 0, g, false);
+  const esMat = new THREE.MeshStandardMaterial({ color: "#6fc8f2", transparent: true, opacity: 0.76, roughness: 0.15, emissive: "#3fa8de", emissiveIntensity: 0.42 });
+  mesh(new THREE.CylinderGeometry(2.1, 2.35, 0.13, 30), new THREE.MeshStandardMaterial({ color: "#dff4ff", roughness: 0.3, emissive: "#a8d8f2", emissiveIntensity: 0.20 }), 0, 0.065, 0, g, false);
   const kristal: THREE.Mesh[] = []; const r = rnd(o.seed ?? 17);
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * Math.PI * 2 + r() * 0.3; const rad = 1.05 + r() * 0.85; const h = 0.7 + r() * 1.25;
@@ -482,7 +542,7 @@ function airPusaran(o: OpsiEfek): Efek {
   for (let i = 0; i < 7; i++) {
     const rad = 1.45 - i * 0.13;
     const m = mesh(new THREE.TorusGeometry(rad, 0.13, 12, 44),
-      new THREE.MeshStandardMaterial({ color: i % 2 ? "#6fc4ee" : "#3f9fd8", transparent: true, opacity: 0.88, roughness: 0.25, emissive: "#2277b5", emissiveIntensity: 0.3 }),
+      new THREE.MeshStandardMaterial({ color: i % 2 ? "#6fc4ee" : "#3f9fd8", transparent: true, opacity: 0.74, roughness: 0.25, emissive: "#2277b5", emissiveIntensity: 0.30 }),
       0, 0.35 + i * 0.42, 0, g, false);
     m.rotation.x = Math.PI / 2; cincinAir.push(m);
   }
@@ -520,7 +580,7 @@ function tanahRetak(o: OpsiEfek): Efek {
   for (let i = 0; i < 8; i++) { const m = mesh(new THREE.DodecahedronGeometry(0.12 + r() * 0.1), mat("#8a7660", 1), 0, 0, 0, g);
     m.userData = { a: r() * Math.PI * 2, off: r() }; batu.push(m); }
   return { id: "tanah-retak", group: g, update: (u, t) => {
-    const goyang = Math.sin(clamp(u) * Math.PI) * 0.035;
+    const goyang = Math.sin(clamp(u) * Math.PI) * 0.014; // goyang kecil saja, mudah ditonton
     g.position.x = Math.sin(t * 26) * goyang; g.position.z = Math.cos(t * 22) * goyang;
     lempeng.forEach((m) => { const s = smooth(clamp((u - m.userData.urut * 0.4) / 0.45));
       m.position.y = 0.1 + s * (0.22 + (m.userData.rad > 1.4 ? 0.1 : 0.3));
@@ -571,7 +631,7 @@ function portal(o: OpsiEfek): Efek {
   const ring = mesh(new THREE.TorusGeometry(1.35, 0.13, 14, 52), glowAdd(warna, 0.95), 0, 1.85, 0, g, false);
   const ring2 = mesh(new THREE.TorusGeometry(1.58, 0.06, 10, 52), glowAdd(warna2, 0.8), 0, 1.85, -0.06, g, false);
   const isi = mesh(new THREE.CircleGeometry(1.32, 40),
-    new THREE.MeshBasicMaterial({ color: "#5d9fe8", transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide }), 0, 1.85, -0.04, g, false);
+    new THREE.MeshBasicMaterial({ color: "#7db3e2", transparent: true, opacity: 0.36, depthWrite: false, side: THREE.DoubleSide }), 0, 1.85, -0.04, g, false);
   const spiral = partikel(Math.round(150 * inten), 0.1, "#ffffff", 0.95); g.add(spiral.points);
   const tersedot = partikel(80, 0.09, warna2, 0.9); g.add(tersedot.points);
   const light = cahaya(warna, 15 * inten, 9, g, 1.9);
@@ -876,14 +936,41 @@ const PEMBUAT: Record<string, (o: OpsiEfek) => Efek> = {
   "cahaya-penyembuh": cahayaPenyembuh, "perisai-energi": perisaiEnergi, "jurus-cahaya": jurusCahaya,
 };
 
-/** Buat efek dari katalog: buatEfek("petir", { intensitas: 1.2 }) */
+/** Buat efek dari katalog: buatEfek("petir") — intensitas bawaan
+ * 0,85 dan dibatasi maks 1,0 (anti-silau mengikat). update(u, t)
+ * otomatis diperlambat x0,55, fade lembut awal/akhir, dan semua
+ * bahan tembus + emissive dibatasi ulang tiap frame. */
 export function buatEfek(id: string, opsi: OpsiEfek = {}): Efek {
   const buat = PEMBUAT[id];
   if (!buat) throw new Error(`Efek tidak dikenal: ${id}. Pilihan: ${KATALOG_EFEK.map((e) => e.id).join(", ")}`);
-  const fx = buat(opsi);
+  const intensitas = Math.max(0.3, Math.min(opsi.intensitas ?? ANTI_SILAU.intensitasDefault, ANTI_SILAU.intensitasMaks));
+  const fx = buat({ ...opsi, intensitas });
   const skala = opsi.skala ?? 1;
   fx.group.scale.setScalar(skala);
   fx.group.name = `efek-${id}`;
+  // catat opacity dasar bahan tembus supaya fade deterministik
+  // (aman shard: frame mana pun hasilnya sama, tidak menumpuk)
+  const bahan: { m: THREE.Material & { opacity: number }; dasar: number }[] = [];
+  const terlihat = new Set<THREE.Material>();
+  fx.group.traverse((obj) => {
+    const meshObj = obj as THREE.Mesh;
+    const mats = Array.isArray(meshObj.material) ? meshObj.material : meshObj.material ? [meshObj.material] : [];
+    for (const m of mats) {
+      if (m.transparent && !terlihat.has(m)) { terlihat.add(m); bahan.push({ m: m as THREE.Material & { opacity: number }, dasar: m.opacity }); }
+    }
+  });
+  const updateAsli = fx.update;
+  fx.update = (u: number, t: number) => {
+    for (const b of bahan) b.m.opacity = b.dasar;
+    updateAsli(clamp(u), t * ANTI_SILAU.faktorKecepatan);
+    const fade = ANTI_SILAU.fadeMin + (1 - ANTI_SILAU.fadeMin) *
+      Math.min(smooth(clamp(u / ANTI_SILAU.fadeFraksi)), smooth(clamp((1 - u) / ANTI_SILAU.fadeFraksi)));
+    for (const b of bahan) {
+      b.m.opacity = Math.min(b.m.opacity, ANTI_SILAU.opacityBahanMaks) * fade;
+      const std = b.m as THREE.MeshStandardMaterial;
+      if (typeof std.emissiveIntensity === "number") std.emissiveIntensity = Math.min(std.emissiveIntensity, ANTI_SILAU.emissiveMaks);
+    }
+  };
   return fx;
 }
 export const ID_EFEK = KATALOG_EFEK.map((e) => e.id);
