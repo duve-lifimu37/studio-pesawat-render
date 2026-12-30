@@ -8,6 +8,8 @@ import { createLamaranRoy, ROY_BEATS } from "../src/studio/engine/lamaran-roy";
 // Pustaka aset bangunan+50 profesi: sumber utama di skill adegan_lamaran/assets/, disalin ke engine untuk render.
 import { createPustakaTest } from "../src/studio/engine/assets-pustaka-test";
 import { createMotifTest } from "../src/studio/engine/motif-baju-test";
+// Transportasi + pintu + aksi: sumber utama di skill adegan_lamaran/assets/.
+import { createTransportasiTest } from "../src/studio/engine/assets-transportasi-test";
 import { DEFAULT_FRIEND, DEFAULT_HERO, DEFAULT_VILLAIN } from "../src/studio/catalog/looks";
 import { professionByName } from "../src/studio/catalog/professions";
 import { ideaNumber } from "../src/studio/catalog/stories";
@@ -41,7 +43,22 @@ const grab = () => {
   return out.toDataURL("image/jpeg", 0.9).split(",")[1];
 };
 
-if (MODE === "motif") {
+if (MODE === "transportasi") {
+  const test = createTransportasiTest();
+  (window as any).__film = {
+    idea: { number: 0 },
+    title: "Transportasi + Pintu + Aksi Lamaran (uji)",
+    beats: [],
+    duration: test.duration,
+    frame(t: number): string {
+      test.update(t);
+      gl.renderer.render(test.scene, test.camera);
+      return grab();
+    },
+    async makeScore() { return { rate: 48000, length: 0, channels: 2, duration: 0 }; },
+    scoreChunk(): string { return ""; },
+  };
+} else if (MODE === "motif") {
   const test = createMotifTest();
   (window as any).__film = {
     idea: { number: 0 }, title: "Parade Motif Baju Lamaran (uji)", beats: [], duration: test.duration,
