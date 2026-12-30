@@ -14,7 +14,7 @@ const SHARD = Number(process.env.SHARD || 0);
 const SHARDS = Number(process.env.SHARDS || 5);
 const FPS = Number(process.env.FPS || 30);
 const MODE = process.env.MODE || "film";
-const DURATION = MODE === "motor" ? 16 : 88;
+const DURATION = MODE === "motor" ? 16 : MODE === "pustaka" ? 26.5 : 88;
 const TOTAL = FPS * DURATION;
 const per = Math.ceil(TOTAL / SHARDS);
 const start = SHARD * per;
@@ -58,10 +58,10 @@ fs.mkdirSync("frames", { recursive: true });
 if (SHARD === 0) {
   const beats = await page.evaluate(() => window.__film.beats);
   fs.writeFileSync("out/beats.json", JSON.stringify({ idea: info.number, title: info.title, mode: MODE, beats }, null, 2));
-  if (MODE === "motor") {
+  if (MODE === "motor" || MODE === "pustaka") {
     fs.writeFileSync("out/score.f32", Buffer.alloc(0));
     fs.writeFileSync("out/score.json", JSON.stringify({ rate: 48000, length: 0, channels: 2, duration: 0 }));
-    console.log("mode motor: tanpa skor/dialog, efek bunyi motor dibuat di merge");
+    console.log(`mode ${MODE}: tanpa skor/dialog, efek bunyi dibuat di merge`);
   } else {
   const meta = await page.evaluate(() => window.__film.makeScore());
   console.log("score:", JSON.stringify(meta));

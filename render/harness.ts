@@ -5,6 +5,8 @@
 import { createFilm, DEFAULT_FILM, type FilmSpec } from "../src/studio/engine/film";
 import { createMotorTest } from "../src/studio/engine/motor-rumah";
 import { createLamaranRoy, ROY_BEATS } from "../src/studio/engine/lamaran-roy";
+// Pustaka aset bangunan+50 profesi: sumber utama di skill adegan_lamaran/assets/, disalin ke engine untuk render.
+import { createPustakaTest } from "../src/studio/engine/assets-pustaka-test";
 import { DEFAULT_FRIEND, DEFAULT_HERO, DEFAULT_VILLAIN } from "../src/studio/catalog/looks";
 import { professionByName } from "../src/studio/catalog/professions";
 import { ideaNumber } from "../src/studio/catalog/stories";
@@ -38,7 +40,22 @@ const grab = () => {
   return out.toDataURL("image/jpeg", 0.9).split(",")[1];
 };
 
-if (MODE === "motor") {
+if (MODE === "pustaka") {
+  const test = createPustakaTest();
+  (window as any).__film = {
+    idea: { number: 0 },
+    title: "Pustaka Aset Lamaran — Bangunan + 50 Profesi (uji)",
+    beats: [],
+    duration: test.duration,
+    frame(t: number): string {
+      test.update(t);
+      gl.renderer.render(test.scene, test.camera);
+      return grab();
+    },
+    async makeScore() { return { rate: 48000, length: 0, channels: 2, duration: 0 }; },
+    scoreChunk(): string { return ""; },
+  };
+} else if (MODE === "motor") {
   const test = createMotorTest();
   (window as any).__film = {
     idea: { number: 0 },
