@@ -504,7 +504,7 @@ export function createLamaranRoy() {
   // kamera dracin: 3 shot per beat, push-in halus, potongan cepat
   type Shot = { pos: V3; look: V3 };
   const CAM: Shot[][] = [
-    [{ pos: [0.9, 2.2, 5.6], look: [-0.6, 1.6, 0.6] }, { pos: [2.9, 1.3, 6.0], look: [0.2, 0.8, 1.2] }, { pos: [0, 2.6, 8.6], look: [0, 1.5, -1] }],
+    [{ pos: [0.9, 2.2, 5.6], look: [-0.6, 1.6, 0.6] }, { pos: [2.1, 1.2, 4.4], look: [0.2, 0.8, 1.2] }, { pos: [0, 2.6, 8.6], look: [0, 1.5, -1] }],
     [{ pos: [2.2, 2.2, 5.4], look: [-0.4, 1.6, -0.4] }, { pos: [-1.8, 2.1, 4.4], look: [-0.7, 1.7, -0.4] }, { pos: [0.6, 2.5, 7.4], look: [0.4, 1.5, -1] }],
     [{ pos: [0, 2.6, 8.2], look: [0, 1.8, -1.6] }, { pos: [-2.0, 2.2, 4.6], look: [-0.8, 1.8, -1.2] }, { pos: [2.0, 2.1, 4.4], look: [1.1, 1.7, -0.4] }],
     [{ pos: [-2.2, 2.2, 5.2], look: [-0.8, 1.6, -0.2] }, { pos: [1.9, 2.1, 4.5], look: [0.9, 1.7, -0.2] }, { pos: [0, 2.5, 7.6], look: [0, 1.5, -0.6] }],
@@ -744,7 +744,7 @@ export function createLamaranRoy() {
     pos.x += Math.sin(t * 0.7) * 0.05; pos.y += Math.sin(t * 0.9 + 1) * 0.03;
     if (beat === 10 && u >= 5.3) {
       const sp = scooter.root.position;
-      camera.position.set(sp.x - 6.8, 4.1, sp.z + 10.4); // trackingMotor360
+      camera.position.set(sp.x - 4.6, 5.6, sp.z + 7.8); // trackingMotor360 high-angle peta menyambung
       camera.lookAt(sp.x, 1.15, sp.z);
     } else {
       camera.position.copy(pos);
