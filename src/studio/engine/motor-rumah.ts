@@ -115,8 +115,8 @@ export function makeScooter(paint = "#159a7c"): Scooter {
     stripe.rotation.z = 0.08;
   });
   // jok bertingkat pendek: pengemudi top y=0.98, penumpang top y=1.04
-  box(1.02, 0.13, 0.42, dark, -0.16, 0.915, 0, root);
-  box(0.48, 0.13, 0.4, dark, -0.46, 0.975, 0, root);
+  box(0.94, 0.13, 0.42, dark, -0.13, 0.915, 0, root);
+  box(0.44, 0.13, 0.4, dark, -0.42, 0.975, 0, root);
   const seatNose = sph(0.2, dark, 0.34, 0.92, 0, root, 16);
   seatNose.scale.set(0.85, 0.38, 0.95);
   // rear rack + taillight, di belakang jok penumpang (tidak menembus badan)
@@ -170,9 +170,9 @@ export function makeScooter(paint = "#159a7c"): Scooter {
   const muffler = cyl(0.08, 0.095, 0.44, chrome, -0.92, 0.34, 0.27, root, 16);
   muffler.rotation.z = Math.PI / 2 - 0.08;
   // target telapak kaki penumpang; permukaan atas peg y=0.52, sepatu menempel di atasnya
-  const pegs: [THREE.Vector3, THREE.Vector3] = [V3(-0.3, 0.58, 0.33), V3(-0.3, 0.58, -0.33)];
+  const pegs: [THREE.Vector3, THREE.Vector3] = [V3(-0.3, 0.56, 0.36), V3(-0.3, 0.56, -0.36)];
   pegs.forEach((p) => {
-    const peg = cyl(0.035, 0.035, 0.14, dark, p.x, 0.485, p.z * 0.94, root, 10);
+    const peg = cyl(0.035, 0.035, 0.18, dark, p.x, 0.465, p.z * 0.94, root, 10);
     peg.rotation.x = Math.PI / 2;
   });
   const kickstand = new THREE.Group();
@@ -184,10 +184,10 @@ export function makeScooter(paint = "#159a7c"): Scooter {
   return {
     root, wheels, grips, grabRails, pegs, kickstand,
     // target telapak kaki pengemudi di atas floorboard (atas board y=0.43)
-    floorboards: [V3(0.38, 0.5, 0.25), V3(0.38, 0.5, -0.25)],
+    floorboards: [V3(0.38, 0.5, 0.24), V3(0.38, 0.5, -0.24)],
     // posisi root aktor: pantat tepat di atas permukaan jok, tidak tenggelam
     driverSeat: V3(0.1, 0.3, 0),
-    passengerSeat: V3(-0.38, 0.35, 0),
+    passengerSeat: V3(-0.34, 0.32, 0),
     exhaustTip: V3(-1.16, 0.36, 0.27),
     update(distance, speed, t) {
       wheels.forEach((w) => (w.rotation.z = -distance / WHEEL_R));
@@ -491,12 +491,14 @@ export function createMotorTest(): MotorTest {
     // Pengemudi condong ke depan, penumpang tegak: kepala keduanya terpisah
     // jelas (versi pertama kepala penumpang menembus helm pengemudi).
     const lean = 0.22 + clamp(speed / 1.6, 0, 1) * 0.03;
-    const footDown = V3(0.06, 0.1, 0.44); // telapak menempel jalan saat berhenti
+    // Kaki pengemudi tetap di floorboard saat berhenti di atas standar:
+    // kaki chibi tidak mencapai jalan dari jok, memaksanya membuat kaki
+    // melayang/tembus (bug versi pertama).
     // target tangan sedikit di atas grip: menggenggam, tidak menembus grip
     const handOnGrip = scooter.grips.map((g) => V3(g.x - 0.01, g.y + 0.085, g.z)) as [THREE.Vector3, THREE.Vector3];
     poseRider(driver, scooter.driverSeat, DS, lean,
       handOnGrip,
-      [scooter.floorboards[0].clone().lerp(footDown, stopped), scooter.floorboards[1]]);
+      [scooter.floorboards[0], scooter.floorboards[1]]);
     const wave = smooth(clamp((t - 13.8) / 0.7));
     // penumpang memegang grab rail sisi jok (bukan pinggang: tangan tidak
     // melayang dan tidak menembus badan pengemudi)
