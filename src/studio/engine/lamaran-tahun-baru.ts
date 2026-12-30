@@ -468,11 +468,15 @@ export function createLamaranTahunBaru() {
     if (beat === 7) {
       // extreme close-up bergantian Roy-Ibu ala dracin (FOV28, jarak ~2,0-2,4
       // => visibleHeight ~1,0-1,2 wajah memenuhi frame), push-in perlahan
-      const seg = u < 4.5 ? 0 : u < 6.2 ? 1 : 2; // Roy bisik -> Ibu luluh -> Roy dipeluk
-      const su7 = seg === 0 ? u / 4.5 : seg === 1 ? (u - 4.5) / 1.7 : (u - 6.2) / 1.8;
-      const look7 = seg === 1 ? new THREE.Vector3(0.55, 1.82, -0.42) : new THREE.Vector3(-0.45, 1.8, -0.42);
-      const d7 = (seg === 0 ? 2.45 - su7 * 0.5 : 2.3 - su7 * 0.35);
-      camera.position.set(look7.x + (seg === 1 ? -0.35 : 0.3) + Math.sin(t * 0.6) * 0.02, look7.y + 0.12, look7.z + d7);
+      // seg0 two-shot duduk di tepi kasur (kasur+jaket+pelukan terlihat),
+      // seg1 extreme Roy bisik, seg2 extreme Ibu luluh, seg3 two-shot dipeluk
+      const seg = u < 1.6 ? 0 : u < 4.5 ? 1 : u < 6.2 ? 2 : 3;
+      const su7 = seg === 0 ? u / 1.6 : seg === 1 ? (u - 1.6) / 2.9 : seg === 2 ? (u - 4.5) / 1.7 : (u - 6.2) / 1.8;
+      const look7 = seg === 1 ? new THREE.Vector3(-0.45, 1.68, -0.42)
+        : seg === 2 ? new THREE.Vector3(0.55, 1.7, -0.42)
+        : new THREE.Vector3(0.05, 1.42, -0.42);
+      const d7 = seg === 0 ? 3.6 - su7 * 0.35 : seg === 3 ? 3.35 - su7 * 0.3 : 2.75 - su7 * 0.4;
+      camera.position.set(look7.x + (seg === 2 ? -0.3 : 0.28) + Math.sin(t * 0.6) * 0.02, look7.y + 0.14, look7.z + d7);
       camera.lookAt(look7);
     } else {
       const shotIdx = u < 2.7 ? 0 : u < 5.3 ? 1 : 2;
