@@ -1025,6 +1025,7 @@ export function makeKereta(warna = "#3a7ab0", aksen = "#e8eef4", jumlahGerbong =
     gerbong.add(kulitG);
     kulitGerbong.push(kulitG);
     bagianRangkaian.push({ grup: gerbong, jarak: -ox });
+    const posisiKursiGerbong: [number, number, number][] = [];
     // ---- gerbong penumpang x -4.4..4.4 ----
     box(12.4, 0.95, L, cat, 0, 1.5, 0, gerbong); // bodi bawah
     box(12.4, 0.3, L + 0.04, catAksen, 0, 1.12, 0, gerbong);
@@ -1078,14 +1079,9 @@ export function makeKereta(warna = "#3a7ab0", aksen = "#e8eef4", jumlahGerbong =
     // kursi berhadapan: pasangan hadap depan + hadap belakang + meja
     const pasangan = (xTengah: number) => {
       [-1.02, -0.52, 0.52, 1.02].forEach((z) => {
-        const depan = makeKursiKendaraan("#2e6a96", "#7ab0d8", 0.48);
-        depan.position.set(xTengah - 0.75, lantaiY + 0.04, z);
-        interiorG.add(depan);
+        posisiKursiGerbong.push([xTengah - 0.75, lantaiY + 0.55, z]);
         kursi.push({ duduk: V3(ox + xTengah - 0.75, lantaiY + 0.68, z), bagian: gerbong, dudukBagian: V3(xTengah - 0.75, lantaiY + 0.68, z), lantaiY: lantaiY + 0.04, hadap: Math.PI / 2, skala: 0.58, peran: "penumpang" });
-        const belakangK = makeKursiKendaraan("#2e6a96", "#7ab0d8", 0.48);
-        belakangK.position.set(xTengah + 0.75, lantaiY + 0.04, z);
-        belakangK.rotation.y = Math.PI;
-        interiorG.add(belakangK);
+        posisiKursiGerbong.push([xTengah + 0.75, lantaiY + 0.55, z]);
         kursi.push({ duduk: V3(ox + xTengah + 0.75, lantaiY + 0.68, z), bagian: gerbong, dudukBagian: V3(xTengah + 0.75, lantaiY + 0.68, z), lantaiY: lantaiY + 0.04, hadap: -Math.PI / 2, skala: 0.58, peran: "penumpang" });
       });
       [-0.77, 0.77].forEach((z) => {
@@ -1097,12 +1093,10 @@ export function makeKereta(warna = "#3a7ab0", aksen = "#e8eef4", jumlahGerbong =
     // bangku ujung 6 kursi = total 30 penumpang per gerbong
     for (let i = 0; i < 6; i++) {
       const z = -1.1 + i * 0.44;
-      const k = makeKursiKendaraan("#2e6a96", "#7ab0d8", 0.42);
-      k.position.set(-5.55, lantaiY + 0.04, z);
-      interiorG.add(k);
+      posisiKursiGerbong.push([-5.55, lantaiY + 0.55, z]);
       kursi.push({ duduk: V3(ox - 5.55, lantaiY + 0.68, z), bagian: gerbong, dudukBagian: V3(-5.55, lantaiY + 0.68, z), lantaiY: lantaiY + 0.04, hadap: Math.PI / 2, skala: 0.55, peran: "penumpang" });
     }
-
+    kursiInstanced(gerbong, posisiKursiGerbong, "#2e6a96", 0.46);
   }
   // ---- lokomotif di depan ----
   const loko = new THREE.Group();

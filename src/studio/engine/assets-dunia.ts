@@ -156,7 +156,7 @@ export function makePasarIkan() {
     box(3.4, 0.85, 1.9, mat("#7a5a42", 0.9), x, 0.45, z, g); // meja lapak
     box(3.25, 0.22, 1.75, mat("#eef8ff", 0.35), x, 0.98, z, g); // es batu
     for (let i = 0; i < 8; i++) box(0.32, 0.16, 0.32, mat("#ffffff", 0.3), x - 1.4 + (i % 4) * 0.9, 1.14, z - 0.55 + Math.floor(i / 4) * 1.1, g);
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 4; i++) {
       const ikan = makeIkan({ nama, habitat: "pasar", panjangCm: [28, 38], warna: warnaIkan[li] }, 3.2);
       ikan.position.set(x - 1.25 + (i % 3) * 1.2, 1.22, z - 0.42 + Math.floor(i / 3) * 0.85);
       ikan.rotation.y = (i % 2 ? 0.12 : -0.08);
@@ -441,7 +441,7 @@ export function makeTataSurya() {
     planet.push({ grup, bola, jarak: p.jarak, kecepatan: p.kecepatan, fase: i * 1.35 });
   });
   // bintang + nebula biru lembut (tidak gelap pekat)
-  for (let i = 0; i < 220; i++) {
+  for (let i = 0; i < 120; i++) {
     const a = i * 2.399, r = 48 + (i % 7) * 4;
     sph(0.14 + (i % 3) * 0.07, mat("#ffffff", 0.3, "#ffffff", 1.5), Math.cos(a) * r, Math.sin(i * 12.9) * 24, Math.sin(a) * r, g, 8);
   }
@@ -700,3 +700,92 @@ export function campurEkspresi(a: EkspresiFACS, b: EkspresiFACS, k: number): Eks
 }
 export const kedipAlami = (t: number, perMenit = 17) =>
   Math.max(0, Math.sin(t * (perMenit / 60) * Math.PI * 2)) ** 24;
+
+// ---------- SUASANA HOROR + KOMEDI ----------
+export const PRESET_HOROR = {
+  latar: "lorong desa malam biru lembut, tidak gelap pekat, tanpa merah/kuning jenuh",
+  properti: ["lampu jalan berkedip padam-nyala", "kabut tipis", "rumah angker", "sumur tua", "pohon besar", "kursi bergeser sendiri bunyi seret", "pintu terbuka sendiri berderit", "bayangan lewat"],
+  suara: "jangkrik, angin, pintu berderit, kursi seret, hening sebelum kaget; tanpa musik latar",
+  ekspresi: "takut/kaget FACS, mundur selangkah, pegang teman",
+  hantu: "lucu/seram secukupnya, ramah di akhir cerita",
+} as const;
+export function makeSuasanaHoror() {
+  const g = new THREE.Group();
+  box(18, 0.12, 7, mat("#5e6e66", 0.98), 0, 0.02, 0, g); // lorong desa
+  const malam = makeLangitMalam(); malam.grup.position.set(0, 1, -6); g.add(malam.grup);
+  // rumah angker + sumur tua + pohon besar
+  box(5.5, 4.2, 4.5, mat("#8a7a66", 0.98), -6, 2.1, -4.5, g);
+  mesh(new THREE.ConeGeometry(4.4, 2.2, 4), mat("#5e4e42", 0.98), -6, 5.3, -4.5, g).rotation.y = Math.PI / 4;
+  box(1.1, 2.2, 0.14, mat("#4e3e32", 0.95), -6, 1.1, -2.2, g);
+  box(1.0, 1.1, 0.1, mat("#f2e2a8", 0.4, "#e8c86a", 0.9), -7.6, 2.8, -2.2, g);
+  cyl(0.95, 1.05, 1.0, mat("#8a8e96", 0.98), 5.8, 0.5, -3.4, g, 18);
+  cyl(0.8, 0.8, 0.12, mat("#22303e", 0.6), 5.8, 1.02, -3.4, g, 18);
+  tube([[7.5, 0, -5], [7.2, 3.6, -5], [6.2, 5.2, -5]], 0.34, mat("#4e3e32", 0.98), g, 8);
+  tube([[7.2, 3.6, -5], [8.6, 5.0, -5]], 0.2, mat("#4e3e32", 0.98), g, 6);
+  sph(2.3, mat("#2e5e4a", 0.98), 7.3, 6.0, -5, g, 18);
+  // lampu berkedip + kursi geser sendiri + kabut tipis + bayangan
+  const lampu: THREE.Mesh[] = [];
+  [-3.5, 2.5].forEach((x) => {
+    tube([[x, 0, 2.8], [x, 4.4, 2.8]], 0.07, mat("#3e464e", 0.7), g, 2);
+    lampu.push(sph(0.3, mat("#fff3cf", 0.3, "#ffe9a8", 1.8), x, 4.55, 2.8, g, 14));
+  });
+  const kursi = new THREE.Group(); g.add(kursi);
+  box(0.85, 0.12, 0.85, mat("#8a6a52", 0.9), 0, 0.62, 0, kursi);
+  box(0.85, 1.0, 0.12, mat("#8a6a52", 0.9), 0, 1.15, -0.38, kursi);
+  [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]].forEach(([x, z]) => box(0.1, 0.62, 0.1, mat("#6a5138", 0.9), x, 0.31, z, kursi));
+  kursi.position.set(1.2, 0, 0.6);
+  const kabut: THREE.Mesh[] = [];
+  for (let i = 0; i < 12; i++) kabut.push(sph(1.4 + (i % 3) * 0.5,
+    new THREE.MeshStandardMaterial({ color: "#cfe4f4", transparent: true, opacity: 0.16, roughness: 1 }),
+    -8 + i * 1.5, 0.55, Math.sin(i * 2.1) * 2.2, g, 14));
+  const bayangan = sph(0.85, new THREE.MeshStandardMaterial({ color: "#22303e", transparent: true, opacity: 0.55, roughness: 1 }), -9, 1.5, -1.5, g, 16);
+  bayangan.scale.set(0.75, 1.7, 0.4);
+  // hantu lucu kain putih melayang
+  const hantu = new THREE.Group(); g.add(hantu);
+  sph(0.55, mat("#f6fafc", 0.85), 0, 0.55, 0, hantu, 18);
+  cyl(0.55, 0.72, 1.15, mat("#f6fafc", 0.85), 0, -0.25, 0, hantu, 18);
+  [-0.2, 0.2].forEach((x) => sph(0.09, mat("#22303e", 0.6), x, 0.68, 0.48, hantu, 10));
+  sph(0.13, mat("#e8a8c8", 0.8), 0, 0.38, 0.5, hantu, 10).scale.y = 0.6;
+  hantu.position.set(-4.5, 1.7, -1.8);
+  return {
+    grup: g,
+    update(t: number) {
+      malam.update(t);
+      lampu.forEach((l, i) => { l.visible = Math.sin(t * 13 + i * 4) > -0.55 && Math.sin(t * 1.7 + i) > -0.92; });
+      const geser = Math.max(0, Math.sin(t * 0.8)) ** 6;
+      kursi.position.x = 1.2 + geser * 1.7;
+      kursi.rotation.y = geser * 0.7;
+      kabut.forEach((k, i) => { k.position.x = -8 + ((i * 1.5 + t * 0.35) % 17); });
+      bayangan.position.x = -9 + ((t * 2.2) % 19);
+      hantu.position.y = 1.7 + Math.sin(t * 2.1) * 0.28;
+      hantu.position.x = -4.5 + Math.sin(t * 0.55) * 1.6;
+    },
+  };
+}
+
+export const PRESET_KOMEDI = {
+  gaya: "standar Hollywood + sinetron Indonesia",
+  timing: "setup, jeda 0,4 detik, punchline, reaksi close-up 1 detik, lanjut",
+  slapstick: "aman: terpeleset pelan, benda jatuh lucu, ekspresi berlebihan, tidak menyakiti",
+  cerita: "salah paham, identitas tertukar, rencana gagal jadi lucu, akhir hangat",
+  shotDesign: ["wide establishing", "medium dua orang", "close-up reaksi", "insert benda lucu", "push-in punchline", "cutaway pendengar tertawa"],
+  lighting: "terang bersih enak ditonton, warna cerah lembut",
+  ekspresi: "tertawa/kaget/bingung FACS bertahap, pendengar ikut tertawa",
+} as const;
+
+// ---------- KATA TREND DIALOG KOMEDI (dipakai jika dibutuhkan) ----------
+export const KATA_TREND = [
+  { kata: "hihu / hi-huu", konteks: "prank jagang, kaget lucu" },
+  { kata: "apa-apa apantat", konteks: "balasan lucu anak-anak, secukupnya" },
+  { kata: "ha ha hanyut", konteks: "tertawa lepas" },
+  { kata: "eak eak", konteks: "sorakan komedi" },
+  { kata: "spill", konteks: "minta cerita dibocorkan" },
+  { kata: "no viral no justice", konteks: "hanya adegan keadilan yang pas" },
+  { kata: "bestie", konteks: "sahabat" }, { kata: "gas", konteks: "ayo lanjut" },
+  { kata: "santuy", konteks: "santai" }, { kata: "auto", konteks: "pasti langsung" },
+  { kata: "fix", konteks: "sudah pasti" }, { kata: "real", konteks: "beneran" },
+  { kata: "no debat", konteks: "penutup lucu" }, { kata: "mantap jiwa", konteks: "pujian" },
+  { kata: "gaskeun", konteks: "semangat" }, { kata: "bestie banget", konteks: "akrab" },
+] as const;
+/** Aturan: pakai secukupnya sesuai adegan dan umur karakter,
+ *  aman anak, jangan kasar, jangan di semua dialog. */
