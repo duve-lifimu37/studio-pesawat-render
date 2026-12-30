@@ -14,6 +14,7 @@ export interface SetinganKarakter {
   umur: "anak" | "muda" | "dewasa" | "tua" | "nenek-kakek";
   gender: "laki-laki" | "perempuan";
   profesi?: string;
+  peranFilm?: "baik" | "jahat" | "bertobat"; // fleksibel per film, jangan dikunci selalu baik
   skin: string;
   keriput: 0 | 1 | 2 | 3; // muda 0 mulus, tua 1-2 agak, nenek/kakek 3 jelas
   gayaRambut: Spec["hairStyle"]; warnaRambut: string; varianRambut: number;
@@ -61,3 +62,26 @@ export function specDariSetingan(st: SetinganKarakter, outfit?: string): Spec {
 }
 
 export { pilihCastAntiKembar };
+
+// Pemeran utama tetap kita (nine 2026-12-30): Roy (cowok) + Laras
+// (cewek) pemeran utama, didampingi Raka, Sinta, Bimo bergantian di
+// 5 film berikutnya. Penampilan + suara khas konsisten tiap tokoh,
+// anti-kembar antar pemeran. Peran/profesi BERGANTI tiap film sesuai
+// cerita (satpam, guru, dokter, petani, streamer, pemancing, kurir,
+// polisi, pedagang, dll dari 50 profesi) — peran fleksibel penuh tergantung film:
+// bisa baik, bisa sosok jahat/villain, bisa bertobat (peranFilm).
+export const PEMERAN_UTAMA_TETAP = [
+  { nama: "Roy", peran: "pemeran utama cowok", id: 3, suara: "cowok muda energik 1" },
+  { nama: "Laras", peran: "pemeran utama cewek", id: 33, suara: "cewek muda ceria 1" },
+  { nama: "Raka", peran: "pendamping bergantian", id: 7, suara: "cowok muda polos 2" },
+  { nama: "Sinta", peran: "pendamping bergantian", id: 41, suara: "cewek muda lembut 2" },
+  { nama: "Bimo", peran: "pendamping bergantian", id: 83, suara: "cowok muda lucu 3" },
+] as const;
+
+export const DATA_FRAME_5_FILM_BERIKUTNYA = [
+  { film: 1, judul: "Seserahan Tertukar di Pasar Ikan", roy: "pedagang ikan", laras: "pembeli seserahan", pendamping: ["Raka kurir", "Sinta penjual bunga"] },
+  { film: 2, judul: "Cincin Jatuh ke Parit", roy: "pemancing", laras: "guru", pendamping: ["Bimo satpam komplek", "Sinta perawat"] },
+  { film: 3, judul: "Antri Gas Demi Calon Mertua", roy: "kurir gas", laras: "streamer", pendamping: ["Raka petani", "Bimo polisi"] },
+  { film: 4, judul: "Lamaran di Kereta 8 Gerbong", roy: "masinis", laras: "dokter", pendamping: ["Sinta pramugari kereta", "Raka pedagang asongan"] },
+  { film: 5, judul: "Streamer Melamar Saat Live", roy: "streamer", laras: "guru", pendamping: ["Bimo teknisi", "Sinta dokter hewan"] },
+] as const;

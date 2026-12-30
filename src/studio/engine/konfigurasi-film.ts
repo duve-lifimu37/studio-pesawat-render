@@ -11,7 +11,7 @@ export const KONFIGURASI_FILM = {
   },
   kamera: {
     gaya: "SeaDreams 2.5 ala dracin, framing rapat vertikal",
-    fov: 50, potonganDetik: [2, 4],
+    fov: 28, zoomAkting: "LEBIH ZOOM dari patokan Acara Keluarga FOV28: close-up/medium close-up dominan, wide hanya establishing singkat", potonganDetik: [2, 4],
     shot: ["close-up hook emosi", "medium dialog sejajar mata", "wide establishing", "insert benda penting", "low-angle menengadah bulan bintang", "tracking kendaraan 360"],
     gerak: "push-in pelan, orbit drift, pan easing, tidak diam kaku",
   },

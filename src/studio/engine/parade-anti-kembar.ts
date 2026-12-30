@@ -34,7 +34,7 @@ export function createAntiKembarTest(): AntiKembarTest {
   Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 0.5, far: 60 });
   scene.add(sun);
   const fill = new THREE.DirectionalLight("#dcefff", 0.65); fill.position.set(-7, 6, 12); scene.add(fill);
-  const camera = new THREE.PerspectiveCamera(55, 720 / 1280, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(32, 720 / 1280, 0.1, 200);
   scene.add(sky("#3a8ad8", "#8ac8f2", "#e4f2fc", "#ffffffcc", 50, 0, 9));
   const rumah = makeRumah({ seed: 4 }); rumah.position.set(0, 0, -7.5); scene.add(rumah);
   for (const [x, z, s] of [[-5.4,-3.4,1.25],[5.6,-3.8,1.4],[-6.4,0.6,1.0],[6.6,0.4,1.05]] as const) {
@@ -76,8 +76,8 @@ export function createAntiKembarTest(): AntiKembarTest {
         applyMotifBaju(a.c, a.motif);
       }
       const geser = Math.sin(u * Math.PI);
-      if (ai === ADEGAN.length - 1) { camera.position.set(Math.sin(u * Math.PI * 2) * 0.5, 2.0 - geser * 0.15, 8.6 - geser * 0.9); camera.lookAt(0, 1.3, 0.6); }
-      else { camera.position.set(Math.sin(u * Math.PI * 2) * 0.7, 2.5 - geser * 0.25, 15.6 - geser * 1.4); camera.lookAt(0, 0.95, 0.3); }
+      if (ai === ADEGAN.length - 1) { camera.position.set(Math.sin(u * Math.PI * 2) * 0.4, 1.95 - geser * 0.1, 6.4 - geser * 1.1); camera.lookAt(0, 1.35, 0.6); }
+      else { camera.position.set(Math.sin(u * Math.PI * 2) * 0.6, 2.1 - geser * 0.2, 9.2 - geser * 1.6); camera.lookAt(0, 1.15, 0.3); }
     },
   };
 }

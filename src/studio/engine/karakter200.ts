@@ -256,10 +256,10 @@ export function pilihCastAntiKembar(
     // tiap pemeran ambil nada belum dipakai yang terdekat skin aslinya
     const tangga = Array.from({ length: 14 }, (_, i) => campurSkin("#f6cf9f", "#96603c", i / 13));
     const nadaDipakai = new Set(sebelum.map((a) => a.spec.skin));
-    if (sebelum.some((a) => jarakSkin(a.spec.skin, s.skin) < JARAK_SKIN_MIN) || nadaDipakai.has(s.skin)) {
-      s.skin = tangga.filter((c) => !nadaDipakai.has(c))
-        .sort((x, y) => jarakSkin(x, s.skin) - jarakSkin(y, s.skin))[0] ?? s.skin;
-    }
+    // semua pemeran ambil nada tangga terdekat yang belum dipakai,
+    // supaya jarak antar skin rata dan tidak ada yang mirip
+    s.skin = tangga.filter((c) => !nadaDipakai.has(c))
+      .sort((x, y) => jarakSkin(x, s.skin) - jarakSkin(y, s.skin))[0] ?? s.skin;
     // motif: geser sampai belum dipakai
     while (cast[j].motif != null && sebelum.some((a) => a.motif === cast[j].motif))
       cast[j].motif = (cast[j].motif! % 65) + 1;
