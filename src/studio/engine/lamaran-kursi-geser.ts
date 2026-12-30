@@ -92,7 +92,7 @@ function makeLampu(g: THREE.Group, x: number, y: number, z: number) {
   });
   const bulb = mesh(new THREE.SphereGeometry(0.16, 18, 14), bulbMat, x, y, z, g, false);
   const halo = glow("#ffd890", 2.2, 0.5); halo.position.set(x, y, z); g.add(halo);
-  const light = new THREE.PointLight("#ffd9a0", 26, 13, 1.8);
+  const light = new THREE.PointLight("#ffd9a0", 11, 13, 1.8);
   light.position.set(x, y - 0.1, z + 0.4); g.add(light);
   return { bulbMat, halo, light, bulb };
 }
@@ -156,7 +156,7 @@ function papanLangkah(g: THREE.Group, x: number, y: number, z: number) {
 export function createLamaranKursi() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#6f9fd0"); // malam biru lembut terang
-  scene.add(new THREE.HemisphereLight("#cfe4ff", "#8a7a5e", 1.35));
+  scene.add(new THREE.HemisphereLight("#cfe4ff", "#8a7a5e", 1.08));
   const moon = new THREE.DirectionalLight("#d8ecff", 1.7);
   moon.position.set(7, 13, 10); moon.castShadow = true;
   moon.shadow.mapSize.set(2048, 2048); moon.shadow.normalBias = 0.03;
@@ -170,7 +170,7 @@ export function createLamaranKursi() {
   const lamps: ReturnType<typeof makeLampu>[] = [];
 
   // 0 HOOK ruang tamu calon mertua
-  const ruangTamu = interior("#e8e2f2", "#cbb894");
+  const ruangTamu = interior("#c9bce4", "#b89a6c");
   jendelaMalam(ruangTamu, -3.8, 3.8); jendelaMalam(ruangTamu, 4.0, 3.8, 1.6, 2.0);
   P.sofa(ruangTamu, -3.0, -2.3, "#5b9bd5", 0, 3.0);
   mejaSeserahan(ruangTamu, 3.2, -2.0);
@@ -199,7 +199,7 @@ export function createLamaranKursi() {
   scene.add(teras); sets[1] = teras;
 
   // 2 pos ronda Pak RT
-  const posRonda = interior("#e2ecdc", "#c9b896");
+  const posRonda = interior("#bcd8b4", "#c9b896");
   jendelaMalam(posRonda, 4.2, 3.9, 1.7, 2.0);
   box(4.6, 0.16, 1.1, mat("#a8713f", 0.7), -2.6, 0.75, -2.4, posRonda); // bangku panjang
   [-4.6, -0.6].forEach((x) => box(0.16, 0.75, 0.95, mat("#8a5a34", 0.7), x, 0.37, -2.4, posRonda));
@@ -212,7 +212,7 @@ export function createLamaranKursi() {
   scene.add(posRonda); sets[2] = posRonda;
 
   // 3 lorong rumah, pintu bunyi sendiri (gagal 1)
-  const lorong = interior("#efe6d4", "#c4ad84");
+  const lorong = interior("#e3cf9f", "#c4ad84");
   const doorPivot = new THREE.Group(); doorPivot.position.set(-1.15, 0, -3.55); lorong.add(doorPivot);
   box(2.5, 4.1, 0.14, mat("#fbf7ec", 0.7), 1.15, 2.05, -0.06, doorPivot);
   box(2.25, 3.9, 0.16, mat("#7a4a30", 0.6), 1.15, 1.95, 0.03, doorPivot);
@@ -226,7 +226,7 @@ export function createLamaranKursi() {
   scene.add(lorong); sets[3] = lorong;
 
   // 4 ruang seserahan + Ibu (gagal 2)
-  const ruangSeserahan = interior("#f2e8dc", "#d3bd97");
+  const ruangSeserahan = interior("#e8cdb4", "#bd9c6e");
   jendelaMalam(ruangSeserahan, -4.2, 3.9, 1.7, 2.1);
   mejaSeserahan(ruangSeserahan, -2.9, -2.0); mejaSeserahan(ruangSeserahan, 3.1, -2.0);
   garland(ruangSeserahan, 6.1, -3.5, 9);
@@ -261,7 +261,7 @@ export function createLamaranKursi() {
   scene.add(halamanBelakang); sets[5] = halamanBelakang;
 
   // 6 ruang tamu periksa bersama (proses) — set sama keluarga, kursi di tengah
-  const ruangPeriksa = interior("#e4ecf4", "#cbb894");
+  const ruangPeriksa = interior("#b4cfe4", "#b89a6c");
   jendelaMalam(ruangPeriksa, 4.0, 3.9, 1.8, 2.2);
   P.sofa(ruangPeriksa, -3.4, -2.4, "#57b25e", 0, 2.8);
   mejaSeserahan(ruangPeriksa, 3.4, -2.2);
@@ -286,7 +286,7 @@ export function createLamaranKursi() {
   scene.add(terasSedih); sets[7] = terasSedih;
 
   // 8 pos ronda papan 3 langkah
-  const posLangkah = interior("#e8f0e2", "#c9b896");
+  const posLangkah = interior("#c2dcb8", "#c9b896");
   papanLangkah(posLangkah, -1.6, 3.9, -3.6);
   jendelaMalam(posLangkah, 4.4, 4.0, 1.5, 1.9);
   box(4.2, 0.16, 1.05, mat("#a8713f", 0.7), 2.4, 0.75, -2.5, posLangkah);
@@ -296,7 +296,7 @@ export function createLamaranKursi() {
   scene.add(posLangkah); sets[8] = posLangkah;
 
   // 9 set acara lamaran
-  const acara = interior("#f4ecf0", "#e2d6bd");
+  const acara = interior("#e4c4d4", "#c8ae80");
   [-3.8, 3.8].forEach((x) => box(3.4, 6.8, 0.16, mat("#f2d8e4", 0.9), x, 3.6, -3.55, acara));
   box(4.4, 6.8, 0.14, mat("#fdf6ec", 0.9), 0, 3.6, -3.58, acara);
   mesh(new THREE.TorusGeometry(2.3, 0.11, 10, 40, Math.PI), mat("#c89838", 0.35, undefined, 1, 0.6), 0, 2.6, -3.1, acara);
@@ -312,7 +312,7 @@ export function createLamaranKursi() {
   scene.add(acara); sets[9] = acara;
 
   // 10 penutup kelompok teras terang + loop kursi
-  const penutup = interior("#f0ead8", "#d8c8a8");
+  const penutup = interior("#e0d0a4", "#bfa474");
   jendelaMalam(penutup, -4.4, 4.0, 1.7, 2.1); jendelaMalam(penutup, 4.4, 4.0, 1.7, 2.1);
   mejaSeserahan(penutup, -3.8, -2.1); mejaSeserahan(penutup, 3.8, -2.1);
   garland(penutup, 6.3, -3.5, 10);
@@ -455,7 +455,7 @@ export function createLamaranKursi() {
       const horor = [0, 3, 4, 5, 6].includes(beat);
       const f = horor ? flicker(t, beat * 1.7) : 1;
       lamp.bulbMat.emissiveIntensity = 0.35 + f * 1.5;
-      lamp.light.intensity = 7 + f * 21;
+      lamp.light.intensity = 3 + f * 8;
       (lamp.halo.material as THREE.SpriteMaterial).opacity = 0.16 + f * 0.4;
     }
     scene.background = new THREE.Color(beat === 10 ? "#87b8e2" : "#6f9fd0");
@@ -469,9 +469,9 @@ export function createLamaranKursi() {
         kursi.position.set(lerp(1.5, 0.35, geser), 0, -0.7);
         kursi.rotation.y = lerp(0.25, -0.3, geser) + (u > 0.5 && u < 2.8 ? Math.sin(t * 30) * 0.012 : 0);
         // kucing sembunyi di bawah kursi, ekor terlihat
-        kucing.g.position.set(kursi.position.x + 0.1, 0, -0.85);
+        kucing.g.position.set(kursi.position.x + 0.05, 0, -1.02);
         kucing.g.rotation.y = Math.PI * 0.92;
-        kucing.g.scale.setScalar(0.92);
+        kucing.g.scale.setScalar(0.8);
         if (u < 1.2) holdRing(bimo, -1.15, 0.5, 0.35, t);
         else takut(bimo, -1.35, 0.65, 0.3, t);
         P0(laras, 2.3, -1.3, -0.45, { mouth: "o", brow: 0.8, l: [0.34, 0.5, 0.34], r: [-0.34, 0.5, 0.34] }, t);
@@ -540,7 +540,7 @@ export function createLamaranKursi() {
         kursi.rotation.y = -0.28 + (u > 3.4 && u < 5.2 ? Math.sin(t * 24) * 0.02 : 0);
         const geserKecil = smooth(clamp((u - 3.4) / 1.6));
         kursi.position.x = lerp(0.55, 0.15, geserKecil);
-        kucing.g.position.set(kursi.position.x + 0.08, 0, -1.0);
+        kucing.g.position.set(kursi.position.x + 0.05, 0, -1.16);
         kucing.g.rotation.y = Math.PI * 0.9;
         kucing.g.scale.setScalar(0.92);
         talkPose(pakrt, -1.7, 0.15, 0.45, t);
@@ -628,7 +628,7 @@ export function createLamaranKursi() {
     const su = shotIdx === 0 ? u / 2.7 : shotIdx === 1 ? (u - 2.7) / 2.6 : (u - 5.3) / 2.7;
     const look = new THREE.Vector3(...shot.look);
     const pos = new THREE.Vector3(...shot.pos).sub(look)
-      .multiplyScalar(1.06 - su * 0.13).add(look); // push-in halus
+      .multiplyScalar(1.74 - su * 0.2).add(look); // push-in halus
     pos.x += Math.sin(t * 0.7) * 0.05; pos.y += Math.sin(t * 0.9 + 1) * 0.03;
     camera.position.copy(pos);
     camera.lookAt(look);
