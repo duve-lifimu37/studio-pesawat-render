@@ -245,7 +245,7 @@ function teleport(o: OpsiEfek): Efek {
   const light = cahaya(warna, 18 * inten, 8, g);
   return { id: "teleport", group: g, update: (u, t) => {
     const pulsa = Math.sin(clamp(u) * Math.PI); // kuat di tengah transisi
-    (kolom.material as THREE.MeshBasicMaterial).opacity = 0.05 + pulsa * 0.10; // wajah tetap jelas, tidak tertutup kolom
+    (kolom.material as THREE.MeshBasicMaterial).opacity = 0.03 + pulsa * 0.06; // wajah tetap jelas, tidak tertutup kolom
     kolom.rotation.y = t * 3.2;
     const rb = 0.8 + pulsa * 0.55; ringB.scale.set(rb, rb, 1); ringA.scale.set(1.5 - pulsa * 0.5, 1.5 - pulsa * 0.5, 1);
     ringA.position.y = 0.4 + pulsa * 2.5;
@@ -811,17 +811,26 @@ function kembangApi(o: OpsiEfek): Efek {
   const pusat: [number, number, number][] = [[-1.9, 3.9, -2.2], [1.8, 4.4, -2.5], [0.0, 4.9, -2.9]];
   const ledak = pusat.map((p, idx) => {
     const part = partikel(Math.round(190 * inten), 0.42, warnaLedak[idx % 5], 0.95);
-    part.points.position.set(...p); g.add(part.points); return part;
+    part.points.position.set(...p); g.add(part.points);
+    // arah ledakan acak merata (dulu berkorelasi jadi pita spiral,
+    // susah dibaca sebagai kembang api)
+    const rr = rnd((o.seed ?? 41) + idx * 17);
+    const arah: [number, number, number][] = [];
+    for (let i = 0; i < part.n; i++) {
+      const th = rr() * Math.PI * 2, ph = Math.acos(1 - 2 * rr());
+      arah.push([Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th) * 0.5]);
+    }
+    return { part, arah };
   });
   const ekor = partikel(90, 0.09, "#ffe2a8", 0.9); g.add(ekor.points);
   const light = cahaya("#ffd9ec", 10 * inten, 13, g, 4.4);
   return { id: "kembang-api", group: g, update: (u, t) => {
-    ledak.forEach((part, idx) => {
+    ledak.forEach(({ part, arah }, idx) => {
       const k = frac(u * 1.35 + idx * 0.37);
       const rad = 0.3 + smooth(k) * 2.1;
       for (let i = 0; i < part.n; i++) {
-        const th = i * 2.39996; const ph = Math.acos(1 - 2 * frac(i * 0.618));
-        part.set(i, Math.sin(ph) * Math.cos(th) * rad, Math.cos(ph) * rad * 0.92 - k * k * 0.55, Math.sin(ph) * Math.sin(th) * rad * 0.5);
+        const a = arah[i]!;
+        part.set(i, a[0] * rad, a[1] * rad * 0.92 - k * k * 0.55, a[2] * rad);
       }
       part.commit();
       (part.points.material as THREE.PointsMaterial).opacity = 0.95 * (1 - k * 0.75);

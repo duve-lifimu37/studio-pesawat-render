@@ -103,7 +103,7 @@ export function createEfekParadeTest() {
 
   // bulan untuk adegan malam biru lembut
   const bulan = new THREE.Group(); bulan.position.set(-3.4, 6.4, -9); scene.add(bulan);
-  mesh(new THREE.SphereGeometry(0.85, 22, 16), mat("#fdf6dd", 0.7, "#f7ead0", 0.55), 0, 0, 0, bulan, false);
+  mesh(new THREE.SphereGeometry(0.85, 22, 16), mat("#e8e2cc", 0.7, "#d8cdb0", 0.25), 0, 0, 0, bulan, false); // bulan lembut tidak menyilaukan
   [[-0.3, 0.25, 0.2], [0.35, -0.2, 0.15], [0.1, 0.45, 0.12]].forEach(([x, y, r]) =>
     mesh(new THREE.SphereGeometry(r, 12, 9), mat("#e8dcc0", 0.9), x, y, 0.72, bulan, false));
 
