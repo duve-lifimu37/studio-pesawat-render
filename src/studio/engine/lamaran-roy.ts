@@ -272,17 +272,17 @@ export function createLamaranRoy() {
   scene.add(ceremony); sets[9] = ceremony;
 
   const lapanganExtra = new THREE.Group(); // 11 lapangan: banner terima kasih di depan sekolah
-  const banner = new THREE.Group(); banner.position.set(0, 0, -2.6); lapanganExtra.add(banner);
+  const banner = new THREE.Group(); banner.position.set(0, 0.35, -3.6); lapanganExtra.add(banner);
   [-2.5, 2.5].forEach((x) => cyl(0.04, 0.04, 3.1, mat("#8a5a2a", 0.7), x, 1.55, 0, banner, 8));
-  const bPlane = textPlane("TERIMA KASIH", 4.9, 0.95, "#1c4a7a", "#fdf6ec", "bold 96px Arial, sans-serif");
+  const bPlane = textPlane("TERIMA KASIH", 4.3, 0.85, "#1c4a7a", "#fdf6ec", "bold 96px Arial, sans-serif");
   bPlane.position.set(0, 2.55, 0.03); banner.add(bPlane);
   garland(banner, 3.25, 0.06, 5);
   scene.add(lapanganExtra);
 
   // cincin mainan yang menggelinding (hook) + confetti pastel
   const rollRing = new THREE.Group(); scene.add(rollRing);
-  mesh(new THREE.TorusGeometry(0.16, 0.04, 10, 28), mat("#e8c040", 0.22, undefined, 1, 0.85), 0, 0, 0, rollRing);
-  sph(0.07, mat("#bfe4ff", 0.15, "#7ac0e8", 1.0), 0, 0.18, 0, rollRing, 10);
+  mesh(new THREE.TorusGeometry(0.12, 0.032, 10, 28), mat("#e8c040", 0.22, undefined, 1, 0.85), 0, 0, 0, rollRing);
+  sph(0.055, mat("#bfe4ff", 0.15, "#7ac0e8", 1.0), 0, 0.14, 0, rollRing, 10);
   const confetti: THREE.Mesh[] = [];
   for (let i = 0; i < 70; i++) {
     const m = box(0.09, 0.14, 0.015, mat(["#f2a7c3", "#5b9bd5", "#57b25e", "#f6c453", "#c9a7e8"][i % 5], 0.6), 0, -10, 0, scene);
@@ -299,8 +299,8 @@ export function createLamaranRoy() {
   const make = (look: Look, hair: number, hairColor: string, accent?: string) => {
     const a = makeStudioActor(look); addHair100(a, hair, hairColor, accent); cast.add(a.root); return a;
   };
-  const roy = make(uniform("Roy", "pria", 1), 15, "#17110f");            // Curtain Belah Tengah
-  const sinta = make(uniform("Sinta", "wanita", 0), 57, "#35200f");      // Ekor Kuda Tinggi
+  const roy = make(uniform("Roy", "pria", 1), 37, "#17110f");            // Curtain Belah Tengah
+  const sinta = make(uniform("Sinta", "wanita", 0), 49, "#35200f");      // Ekor Kuda Tinggi
   const dimas = make(uniform("Dimas", "pria", 2), 21, "#17110f");        // Keriting Pendek Rapi
   const teman = make(uniform("Teman", "wanita", 4), 59, "#35200f");      // Kuncir Dua Ceria
   const guru = make({ ...DEFAULT_HERO, name: "Pak Guru", gender: "pria", skin: 2, hairStyle: 5, hairColor: 11, outfit: "kemeja", top: "#1e8a6a", bottom: "#3a4452", hat: "none", tool: "none", glasses: true, mustache: true }, 4, "#4c4f5a");
@@ -318,11 +318,11 @@ export function createLamaranRoy() {
   };
   const royBox = ringBoxProp(); hand(roy, royBox.g);
   const royBouquet = bouquetProp(); hand(roy, royBouquet, 0, -0.34, 0.1);
-  const royTray = trayProp(); hand(roy, royTray, -0.1, -0.42, 0.22);
+  const royTray = trayProp(); royTray.rotation.x = 0.95; hand(roy, royTray, -0.1, -0.42, 0.22);
   const dimasLunch = lunchBoxProp(); hand(dimas, dimasLunch);
   const dimasMic = micProp(); hand(dimas, dimasMic, 0, -0.36, 0.05);
   const sintaUmb = umbrellaProp(); hand(sinta, sintaUmb, 0, -0.42, 0.05);
-  const ibuTray = trayProp(); hand(ibu, ibuTray, -0.1, -0.42, 0.22);
+  const ibuTray = trayProp(); ibuTray.rotation.x = 0.95; hand(ibu, ibuTray, -0.1, -0.42, 0.22);
   const held = [royBox.g, royBouquet, royTray, dimasLunch, dimasMic, sintaUmb, ibuTray];
 
   // ---------- pose bantu ----------
@@ -355,7 +355,7 @@ export function createLamaranRoy() {
   // kamera dracin: 3 shot per beat, push-in halus, potongan cepat
   type Shot = { pos: V3; look: V3 };
   const CAM: Shot[][] = [
-    [{ pos: [1.5, 2.3, 4.6], look: [-0.5, 1.7, 0] }, { pos: [2.6, 1.0, 5.2], look: [0.4, 0.5, 0.8] }, { pos: [0, 2.6, 8.6], look: [0, 1.5, -1] }],
+    [{ pos: [0.9, 2.2, 5.6], look: [-0.6, 1.6, 0.6] }, { pos: [2.9, 1.3, 6.0], look: [0.2, 0.8, 1.2] }, { pos: [0, 2.6, 8.6], look: [0, 1.5, -1] }],
     [{ pos: [2.2, 2.2, 5.4], look: [-0.4, 1.6, -0.4] }, { pos: [-1.8, 2.1, 4.4], look: [-0.7, 1.7, -0.4] }, { pos: [0.6, 2.5, 7.4], look: [0.4, 1.5, -1] }],
     [{ pos: [0, 2.6, 8.2], look: [0, 1.8, -1.6] }, { pos: [-2.0, 2.2, 4.6], look: [-0.8, 1.8, -1.2] }, { pos: [2.0, 2.1, 4.4], look: [1.1, 1.7, -0.4] }],
     [{ pos: [-2.2, 2.2, 5.2], look: [-0.8, 1.6, -0.2] }, { pos: [1.9, 2.1, 4.5], look: [0.9, 1.7, -0.2] }, { pos: [0, 2.5, 7.6], look: [0, 1.5, -0.6] }],

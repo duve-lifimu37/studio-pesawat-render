@@ -10,7 +10,7 @@ import { box, canvasTex, cyl, mat, mesh, sph, texMat } from "../original/util";
 import { bubbleTree, makeScooter } from "./motor-rumah";
 import * as P from "./props";
 
-const CREAM = "#f3ead2", BLUE = "#5b9bd5", BLUE_D = "#3a7ab8", TRIM = "#fbf7ec";
+const CREAM = "#eedfbe", BLUE = "#4a8ac8", BLUE_D = "#2e6aa8", TRIM = "#fbf7ec";
 const ROOF = "#a96a4a", GLASS = "#a8d4ec";
 
 function pavingTex() {
