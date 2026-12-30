@@ -100,6 +100,7 @@ export const CAMERA_SETTINGS = {
   fovDeg: 23,
   gaya: "zoom berani ala dracin sinematik (SeaDreams 2.5 diperketat)",
   aturanZoomBerani: [
+    "keramaian lane depan dilarang lewat di depan single pembicara (kepala keramaian menutup wajah); saat single keramaian hanya lane belakang, lane depan hanya di wide establishing singkat",
     "KAMERA TERARAH PENUH KE PEMBICARA: semua adegan kamera ke karakter bicara/beremosi, wajah utuh tidak terpotong kiri/kanan/atas, headroom aman, visibleHeight single minimal 2,22, shot list per pembicara mengikuti timing dialog, Ibu/Ayah sorotan penuh sama seperti pemeran utama",
     "hook detik pertama: wajah besar utuh memenuhi frame, situasi kaget langsung terlihat, tanpa tulisan pembuka",
     "dialog default medium close-up wajah utuh (visibleHeight 2,5->2,32), bukan medium jauh",

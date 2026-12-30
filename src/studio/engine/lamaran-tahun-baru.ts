@@ -167,7 +167,7 @@ function papanLangkah(g: THREE.Group) {
 export function createLamaranTahunBaru() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#2a4a7a"); // malam biru lembut
-  scene.fog = new THREE.Fog("#3a5a8a", 10, 30); // latar melunak sinematik
+  scene.fog = new THREE.Fog("#3a5a8a", 18, 48); // latar melunak sinematik
   scene.add(new THREE.HemisphereLight("#bcd4ff", "#5a4a3a", 1.05));
   const moon = new THREE.DirectionalLight("#d8e8ff", 1.15);
   moon.position.set(-7, 13, 9); moon.castShadow = true;
@@ -194,7 +194,7 @@ export function createLamaranTahunBaru() {
   };
   sets[0] = kotaMalam("SELAMAT TAHUN BARU");            // hook keramaian padat
   const ruang = interiorMalam("#e4d4b4"); scene.add(ruang); sets[1] = ruang; // foto diturunkan
-  const foto = fotoKeluarga(ruang, -1.6, 4.3, -3.55);
+  const foto = fotoKeluarga(ruang, -1.6, 3.7, -3.55);
   P.sofa(ruang, 1.8, -2.2, "#3a8a8a", 0, 3.0);
   P.table(ruang, 1.8, -0.9, 1.8, 0.9, 0.8, mat("#8a5a34", 0.7));
   sets[2] = kotaMalam("PASAR MALAM");                   // usaha warung
@@ -321,7 +321,7 @@ export function createLamaranTahunBaru() {
     { t0: 3.9, t1: 5.85, x: -3.9, hy: KEPALA, z: -0.9, vh: [2.5, 2.34], yaw: 0.38, siapa: "bimo bicara mobil sport" },
     { t0: 5.85, t1: 8, x: 3.2, hy: KEPALA, z: -0.7, vh: [2.5, 2.34], yaw: -0.35, siapa: "sinta bicara rumah" },
     // Beat 1 foto diturunkan: Ibu+foto, Ibu, Roy bisik, reaksi Laras, Roy, Ibu.
-    { t0: 8, t1: 9.0, x: -2.15, hy: 2.35, z: -1.4, vh: [4.3, 4.1], yaw: 0.2, siapa: "ibu menurunkan foto" },
+    { t0: 8, t1: 9.0, x: -2.05, hy: 2.5, z: -1.4, vh: [3.7, 3.5], yaw: 0.2, siapa: "ibu menurunkan foto" },
     { t0: 9.0, t1: 9.6, x: -2.6, hy: KEPALA, z: -1.4, vh: [2.5, 2.42], yaw: 0.42, siapa: "ibu reaksi" },
     { t0: 9.6, t1: 12.2, x: 0.4, hy: KEPALA, z: 0.3, vh: [2.5, 2.3], yaw: -0.18, siapa: "roy bicara mau ayah" },
     { t0: 12.2, t1: 13.5, x: 2.7, hy: KEPALA, z: -0.6, vh: [2.45, 2.34], yaw: -0.38, siapa: "laras reaksi sedih" },
@@ -374,7 +374,7 @@ export function createLamaranTahunBaru() {
     { t0: 81.8, t1: 84.5, x: 0, hy: KEPALA, z: 0.5, vh: [2.5, 2.34], yaw: 0.02, siapa: "roy bicara hadiah terbaik" },
     { t0: 84.5, t1: 85.0, x: 0.7, hy: KEPALA, z: 0.15, vh: [2.5, 2.44], yaw: -0.05, siapa: "ayah reaksi haru" },
     { t0: 85.0, t1: 87.2, x: -0.7, hy: KEPALA, z: 0.5, vh: [2.5, 2.36], yaw: 0.1, siapa: "laras bicara CTA" },
-    { t0: 87.2, t1: 88.01, x: 0, hy: 1.8, z: 0.1, vh: [9.6, 9.2], yaw: 0, siapa: "wide kelompok penutup" },
+    { t0: 87.2, t1: 88.01, x: 0, hy: 1.8, z: 0.1, vh: [9.0, 8.7], yaw: 0, siapa: "wide kelompok penutup" },
   ];
 
   const update = (t: number) => {
@@ -399,9 +399,16 @@ export function createLamaranTahunBaru() {
     });
     scene.background = new THREE.Color(beat === 1 || beat === 5 || beat === 7 || beat === 8 ? "#3a5a8a" : "#2a4a7a");
 
+    // Keramaian lane depan (z 0,7 & 2,6) DILARANG lewat di depan
+    // single pembicara: kepala keramaian menutup/memotong wajah
+    // pembicara. Saat single, keramaian hanya lane belakang.
+    const keramaianBelakang = (list: typeof keramaian, tt: number) => {
+      updateKeramaian(list, tt);
+      list.forEach((o) => { if (o.lane >= 2) o.c.root.visible = false; });
+    };
     switch (beat) {
       case 0: { // HOOK keramaian padat + premis + kontras keinginan
-        updateKeramaian(keramaian, t);
+        if (t < 1.1) updateKeramaian(keramaian, t); else keramaianBelakang(keramaian, t);
         talk(laras, -2.5, 0.2, 0.45, t, { mouth: "grin" });
         if (u > 3.4) cheer(bimo, -3.9, -0.9, 0.55, t, 1); else P0(bimo, -3.9, -0.9, 0.55, { ekspresi: "sombong" }, t); // Bimo sombong mau mobil sport
         if (u > 5.2) cheer(sinta, 3.2, -0.7, -0.5, t, 2); else P0(sinta, 3.2, -0.7, -0.5, { ekspresi: "kaget" }, t); // Sinta kaget
@@ -417,7 +424,7 @@ export function createLamaranTahunBaru() {
       }
       case 1: { // pemicu kecil: Ibu menurunkan foto, Roy membeku; bisik mau Ayah
         const turun = smooth(clamp((u - 0.6) / 2.2));
-        foto.position.y = lerp(4.3, 3.1, turun);
+        foto.position.y = lerp(3.7, 2.8, turun);
         foto.rotation.z = turun * 0.06;
         talk(ibu, -2.6, -1.4, 0.6, t, { mouth: "smile", l: [0.45, 0.75, -0.2], r: [-0.45, 0.75, -0.2] });
         if (u < 1.6) P0(roy, 0.4, 0.3, -0.35, { // membeku menatap foto
@@ -457,7 +464,7 @@ export function createLamaranTahunBaru() {
         break;
       }
       case 4: { // gagal 2 terminal bus penuh, keramaian padat lagi
-        updateKeramaian(keramaian.slice(0, 12), t);
+        keramaianBelakang(keramaian.slice(0, 12), t);
         talk(bimo, -2.2, 0.1, 0.45, t, { mouth: "flat", alis: "sedih" });
         P0(roy, 0.3, 0.7, -0.15, { mouth: "flat", emosi: "sedihDalam", head: [0.26, 0, 0.05], lean: 0.12 }, t);
         P0(sinta, 2.7, -0.5, -0.55, { mouth: "flat", alis: "sedih" }, t);
@@ -497,7 +504,7 @@ export function createLamaranTahunBaru() {
           lean: fase === "teriak" ? 0.05 : 0.22,
           ekspresi: fase === "diam" ? "sedih" : undefined, // manual: ekspresi menangis menimpa alis marah+mulut teriak
           mouth: fase === "teriak" ? "open" : fase === "tersedu" ? "o" : "flat",
-          talk: fase === "teriak" ? 1 : 0,
+          talk: 0, // mulut terbuka penuh saat teriak
           alis: fase === "teriak" ? "marah" : "sedih", // alis tegang saat teriak
           hidung: fase === "teriak" ? "kembang" : "kerut",
           emosi: fase === "teriak" ? "marahDitahan" : "takutDitinggal",
@@ -535,7 +542,7 @@ export function createLamaranTahunBaru() {
         break;
       }
       case 9: { // payoff jam 12: Ayah pulang di gerbang, peluk
-        updateKeramaian(keramaian.slice(0, 10), t);
+        keramaianBelakang(keramaian.slice(0, 10), t);
         cheer(ibu, -2.6, -0.4, 0.55, t, 0.9);
         if (u < 4.2) pelukJaket(roy, 0.1, 0.7, 0.05, t, { mouth: "flat", emosi: "takutDitinggal", tear: true });
         else if (u < 5.4) P0(roy, 0.1, 0.7, 0.05, { mouth: "o", alis: "kaget", head: [-0.15, 0, 0] }, t);
@@ -552,7 +559,7 @@ export function createLamaranTahunBaru() {
         break;
       }
       case 10: { // penutup kelompok + CTA loop keramaian
-        updateKeramaian(keramaian.slice(0, 8), t);
+        keramaianBelakang(keramaian.slice(0, 8), t);
         const row: [Aktor, number, number][] = [
           [nenek, -2.1, -0.2], [ibu, -1.4, 0.15], [laras, -0.7, 0.5], [roy, 0, 0.5],
           [ayah, 0.7, 0.15], [sinta, 1.4, -0.2], [bimo, 2.1, -0.55],
