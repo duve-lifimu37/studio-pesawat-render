@@ -268,9 +268,9 @@ export function createLamaranWahanaAir() {
     { t0: 0, t1: 2.2, x: -2.2, hy: 2.2, z: 3.6, vh: [6.2, 5.8], yaw: 0.15, siapa: "hook halaman luas meteran" },
     { t0: 2.2, t1: 5, x: -2.6, hy: K, z: 5.2, vh: [2.55, 2.35], yaw: 0.25, siapa: "roy langkah satu ukur" },
     { t0: 5, t1: 7.6, x: 5.3, hy: K, z: -2.2, vh: [2.55, 2.38], yaw: -0.3, siapa: "rania mengejek dari jemuran" },
-    { t0: 7.6, t1: 9.5, x: 0.4, hy: 1.6, z: 1.1, vh: [7.6, 7.0], yaw: 0.05, siapa: "KOLAM BESAR pop-in memenuhi halaman" },
+    { t0: 7.6, t1: 9.5, x: 0.4, hy: 1.6, z: 1.1, vh: [7.6, 7.0], yaw: 0.05, siapa: "DRONE KOLAM BESAR pop-in memenuhi halaman", drone: "kolam" },
     { t0: 9.5, t1: 12.2, x: -3.4, hy: K, z: 3.6, vh: [2.55, 2.35], yaw: 0.3, siapa: "roy langkah dua pasang kolam" },
-    { t0: 12.2, t1: 14, x: 0.4, hy: 1.4, z: 1.1, vh: [7.2, 6.7], yaw: -0.1, siapa: "air isi kolam besar selang" },
+    { t0: 12.2, t1: 14, x: 0.4, hy: 1.4, z: 1.1, vh: [7.2, 6.7], yaw: -0.1, siapa: "DRONE air isi kolam besar selang", drone: "kolam" },
     { t0: 14, t1: 16.6, x: -5.6, hy: K, z: 2.2, vh: [2.55, 2.38], yaw: 0.4, siapa: "bimo bocor air mancur" },
     { t0: 16.6, t1: 18.5, x: 2.78, hy: 1.0, z: 3.48, vh: [4.2, 3.9], yaw: 0.6, siapa: "bocor muncrat dekat" },
     { t0: 18.5, t1: 21.2, x: 3.6, hy: 1.6, z: 4.4, vh: [2.7, 2.5], yaw: 0.55, siapa: "roy langkah tiga tambal" },
@@ -480,6 +480,7 @@ export function createLamaranWahanaAir() {
       lookT.y + 0.1 + Math.sin(t * 0.8) * 0.008,
       lookT.z + Math.cos(shot.yaw) * jarak,
     );
+    if (!shot.drone && vh > 6) posT.y += (vh - 6) * 1.5; // establishing tinggi, kolam besar terlihat
     if (shot.drone) {
       // KAMERA DRONE: sorot dari atas, ikuti meluncur ke bawah
       let target: THREE.Vector3;
@@ -492,9 +493,9 @@ export function createLamaranWahanaAir() {
       const turun = shot.drone === "kolam" ? ease : clamp((t - shot.t0) / (shot.t1 - shot.t0));
       lookT = target;
       posT = new THREE.Vector3(
-        target.x + 2.6 - turun * 0.8,
-        target.y + 9.5 - turun * 3.2,
-        target.z + 6.8 - turun * 1.6,
+        target.x + 5.2 - turun * 1.2,
+        target.y + 11.5 - turun * 3.4,
+        target.z + 9.5 - turun * 2.0,
       );
     }
     if (camShotT0 !== shot.t0 || t - camLastT > 0.5 || t < camLastT) {

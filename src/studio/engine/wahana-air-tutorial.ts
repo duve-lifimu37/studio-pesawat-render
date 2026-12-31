@@ -106,7 +106,7 @@ export function makeMenaraSeluncuran(tinggi = 2.25) {
   [[-0.68, -0.68], [-0.68, 0.68], [0.68, -0.68], [0.68, 0.68]].forEach(([x, z]) =>
     box(0.08, 0.66, 0.08, kayu, x, tinggi + 0.33, z, g));
   // atap kanopi lembut
-  const atap = box(1.9, 0.09, 1.9, mat("#57b2a8", 0.75), 0, tinggi + 1.15, 0, g);
+  const atap = box(1.45, 0.09, 1.45, mat("#57b2a8", 0.75), 0, tinggi + 1.45, 0, g);
   atap.rotation.z = 0.08;
   [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]].forEach(([x, z]) =>
     cyl(0.04, 0.04, 0.55, kayu2, x, tinggi + 0.88, z, g, 8));
@@ -135,8 +135,7 @@ export function makeSeluncuranAir(
     const a = titik(i / N), b = titik((i + 1) / N);
     const mid = a.clone().add(b).multiplyScalar(0.5);
     const seg = box(0.92, 0.09, a.distanceTo(b) + 0.06, mat(i % 2 ? "#57b8e8" : "#3a9ad8", 0.45), mid.x, mid.y, mid.z, g);
-    seg.lookAt(b.x, b.y, b.z);
-    seg.rotateX(Math.PI / 2);
+    seg.lookAt(b.x, b.y, b.z); // ramp halus, bukan tangga
   }
   // dinding samping seluncuran (tube mengikuti jalur)
   const arah = new THREE.Vector3(bawah[0] - atas[0], 0, bawah[2] - atas[2]).normalize();
