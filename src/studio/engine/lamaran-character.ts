@@ -175,6 +175,7 @@ export class Character {
   private body = new THREE.Group();
   private torso = new THREE.Group();
   private head = new THREE.Group();
+  private hairGroup = new THREE.Group(); // rambut/aksesoris: follow-through paling akhir
   private arms: { s: THREE.Group; e: THREE.Group; side: number; upper: THREE.Mesh; fore: THREE.Mesh; cuff: THREE.Mesh }[] = [];
   private legs: { h: THREE.Group; k: THREE.Group; side: number; thigh: THREE.Mesh; shin: THREE.Mesh; shoe: THREE.Group }[] = [];
   private torsoMesh!: THREE.Mesh;
@@ -208,6 +209,16 @@ export class Character {
     head: [0, 0, 0] as V3, l: null as V3 | null, r: null as V3 | null,
     lf: null as V3 | null, rf: null as V3 | null, lids: 0.1, brow: 0, talkAmp: 0,
   };
+  // SPRING BERLAPIS (prinsip motion nine 2026-12-31, referensi
+  // bang-motion, implementasi orisinal kita): tiap bagian tubuh
+  // punya pegas+delay sendiri — mata mendahului kepala, badan
+  // bergerak dulu, kepala menyusul, rambut/aksesoris paling
+  // akhir berayun lalu settle; overshoot kecil, tidak mantul
+  // berlebihan; overlapping action, tidak ada yang membeku.
+  private vel: Record<string, number> = {};
+  private hairRot: V3 = [0, 0, 0];
+  private prevHead: V3 = [0, 0, 0];
+  private eyeLook: [number, number] = [0, 0];
   private spec: Spec;
   private outfit = "";
 
@@ -300,6 +311,7 @@ export class Character {
     const skin = this.skinMat;
     const R = 0.47;
     const h = this.head;
+    h.add(this.hairGroup);
     h.add(ball(R, skin, [0, 0, 0], [1.02, 0.95, 0.95]));
     const surf = (x: number, y: number, off = 0) => {
       const k = 1 - (x / (R * 1.02)) ** 2 - (y / (R * 0.95)) ** 2;
@@ -512,7 +524,7 @@ export class Character {
 
   private buildHair() {
     const s = this.spec;
-    const h = this.head;
+    const h = this.hairGroup; // rambut+peci+pins+bunga+helm ikut ayunan follow-through
     const hm = new THREE.MeshStandardMaterial({ color: s.hair, roughness: s.hairStyle === "gray" ? 0.55 : 0.27, metalness: 0.08 });
     const back = (r: number, gap: number, theta: number, pos: V3, sc: V3 = [1, 1, 1], mat: THREE.Material = hm) => {
       const g = new THREE.SphereGeometry(r, 48, 28, Math.PI / 2 + gap, Math.PI * 2 - gap * 2, 0, theta);
@@ -768,40 +780,55 @@ export class Character {
     const dt = time - this.lastTime;
     const snap = this.lastTime < 0 || dt <= 0 || dt > 0.5;
     this.lastTime = time;
-    const al = (tau: number) => (snap ? 1 : 1 - Math.exp(-dt / tau));
-    const smV = (cur: V3 | null, tgt: V3, tau: number, snapDist = 99): V3 => {
-      if (!cur || snap || Math.hypot(tgt[0] - cur[0], tgt[1] - cur[1], tgt[2] - cur[2]) > snapDist) return [...tgt] as V3;
-      const a = al(tau);
-      return [cur[0] + (tgt[0] - cur[0]) * a, cur[1] + (tgt[1] - cur[1]) * a, cur[2] + (tgt[2] - cur[2]) * a] as V3;
+    // pegas teredam: k kekakuan, zeta redaman (<1 overshoot
+    // kecil lalu settle; tangan/kaki zeta ~1 agar kontak aman)
+    const spring1 = (key: string, cur: number, tgt: number, k: number, zeta: number) => {
+      if (snap) { this.vel[key] = 0; return tgt; }
+      let x = cur, v = this.vel[key] ?? 0;
+      const c = 2 * zeta * Math.sqrt(k), sub = 3, hstep = dt / sub;
+      for (let i = 0; i < sub; i++) { v += (k * (tgt - x) - c * v) * hstep; x += v * hstep; }
+      this.vel[key] = v;
+      return x;
     };
-    const smA = (cur: number, tgt: number, tau: number) => {
+    const zetaDari = (tau: number) => (tau >= 0.08 ? 0.76 : tau >= 0.06 ? 0.92 : 1.0);
+    const smV = (key: string, cur: V3 | null, tgt: V3, tau: number, snapDist = 99): V3 => {
+      if (!cur || snap || Math.hypot(tgt[0] - cur[0], tgt[1] - cur[1], tgt[2] - cur[2]) > snapDist) {
+        this.vel[key + "0"] = this.vel[key + "1"] = this.vel[key + "2"] = 0;
+        return [...tgt] as V3;
+      }
+      const k = 1 / (tau * tau), z = zetaDari(tau);
+      return [0, 1, 2].map((i) => spring1(key + i, cur[i], tgt[i], k, z)) as V3;
+    };
+    const smA = (key: string, cur: number, tgt: number, tau: number) => {
       let d = tgt - cur;
       while (d > Math.PI) d -= Math.PI * 2;
       while (d < -Math.PI) d += Math.PI * 2;
-      return snap || Math.abs(d) > 1.25 ? tgt : cur + d * al(tau);
+      if (snap || Math.abs(d) > 1.25) { this.vel[key] = 0; return tgt; }
+      return spring1(key, cur, cur + d, 1 / (tau * tau), zetaDari(tau));
     };
-    const smN = (cur: number, tgt: number, tau: number) => (snap ? tgt : cur + (tgt - cur) * al(tau));
-    const p = smV(this.sm.p, o.p ?? [0, 0, 0], 0.1, 0.95); // pindah tempat jauh = potong kamera, snap
+    const smN = (key: string, cur: number, tgt: number, tau: number) =>
+      spring1(key, cur, tgt, 1 / (tau * tau), zetaDari(tau));
+    const p = smV("p", this.sm.p, o.p ?? [0, 0, 0], 0.1, 0.95); // pindah tempat jauh = potong kamera, snap
     this.sm.p = p;
-    this.sm.ry = smA(this.sm.ry, o.ry ?? 0, 0.09);
-    this.sm.rx = smA(this.sm.rx, o.rx ?? 0, 0.11);
-    this.sm.rz = smA(this.sm.rz, o.rz ?? 0, 0.11);
+    this.sm.ry = smA("ry", this.sm.ry, o.ry ?? 0, 0.09);
+    this.sm.rx = smA("rx", this.sm.rx, o.rx ?? 0, 0.11);
+    this.sm.rz = smA("rz", this.sm.rz, o.rz ?? 0, 0.11);
     this.root.position.set(...p);
     this.root.rotation.set(this.sm.rx, this.sm.ry, this.sm.rz);
     const phase = this.spec.skin.charCodeAt(2) + (p[0] + p[2]) * 3;
     // napas + pindah berat badan halus (tidak membeku)
     const napasGerak = Math.sin(time * 1.9 + phase);
     const breathe = napasGerak * 0.011;
-    const hipY = smN(this.sm.hipY, o.hipY ?? 0.9, 0.09); this.sm.hipY = hipY;
+    const hipY = smN("hipY", this.sm.hipY, o.hipY ?? 0.9, 0.09); this.sm.hipY = hipY;
     this.torso.position.y = hipY + breathe;
     this.torso.scale.set(1 + napasGerak * 0.008, 1, 1 + napasGerak * 0.012); // dada mengembang bernapas
-    this.sm.lean = smN(this.sm.lean, o.lean ?? 0, 0.1);
+    this.sm.lean = smN("lean", this.sm.lean, o.lean ?? 0, 0.1);
     this.torso.rotation.x = this.sm.lean + Math.sin(time * 1.9 + phase + 0.6) * 0.012;
     this.torso.rotation.z = Math.sin(time * 0.85 + phase) * 0.016; // goyang berat badan
     this.torso.rotation.y = Math.sin(time * 0.62 + phase * 1.7) * 0.02;
     const talking = o.talk ?? 0;
     const hrT = o.head ?? [0, 0, 0];
-    this.sm.head = smV(this.sm.head, hrT, 0.085);
+    this.sm.head = smV("head", this.sm.head, hrT, 0.085);
     const hr = this.sm.head;
     this.head.rotation.set(
       hr[0] + (o.ekspresi === "tidur" ? 0.3 : o.ekspresi === "sombong" ? -0.22 : o.ekspresi === "tekad" ? -0.06 : 0)
@@ -809,6 +836,24 @@ export class Character {
       hr[1] + Math.sin(time * 0.75 + phase) * 0.045 + Math.sin(time * 0.31 + phase * 2.3) * 0.03,
       hr[2] + Math.sin(time * 1.05 + phase) * 0.024,
     );
+    // RAMBUT FOLLOW-THROUGH: tertinggal dari gerak kepala/badan,
+    // berayun pegas lembut lalu settle (amplitudo kecil aman).
+    {
+      const hv: V3 = snap ? [0, 0, 0] : [
+        (hr[0] - this.prevHead[0]) / dt, (hr[1] - this.prevHead[1]) / dt, (hr[2] - this.prevHead[2]) / dt,
+      ];
+      this.prevHead = [...hr] as V3;
+      const clampN = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+      const tgtHair: V3 = [
+        clampN(-hv[0] * 0.028, 0.07) + Math.sin(time * 1.7 + phase) * 0.006,
+        clampN(-hv[1] * 0.032, 0.085),
+        clampN(-hv[2] * 0.028 - (this.vel["p0"] ?? 0) * 0.012, 0.075) + Math.cos(time * 1.45 + phase) * 0.006,
+      ];
+      this.hairRot = [0, 1, 2].map((i) => spring1("hair" + i, this.hairRot[i], tgtHair[i], 42, 0.52)) as V3;
+      this.hairGroup.rotation.set(...this.hairRot);
+      this.hairGroup.position.y = spring1("hairY", this.hairGroup.position.y,
+        clampN(-(this.vel["p1"] ?? 0) * 0.012, 0.03), 55, 0.55);
+    }
 
     const hands: THREE.Vector3[] = [];
     for (const a of this.arms) {
@@ -820,7 +865,7 @@ export class Character {
         raw[2] + Math.cos(time * 1.35 + phase + a.side * 2.6) * 0.006,
       ];
       const key = a.side === 1 ? "l" : "r";
-      this.sm[key] = smV(this.sm[key], micro, 0.07);
+      this.sm[key] = smV(key, this.sm[key], micro, 0.07);
       const t = this.sm[key]!;
       const target = new THREE.Vector3(...t);
       const k = o.armScale ?? 1;
@@ -837,7 +882,7 @@ export class Character {
     for (const l of this.legs) {
       l.h.position.y = hipY;
       const key = l.side === 1 ? "lf" : "rf";
-      this.sm[key] = smV(this.sm[key], (l.side === 1 ? o.lf : o.rf) ?? [l.side * 0.15, 0.075, 0], 0.045);
+      this.sm[key] = smV(key, this.sm[key], (l.side === 1 ? o.lf : o.rf) ?? [l.side * 0.15, 0.075, 0], 0.045);
       const t = this.sm[key]!;
       const [q1, q2] = solveIK(l.h.position, new THREE.Vector3(...t), 0.42, 0.42, o.legPole ? new THREE.Vector3(...o.legPole) : new THREE.Vector3(l.side * 0.1, 0, 1));
       l.h.quaternion.copy(q1);
@@ -883,13 +928,23 @@ export class Character {
     // bukaan mulut bicara naik-turun halus mengikuti suara (bukan
     // kedip ganti bentuk), bibir saja tanpa gigi.
     const ampT = talking ? 0.72 + 0.38 * Math.abs(Math.sin(time * 8.5 + phase) * 0.7 + Math.sin(time * 13.7) * 0.3) : 1;
-    this.sm.talkAmp = smN(this.sm.talkAmp, ampT, 0.035);
+    this.sm.talkAmp = smN("talkAmp", this.sm.talkAmp, ampT, 0.035);
     (this.mouths.open as THREE.Object3D).scale.set(1, this.sm.talkAmp, 1);
     const blink = (time + phase * 0.37) % 3.7 < 0.13;
     const lidsT = blink ? 1 : (o.lids ?? 0.08 + (((this.spec.mimicVariant ?? 0) % 4) * 0.035));
-    this.sm.lids = smN(this.sm.lids, lidsT, blink ? 0.03 : 0.09);
+    this.sm.lids = smN("lids", this.sm.lids, lidsT, blink ? 0.03 : 0.09);
     const lids = this.sm.lids;
-    const look = o.look ?? [0, 0];
+    // MATA MENDAHULUI KEPALA: iris menoleh ke arah tujuan kepala
+    // lebih dulu (pegas cepat), kepala menyusul di belakangnya.
+    const lookT: [number, number] = o.look ?? [
+      Math.max(-1, Math.min(1, hrT[1] * 0.95 + Math.sin(time * 0.53 + phase) * 0.18)),
+      Math.max(-1, Math.min(1, -hrT[0] * 0.75)),
+    ];
+    this.eyeLook = [
+      spring1("eye0", this.eyeLook[0], lookT[0], 320, 0.9),
+      spring1("eye1", this.eyeLook[1], lookT[1], 320, 0.9),
+    ];
+    const look = this.eyeLook;
     for (const e of this.eyes) {
       e.open.visible = lids < 0.9;
       e.closed.visible = lids >= 0.9;
@@ -897,7 +952,7 @@ export class Character {
       e.iris.position.set(look[0] * 0.036, look[1] * 0.025, 0);
     }
     // Akting alis: preset emosi + brow numerik lama tetap jalan.
-    this.sm.brow = smN(this.sm.brow, o.brow ?? 0, 0.09);
+    this.sm.brow = smN("brow", this.sm.brow, o.brow ?? 0, 0.09);
     const b = this.sm.brow;
     const emosi = o.emosi;
     const alis = o.alis ?? (emosi === "takutDitinggal" || emosi === "sedihDalam" || emosi === "malu" ? "sedih"

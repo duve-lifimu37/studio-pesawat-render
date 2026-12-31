@@ -491,6 +491,10 @@ export function createLamaranMesinWaktu() {
     { t0: 89.5, t1: 92.01, x: -0.15, hy: 1.7, z: -0.6, vh: [3.4, 3.2], yaw: -0.1, siapa: "peluk haru rumah CTA komentar" },
   ];
 
+  // state kamera berpegas (persisten antar frame dalam satu shot)
+  const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+  const camVelP = new THREE.Vector3(), camVelL = new THREE.Vector3();
+  let camShotT0 = -1, camLastT = -1;
   const update = (t: number) => {
     const diMasaDepan = (t >= 20 && t < 28) || (t >= 42 && t < 54) || t >= 79.5;
     jalanan.visible = !diMasaDepan;
@@ -669,14 +673,36 @@ export function createLamaranMesinWaktu() {
     const su = clamp((t - shot.t0) / Math.max(0.01, shot.t1 - shot.t0));
     const ease = su * su * (3 - 2 * su);
     const vh = lerp(shot.vh[0], shot.vh[1], ease);
-    const look = new THREE.Vector3(shot.x, shot.hy - 0.18 * vh, shot.z);
+    const lookT = new THREE.Vector3(shot.x, shot.hy - 0.18 * vh, shot.z);
     const jarak = vh / (2 * Math.tan((23 / 2) * Math.PI / 180));
-    camera.position.set(
-      look.x + Math.sin(shot.yaw) * jarak + Math.sin(t * 0.6) * 0.012,
-      look.y + (shot.low ? -shot.low : 0.1) + Math.sin(t * 0.8) * 0.008,
-      look.z + Math.cos(shot.yaw) * jarak,
+    const posT = new THREE.Vector3(
+      lookT.x + Math.sin(shot.yaw) * jarak + Math.sin(t * 0.6) * 0.012,
+      lookT.y + (shot.low ? -shot.low : 0.1) + Math.sin(t * 0.8) * 0.008,
+      lookT.z + Math.cos(shot.yaw) * jarak,
     );
-    camera.lookAt(look);
+    // KAMERA FOLLOW BERPEGAS (prinsip motion nine 2026-12-31):
+    // kamera mengikuti subjek dengan lag pegas lembut + overshoot
+    // kecil lalu settle, bukan terkunci kaku; potong shot dracin
+    // tetap snap ke framing baru, di dalam shot dunia/subjek
+    // berkesinambungan. Zoom berani wajah pembicara utuh tetap.
+    if (camShotT0 !== shot.t0 || t - camLastT > 0.5 || t < camLastT) {
+      camPos.copy(posT); camLook.copy(lookT); camVelP.set(0, 0, 0); camVelL.set(0, 0, 0);
+      camShotT0 = shot.t0;
+    } else {
+      const dt = Math.max(0.001, t - camLastT);
+      const springV = (cur: THREE.Vector3, vel: THREE.Vector3, tgt: THREE.Vector3, k: number, zeta: number) => {
+        const c = 2 * zeta * Math.sqrt(k), sub = 3, h = dt / sub;
+        for (let i = 0; i < sub; i++) {
+          vel.addScaledVector(tgt.clone().sub(cur), k * h).addScaledVector(vel, -c * h);
+          cur.addScaledVector(vel, h);
+        }
+      };
+      springV(camPos, camVelP, posT, 30, 0.86);
+      springV(camLook, camVelL, lookT, 42, 0.88);
+    }
+    camLastT = t;
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
   };
 
   const overlay = (c: CanvasRenderingContext2D, time: number) => {
