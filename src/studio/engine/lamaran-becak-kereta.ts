@@ -266,12 +266,12 @@ export function createLamaranBecakKereta() {
     { t0: 57.2, t1: 59, jenis: "wide", x: -0.6, hy: 2.0, z: 5.6, vh: [9.0, 8.4], yaw: 0.05 },
     close(59, 61.6, POS.rania, -0.25),
     { t0: 61.6, t1: 63.5, jenis: "wide", x: 1.2, hy: 1.8, z: 6.2, vh: [8.6, 8.1], yaw: 0.05 },
-    close(63.5, 66.0, POS.roy, 0.3),
-    { t0: 66.0, t1: 68, jenis: "depan" },
+    { t0: 63.5, t1: 66.0, jenis: "depan" }, // Roy masinis di loko, kamera depan kereta
+    { t0: 66.0, t1: 68, jenis: "samping" },
     { t0: 68, t1: 70.4, jenis: "drone" },
     { t0: 70.4, t1: 72.5, jenis: "samping" },
     { t0: 72.5, t1: 74.6, jenis: "belakang" },
-    close(74.6, 77, POS.rania, -0.25),
+    { t0: 74.6, t1: 77, jenis: "samping" }, // Rania masih di gerbong, kamera samping kereta
     close(77, 79.6, POS.roy, 0.3),
     { t0: 79.6, t1: 81.5, jenis: "wide", x: -0.4, hy: 2.1, z: 5.8, vh: [9.4, 8.8], yaw: 0.05 },
     close(81.5, 84.4, POS.bimo, -0.35),
@@ -403,11 +403,11 @@ export function createLamaranBecakKereta() {
     const su = clamp((t - shot.t0) / Math.max(0.01, shot.t1 - shot.t0));
     const ease = su * su * (3 - 2 * su);
     let lookT: THREE.Vector3, posT: THREE.Vector3;
-    const trainP = trackPos(aLoco); trainP.y = 1.5;
+    const trainP = trackPos(aLoco + DELTA * 1.5); trainP.y = 1.5; // tengah rangkaian loko+3 gerbong
     if (shot.jenis === "drone") {
       // DRONE dari atas: rel tumbuh / kereta keliling komplek
       lookT = t < 40 ? new THREE.Vector3(0, 0.4, CZ) : trainP.clone();
-      posT = new THREE.Vector3(lookT.x + 3.6 - ease * 0.8, 17.5 - ease * 2.0, lookT.z + 7.0 - ease * 1.2);
+      posT = new THREE.Vector3(lookT.x + 4.5 - ease * 0.8, 19.5 - ease * 2.0, lookT.z + 8.5 - ease * 1.2);
     } else if (shot.jenis === "objek") {
       // OBJEK BERISI dari atas memutar: ember tiket + gerbong
       const target = new THREE.Vector3(3.3, 0.85, 6.35);
@@ -419,11 +419,19 @@ export function createLamaranBecakKereta() {
       const ry = trackRy(aLoco);
       const fwd = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
       const side = new THREE.Vector3(fwd.z, 0, -fwd.x);
+      const locoP = trackPos(aLoco); locoP.y = 1.5;
+      const lastP = trackPos(sudutGerbong(t, 2)); lastP.y = 1.5;
+      const ryLast = trackRy(sudutGerbong(t, 2));
+      const fwdLast = new THREE.Vector3(Math.sin(ryLast), 0, Math.cos(ryLast));
+      const sideLast = new THREE.Vector3(fwdLast.z, 0, -fwdLast.x);
       lookT = trainP.clone();
-      if (shot.jenis === "depan") posT = trainP.clone().addScaledVector(fwd, 6.0).addScaledVector(side, 1.7);
-      else if (shot.jenis === "samping") posT = trainP.clone().addScaledVector(side, 6.2);
-      else posT = trainP.clone().addScaledVector(fwd, -6.0).addScaledVector(side, 1.7);
-      posT.y = 3.4;
+      // depan dari loko, samping dari tengah rangkaian,
+      // belakang dari GERBONG TERAKHIR (bukan loko, supaya
+      // kamera tidak masuk gerbong di belakang loko)
+      if (shot.jenis === "depan") posT = locoP.clone().addScaledVector(fwd, 7.4).addScaledVector(side, 2.0);
+      else if (shot.jenis === "samping") posT = trainP.clone().addScaledVector(side, 7.4);
+      else posT = lastP.clone().addScaledVector(fwdLast, -7.4).addScaledVector(sideLast, 2.0);
+      posT.y = 3.6;
     } else {
       const vh = lerp(shot.vh![0], shot.vh![1], ease);
       lookT = new THREE.Vector3(shot.x!, shot.hy! - 0.18 * vh, shot.z!);
@@ -559,11 +567,11 @@ export function createLamaranBecakKereta() {
         const su = clamp((t - shot.t0) / Math.max(0.01, shot.t1 - shot.t0));
         const ease = su * su * (3 - 2 * su);
         const aL = sudutKereta(t);
-        const trainP = trackPos(aL); trainP.y = 1.5;
+        const trainP = trackPos(aL + DELTA * 1.5); trainP.y = 1.5;
         let lookT: THREE.Vector3, posT: THREE.Vector3;
         if (shot.jenis === "drone") {
           lookT = t < 40 ? new THREE.Vector3(0, 0.4, CZ) : trainP.clone();
-          posT = new THREE.Vector3(lookT.x + 3.6 - ease * 0.8, 17.5 - ease * 2.0, lookT.z + 7.0 - ease * 1.2);
+          posT = new THREE.Vector3(lookT.x + 4.5 - ease * 0.8, 19.5 - ease * 2.0, lookT.z + 8.5 - ease * 1.2);
         } else if (shot.jenis === "wide") {
           const vh = lerp(shot.vh![0], shot.vh![1], ease);
           lookT = new THREE.Vector3(shot.x!, shot.hy! - 0.18 * vh, shot.z!);
@@ -579,11 +587,16 @@ export function createLamaranBecakKereta() {
           const ry = trackRy(aL);
           const fwd = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
           const side = new THREE.Vector3(fwd.z, 0, -fwd.x);
+          const locoP = trackPos(aL); locoP.y = 1.5;
+          const lastP = trackPos(sudutGerbong(t, 2)); lastP.y = 1.5;
+          const ryLast = trackRy(sudutGerbong(t, 2));
+          const fwdLast = new THREE.Vector3(Math.sin(ryLast), 0, Math.cos(ryLast));
+          const sideLast = new THREE.Vector3(fwdLast.z, 0, -fwdLast.x);
           lookT = trainP.clone();
-          if (shot.jenis === "depan") posT = trainP.clone().addScaledVector(fwd, 6.0).addScaledVector(side, 1.7);
-          else if (shot.jenis === "samping") posT = trainP.clone().addScaledVector(side, 6.2);
-          else posT = trainP.clone().addScaledVector(fwd, -6.0).addScaledVector(side, 1.7);
-          posT.y = 3.4;
+          if (shot.jenis === "depan") posT = locoP.clone().addScaledVector(fwd, 7.4).addScaledVector(side, 2.0);
+          else if (shot.jenis === "samping") posT = trainP.clone().addScaledVector(side, 7.4);
+          else posT = lastP.clone().addScaledVector(fwdLast, -7.4).addScaledVector(sideLast, 2.0);
+          posT.y = 3.6;
         }
         sampel.push({
           t, shot: shot.jenis,
