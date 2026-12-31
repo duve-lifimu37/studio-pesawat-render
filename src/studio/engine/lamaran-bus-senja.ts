@@ -109,6 +109,8 @@ export function createLamaranBusSenja() {
   const matahariMat = mat("#f6c99a", 0.5, "#f0b98a", 0.9);
   const matahari = sph(3.6, matahariMat, 0, 5.6, -34, luar, 24);
   let sekolahG: THREE.Group | null = null;
+  let halteG: THREE.Group | null = null;
+  let gerbangG: THREE.Group | null = null;
   matahari.scale.z = 0.25;
   {
     const rumput = mesh(new THREE.PlaneGeometry(80, 60), mat("#82ba82", 0.95), 0, -0.06, -8, luar, false);
@@ -124,11 +126,12 @@ export function createLamaranBusSenja() {
       box(1.32, 1.42, 0.16, mat("#9ec8e8", 0.3), -6 + i * 2.4, 2.1 + j * 2.5, 0.38, g);
     }
     box(2.0, 3.0, 0.2, mat("#57b2a8", 0.7), 0, 1.5, 0.38, g);
-    // gerbang
-    [-3.4, 3.4].forEach((x) => { box(0.7, 4.0, 0.7, mat("#f2e2c4", 0.85), x, 2.0, -6.4, luar); sph(0.3, mat("#ffe9a8", 0.35), x, 4.3, -6.4, luar, 12); });
-    box(7.6, 0.55, 0.6, mat("#57b2a8", 0.7), 0, 4.05, -6.4, luar);
-    // halte
-    const h = new THREE.Group(); h.position.set(-5.6, 0, -2.6); luar.add(h);
+    // gerbang (grup sendiri: disembunyikan di taman sunset, kamera bersih)
+    const gb = new THREE.Group(); luar.add(gb); gerbangG = gb;
+    [-3.4, 3.4].forEach((x) => { box(0.7, 4.0, 0.7, mat("#f2e2c4", 0.85), x, 2.0, -6.4, gb); sph(0.3, mat("#ffe9a8", 0.35), x, 4.3, -6.4, gb, 12); });
+    box(7.6, 0.55, 0.6, mat("#57b2a8", 0.7), 0, 4.05, -6.4, gb);
+    // halte (grup sendiri: keluar jalur drone bangku taman sunset)
+    const h = new THREE.Group(); h.position.set(-5.6, 0, -2.6); luar.add(h); halteG = h;
     [-1.6, 1.6].forEach((x) => cyl(0.06, 0.06, 3.1, mat("#57b2a8", 0.6), x, 1.55, 0, h, 10));
     const atapH = box(4.2, 0.16, 1.9, mat("#3a9a8a", 0.7), 0, 3.2, 0.2, h); atapH.rotation.x = 0.1;
     box(3.6, 0.14, 0.6, mat("#8a6242", 0.8), 0, 0.62, -0.2, h);
@@ -309,8 +312,8 @@ export function createLamaranBusSenja() {
   const K = 1.99;
   const close = (t0: number, t1: number, x: number, z: number, yaw = 0.18, hy = K): Shot =>
     ({ t0, t1, jenis: "close", x, hy, z, vh: [2.5, 2.3], yaw });
-  const two = (t0: number, t1: number, x: number, z: number, yaw = 0.12, hy = 1.9): Shot =>
-    ({ t0, t1, jenis: "two", x, hy, z, vh: [3.7, 3.45], yaw });
+  const two = (t0: number, t1: number, x: number, z: number, yaw = 0.12, hy = 1.9, vh: [number, number] = [3.7, 3.45]): Shot =>
+    ({ t0, t1, jenis: "two", x, hy, z, vh, yaw });
   const SHOTS: Shot[] = [
     close(0, 2.6, -0.72, 0, 0.3, 1.9), close(2.6, 5, 0.72, 0, -0.25, 1.9),
     close(5, 7.2, -2.9, -1.35, 0.2, 1.9), close(7.2, 9.5, 0.72, 0, -0.3, 1.9),
@@ -327,7 +330,7 @@ export function createLamaranBusSenja() {
     close(50, 53.2, 1.55, -0.7, -0.3), close(53.2, 54.5, -0.6, 0.4, 0.25),
     { t0: 54.5, t1: 56.8, jenis: "wide", x: 0, hy: 1.9, z: -2, vh: [6.4, 6.0], yaw: 0.1 },
     { t0: 56.8, t1: 59, jenis: "busBelakang" },
-    two(59, 61.6, -0.1, -0.35, 0.14, 2.15), close(61.6, 63.5, -1.05, -0.35, 0.3, 1.8),
+    two(59, 61.6, -0.1, -0.35, 0.14, 2.15, [5.3, 5.0]), // kasur two-shot lebar: wajah Roy+Ibu utuh close(61.6, 63.5, -1.05, -0.35, 0.3, 1.8),
     { t0: 63.5, t1: 66.2, jenis: "objek" }, close(66.2, 68, -1.05, -0.35, 0.28, 1.8),
     close(68, 70.2, -0.72, 0, 0.3, 1.9), close(70.2, 72.5, -0.6, 0.4, 0.3),
     { t0: 72.5, t1: 74.6, jenis: "wide", x: 0, hy: 1.9, z: -0.6, vh: [5.6, 5.2], yaw: 0.05 },
@@ -358,6 +361,9 @@ export function createLamaranBusSenja() {
     bangku.visible = luar.visible && t >= 84.5;
     matahari.visible = luar.visible && t >= 72.5;
     if (sekolahG) sekolahG.visible = t < 84.5;
+    // taman sunset tempat lain: halte + gerbang sekolah keluar jalur drone
+    if (halteG) halteG.visible = t < 84.5;
+    if (gerbangG) gerbangG.visible = t < 84.5;
     hatiKaca.visible = t >= 23 && t < 27.5;
     rain.visible = t >= 23 && t < 27.5;
     if (rain.visible) {
@@ -566,8 +572,8 @@ export function createLamaranBusSenja() {
       else posT = bp.clone().add(new THREE.Vector3(-11.5, 2.4, 6.5));
     } else if (shot.jenis === "droneSunset") {
       // DRONE dari BELAKANG bangku taman ke arah matahari tenggelam
-      lookT = new THREE.Vector3(0, 3.4 + ease * 0.7, -18);
-      posT = new THREE.Vector3(Math.sin(ease * 0.5) * 1.2, 3.2 + ease * 3.6, 8.0 + ease * 5.5);
+      lookT = new THREE.Vector3(0, 2.3 + ease * 0.3, -18);
+      posT = new THREE.Vector3(Math.sin(ease * 0.5) * 1.2, 2.6 + ease * 1.6, 7.0 + ease * 3.5);
     } else {
       const vh = lerp(shot.vh![0], shot.vh![1], ease);
       lookT = new THREE.Vector3(shot.x!, shot.hy! - 0.16 * vh, shot.z!);
@@ -676,8 +682,8 @@ export function createLamaranBusSenja() {
     for (let t = 85.9; t < 88; t += 0.25) {
       const ease = smooth(clamp((t - 85.9) / 2.11));
       sampel.push({ t, shot: "droneSunset",
-        kamera: [Math.sin(ease * 0.5) * 1.2, 3.4 + ease * 4.6, 7.5 + ease * 6.5],
-        target: [0, 2.6 + ease * 0.8, -16] });
+        kamera: [Math.sin(ease * 0.5) * 1.2, 2.6 + ease * 1.6, 7.0 + ease * 3.5],
+        target: [0, 2.3 + ease * 0.3, -18] });
     }
     for (let t = 45.5; t < 48.6; t += 0.25) {
       const bx = lerp(-13, -1.5, smooth(clamp((t - 45.5) / 3.1)));
