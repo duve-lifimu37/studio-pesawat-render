@@ -150,6 +150,7 @@ elif [ "${MODE:-film}" = "lamaran-nasi" ]; then python3 render/make-sfx-nasi.py;
 elif [ "${MODE:-film}" = "lamaran-tahunbaru" ]; then python3 render/make-sfx-tahunbaru.py;
 elif [ "${MODE:-film}" = "lamaran-mesinwaktu" ]; then python3 render/make-sfx-mesinwaktu.py;
 elif [ "${MODE:-film}" = "lamaran-wahanaair" ]; then python3 render/make-sfx-wahanaair.py;
+elif [ "${MODE:-film}" = "lamaran-becakkereta" ]; then python3 render/make-sfx-becakkereta.py;
 else python3 render/make-sfx.py; fi
 
 # 3) Suara dialog standar Muse per beat, dialog jelas di depan
@@ -159,6 +160,7 @@ elif [ "${MODE:-film}" = "lamaran-nasi" ]; then python3 render/make-voices-nasi.
 elif [ "${MODE:-film}" = "lamaran-tahunbaru" ]; then python3 render/make-voices-tahunbaru.py;
 elif [ "${MODE:-film}" = "lamaran-mesinwaktu" ]; then python3 render/make-voices-mesinwaktu.py;
 elif [ "${MODE:-film}" = "lamaran-wahanaair" ]; then python3 render/make-voices-wahanaair.py;
+elif [ "${MODE:-film}" = "lamaran-becakkereta" ]; then python3 render/make-voices-becakkereta.py;
 else python3 render/make-voices.py; fi
 python3 - <<'PY'
 import json, subprocess, os
@@ -206,6 +208,8 @@ elif [ "${MODE:-film}" = "lamaran-mesinwaktu" ]; then
   OUT="final/roy-menjemput-nadia-mesin-waktu-30-detik-vertikal-30fps.mp4"
 elif [ "${MODE:-film}" = "lamaran-wahanaair" ]; then
   OUT="final/roy-buat-wahana-air-di-halaman-tutorial-vertikal-30fps.mp4"
+elif [ "${MODE:-film}" = "lamaran-becakkereta" ]; then
+  OUT="final/roy-ubah-becak-tua-jadi-kereta-mini-tutorial-vertikal-30fps.mp4"
 else
   IDEA=$(python3 -c "import json;print(json.load(open('merge/beats.json'))['idea'])")
   OUT="final/studio-pesawat-ide-${IDEA}-vertikal-30fps.mp4"

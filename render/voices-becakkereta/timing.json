@@ -1,0 +1,211 @@
+[
+  {
+    "start": 0.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 112,
+    "text": "Langkah satu: ukur gang, becak tua ini jadi kereta!",
+    "index": 0,
+    "duration": 3.586,
+    "file": "voices/voice-0.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 5.0,
+    "speaker": "bimo",
+    "voice": "avocado_v2:vg_id_m31",
+    "speed": 112,
+    "text": "Kereta? Itu becak mau pensiun, Roy!",
+    "index": 1,
+    "duration": 2.443,
+    "file": "voices/voice-1.mp3",
+    "label": "bimo"
+  },
+  {
+    "start": 9.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 114,
+    "text": "Langkah dua: cuci dan cat, pasang cerobong sama loncengnya.",
+    "index": 2,
+    "duration": 3.629,
+    "file": "voices/voice-2.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 14.0,
+    "speaker": "rania",
+    "voice": "avocado_v2:vg_id_f31",
+    "speed": 112,
+    "text": "Bannya kempes, keretanya miring tuh!",
+    "index": 3,
+    "duration": 2.514,
+    "file": "voices/voice-3.mp3",
+    "label": "rania"
+  },
+  {
+    "start": 18.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 114,
+    "text": "Langkah tiga: ganti roda kereta besi, pas di relnya.",
+    "index": 4,
+    "duration": 3.559,
+    "file": "voices/voice-4.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 23.0,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 114,
+    "text": "Langkah empat: pasang rel melingkar keliling komplek!",
+    "index": 5,
+    "duration": 3.208,
+    "file": "voices/voice-5.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 27.5,
+    "speaker": "bimo",
+    "voice": "avocado_v2:vg_id_m31",
+    "speed": 112,
+    "text": "Belokannya bengkok, bisa nyangkut tuh!",
+    "index": 6,
+    "duration": 2.336,
+    "file": "voices/voice-6.mp3",
+    "label": "bimo"
+  },
+  {
+    "start": 32.0,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 114,
+    "text": "Langkah lima: luruskan belokan, kasih bantalan kayu.",
+    "index": 7,
+    "duration": 3.418,
+    "file": "voices/voice-7.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 36.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 114,
+    "text": "Langkah enam: sambung tiga gerbong warna-warni!",
+    "index": 8,
+    "duration": 3.032,
+    "file": "voices/voice-8.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 41.0,
+    "speaker": "rania",
+    "voice": "avocado_v2:vg_id_f31",
+    "speed": 112,
+    "text": "Gerbongnya muat banyak, ada ember tiketnya juga!",
+    "index": 9,
+    "duration": 3.014,
+    "file": "voices/voice-9.mp3",
+    "label": "rania"
+  },
+  {
+    "start": 45.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 112,
+    "text": "Langkah tujuh: uji dulu pakai karung, biar aman.",
+    "index": 10,
+    "duration": 2.979,
+    "file": "voices/voice-10.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 50.0,
+    "speaker": "bimo",
+    "voice": "avocado_v2:vg_id_m31",
+    "speed": 114,
+    "text": "Gerbong terakhir lepas, ketinggalan tuh!",
+    "index": 11,
+    "duration": 2.155,
+    "file": "voices/voice-11.mp3",
+    "label": "bimo"
+  },
+  {
+    "start": 54.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 114,
+    "text": "Langkah delapan: pasang rantai pengaman dan stasiun mini.",
+    "index": 12,
+    "duration": 3.453,
+    "file": "voices/voice-12.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 59.0,
+    "speaker": "rania",
+    "voice": "avocado_v2:vg_id_f31",
+    "speed": 114,
+    "text": "Aku antre paling depan, mau naik duluan!",
+    "index": 13,
+    "duration": 2.576,
+    "file": "voices/voice-13.mp3",
+    "label": "rania"
+  },
+  {
+    "start": 63.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 114,
+    "text": "Langkah sembilan: semua duduk, kereta berangkat!",
+    "index": 14,
+    "duration": 2.892,
+    "file": "voices/voice-14.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 68.0,
+    "speaker": "bimo",
+    "voice": "avocado_v2:vg_id_m31",
+    "speed": 114,
+    "text": "Kita keliling komplek beneran!",
+    "index": 15,
+    "duration": 1.909,
+    "file": "voices/voice-15.mp3",
+    "label": "bimo"
+  },
+  {
+    "start": 72.5,
+    "speaker": "rania",
+    "voice": "avocado_v2:vg_id_f31",
+    "speed": 112,
+    "text": "Seru banget! Aku tarik lagi ejekanku!",
+    "index": 16,
+    "duration": 2.872,
+    "file": "voices/voice-16.mp3",
+    "label": "rania"
+  },
+  {
+    "start": 77.0,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 114,
+    "text": "Kereta mini komplek resmi dibuka!",
+    "index": 17,
+    "duration": 2.12,
+    "file": "voices/voice-17.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 81.5,
+    "speaker": "bimo",
+    "voice": "avocado_v2:vg_id_m31",
+    "speed": 112,
+    "text": "Besok buat tutorial apa lagi? Komentar ya!",
+    "index": 18,
+    "duration": 2.693,
+    "file": "voices/voice-18.mp3",
+    "label": "bimo"
+  }
+]
