@@ -525,12 +525,18 @@ export function createLamaranWahanaAir() {
     vg.addColorStop(0, "rgba(255,244,220,0.06)");
     vg.addColorStop(1, "rgba(20,45,85,0.16)");
     c.fillStyle = vg; c.fillRect(0, 0, W, H);
-    // watermark kecil Dunia Bloxe di tengah, semi transparan
+    // watermark DUNIA BLOXE kecil di tengah, JELAS terlihat (nine
+    // 2026-12-31 "watermark DUNIA BLOXE mana"): alpha 0,62, 32px,
+    // outline+shadow gelap kuat supaya terbaca di latar terang kolam,
+    // tetap kecil semi transparan tidak mengganggu wajah/subtitle.
     c.save();
-    c.font = "700 26px Arial, sans-serif";
+    c.font = "800 32px Arial, sans-serif";
     c.textAlign = "center"; c.textBaseline = "middle";
-    c.shadowColor = "rgba(10,25,55,0.5)"; c.shadowBlur = 5; c.shadowOffsetY = 1;
-    c.fillStyle = "rgba(255,255,255,0.38)";
+    c.shadowColor = "rgba(8,20,45,0.85)"; c.shadowBlur = 6; c.shadowOffsetY = 2;
+    c.lineJoin = "round"; c.lineWidth = 5;
+    c.strokeStyle = "rgba(8,20,45,0.55)";
+    c.strokeText("Dunia Bloxe", W / 2, H / 2);
+    c.fillStyle = "rgba(255,255,255,0.62)";
     c.fillText("Dunia Bloxe", W / 2, H / 2);
     c.restore();
     // subtitle karaoke saja (narasi langkah), kata aktif kuning
