@@ -81,15 +81,18 @@ export interface CamPreset {
   note: string;
 }
 
-/** Watermark nama channel sendiri (nine, 2026-12-30): KECIL di TENGAH
- * frame, semi transparan halus, tidak mengganggu wajah/subtitle.
+/** Watermark nama channel sendiri (nine, 2026-12-30; dipertegas
+ * 2026-12-31 "watermark DUNIA BLOXE mana" karena alpha 0,38/26px
+ * terlalu samar di latar terang): KECIL di TENGAH frame, semi
+ * transparan TAPI JELAS TERLIHAT (alpha 0,62, 32px di 720x1280,
+ * outline+shadow gelap kuat), tidak mengganggu wajah/subtitle.
  * Bukan watermark platform lain (itu tetap dilarang). */
 export const WATERMARK_CHANNEL = {
   teks: "Dunia Bloxe",
   posisi: "tengah frame",
-  ukuranPx720: 26,
-  alpha: 0.38,
-  gaya: "putih semi transparan, bayangan lembut tipis, kecil saja",
+  ukuranPx720: 32,
+  alpha: 0.62,
+  gaya: "putih semi transparan alpha 0,62, outline+shadow gelap kuat, kecil saja tapi jelas terbaca di latar terang",
   aturan: "selalu tampil di video episode selanjutnya, tidak menutupi subtitle karaoke di bawah",
 } as const;
 
