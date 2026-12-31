@@ -166,3 +166,21 @@ export function presetVisibleHeight(name: CamPresetName, u: number): number {
 export function jarakKamera(visibleHeight: number): number {
   return visibleHeight / (2 * Math.tan(((CAMERA_SETTINGS.fovDeg / 2) * Math.PI) / 180));
 }
+
+/** Preset kamera DRONE (nine 2026-12-31: "ada kamera drone
+ * sorot adegan kolam dari atas meluncur ke bawah itu baru
+ * seru" + "utamakan cerita penonton puas"). Drone HANYA untuk
+ * adegan aksi/kolam/wahana besar: sorot dari atas (aerial
+ * top-down miring), ikuti subjek meluncur/bergerak ke bawah,
+ * turun mendekat saat splash, lalu potong balik ke zoom
+ * berani wajah pembicara untuk dialog. Skala wahana harus
+ * BESAR memuaskan penonton, jangan tanggung. */
+export const PRESET_KAMERA_DRONE = {
+  nama: "droneAtasMeluncur",
+  tinggiAwal: 9.5,        // di atas target saat mulai meluncur
+  turun: 3.2,             // turun mendekat sampai splash
+  offsetSamping: [2.6, 6.8],
+  ikut: "target = titik jalur seluncuran/aksi tiap frame, kamera pegas halus mengikuti, tidak goyang kasar",
+  kapan: "meluncur seluncuran tinggi, splash kolam besar, wahana/bangunan besar dibuka, keramaian dari atas singkat",
+  larangan: "jangan drone untuk dialog (wajah harus besar utuh zoom berani), jangan terlalu lama jauh, jangan silau",
+} as const;

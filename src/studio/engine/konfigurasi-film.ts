@@ -144,3 +144,15 @@ export const EFEK_FILM = {
   bunyi: "efek bunyi mengikuti efek visual (whoosh, petir, ombak, portal, jurus), tanpa musik latar",
   uji: "assets/efek-parade-test.ts mode render efek: 26 efek x 3,2 detik = 83,2 detik vertikal 720x1280 30fps Roy+Laras besar anti-kembar anti-silau mudah ditonton, render GitHub Actions 5 job paralel, komputer lokal dilarang render; verifikasi frame + kecerahan signalstats, tidak ada frame putih menyilaukan",
 } as const;
+
+export const POLA_TUTORIAL_WAHANA_KONFIG = {
+  pola: "TUTORIAL bangun wahana langkah demi langkah (nine 2026-12-31): narasi langkah 1-2-3 cepat ceria, proses buat ditunjukkan (ukur/potong/pasang/sambung/uji), masalah->perbaikan langkah berikut, barang dibesarkan/dimunculkan pop-in skala halus, kendaraan lokal bekas dipakai ulang, uji karung dulu, tetangga mengejek->ikut, penutup tanya komentar buat tutorial apa lagi; BUKAN salju; nomor langkah hanya narasi/subtitle karaoke tanpa title card",
+  bahan: "assets/wahana-air-tutorial.ts KATALOG_BAHAN_TUTORIAL + builder kolam/seluncuran/perahu karet/kincir sepeda bekas/pompa/selang/ember besar/keran pipa/meteran/karung uji",
+  filmContoh: "Roy Buat Wahana Air di Halaman 88 detik mode lamaran-wahanaair",
+};
+
+export const PENONTON_PUAS_SKALA_BESAR = {
+  aturan: "UTAMAKAN CERITA PENONTON PUAS (nine 2026-12-31): skala wahana/bangunan/kolam harus BESAR memuaskan, seluncuran TINGGI, jangan versi kecil tanggung; karakter terlihat kecil dibanding wahana saat establishing/drone, wajah tetap besar saat dialog",
+  drone: "kamera drone sorot dari atas mengikuti aksi meluncur ke bawah sampai splash (PRESET_KAMERA_DRONE di camera-settings.ts), hanya adegan aksi/kolam, dialog tetap zoom berani wajah utuh",
+  contoh: "Wahana Air revisi: kolam diameter 6,6 memenuhi halaman, menara seluncuran tinggi 4,6, drone di karung uji + perahu berdua + Bimo meluncur + kolam besar",
+} as const;

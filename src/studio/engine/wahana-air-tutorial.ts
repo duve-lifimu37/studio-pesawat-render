@@ -274,3 +274,17 @@ export function makeMeteran(panjang = 3.4) {
   sph(0.07, mat("#f2994a", 0.5), -0.1, 0.36, 0, g, 10);
   return g;
 }
+
+/** Skala BESAR penonton puas (nine 2026-12-31 koreksi film
+ * pertama: "ukuran kolam nya harus besar biar penonton puas
+ * seluncuran kurang tinggi, nanti ada kamera drone sorot
+ * adegan kolam dari atas meluncur ke bawah itu baru seru" +
+ * "kita harus utamakan cerita penonton puas"). */
+export const SKALA_WAHANA_BESAR = {
+  kolamRadius: 3.3,          // diameter 6,6 memenuhi halaman
+  menaraTinggi: 4.6,         // seluncuran jauh lebih tinggi
+  seluncuranAtas: [-3.55, 4.68, -1.55],
+  seluncuranBawah: [0.1, 0.62, 1.05],
+  drone: "sorot dari atas ikuti karung/perahu/Bimo meluncur ke bawah splash, turun mendekat; dialog tetap zoom berani",
+  aturan: "jangan tanggung: wahana besar memuaskan penonton usia 6-18, karakter kecil dibanding kolam saat drone/establishing",
+} as const;
