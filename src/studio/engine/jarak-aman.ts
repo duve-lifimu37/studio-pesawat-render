@@ -46,6 +46,18 @@
 //   THROW dan render ditolak sampai diperbaiki. Sesudah
 //   render, cek frame zoom di titik kontak (pelukan,
 //   keramaian, gerbang, warung, terminal, kasur).
+// - JALUR MELUNCUR (mengikat, nine 2026-12-31 "pas mau
+//   meluncur masih tembus, untuk eps selanjutnya dilarang
+//   tembus"): karakter/perahu/karung yang meluncur TIDAK
+//   boleh menembus seluncuran, menara, tangga, tepi kolam,
+//   air. Lebar wahana meluncur harus muat di antara dinding
+//   samping seluncuran dengan celah, dasar wahana menempel
+//   permukaan ramp (tidak masuk, tidak melayang jauh), dan
+//   posisi harus BERKESINAMBUNGAN dari platform -> awal
+//   ramp -> akhir ramp -> air (dilarang lompat/teleport di
+//   tengah shot yang menembus pagar/platform/tepi kolam).
+//   Wajib validasiJalurMeluncur() sebelum render + cek
+//   frame titik kontak meluncur satu-satu sesudah render.
 // ============================================================
 
 export const JARAK_AMAN = {
@@ -237,3 +249,38 @@ export const CHECKLIST_TITIK_KONTAK = [
   "properti di dekat wajah (bunga/tas/kotak cincin): tidak masuk wajah/badan, terpegang tangan atau ditaruh di permukaan",
   "HUD/overlay jam: di atas frame tidak menembus/menutup wajah pembicara",
 ] as const;
+
+/** Validasi jalur meluncur anti-tembus (nine 2026-12-31).
+ * sampel: posisi wahana/karakter per waktu sepanjang
+ * platform -> ramp -> air. Throw bila: lompat posisi
+ * (teleport menembus), wahana lebih lebar dari seluncuran,
+ * atau dasar wahana masuk/melampaui permukaan ramp. */
+export function validasiJalurMeluncur(
+  nama: string,
+  sampel: { t: number; x: number; y: number; z: number; dasarY: number; rampY: number | null }[],
+  setengahLebarWahana: number,
+  setengahLebarSeluncuran: number,
+): string[] {
+  if (setengahLebarWahana > setengahLebarSeluncuran - 0.05)
+    throw new Error(
+      `JALUR MELUNCUR GAGAL — ${nama}: setengah lebar wahana ${setengahLebarWahana.toFixed(2)} m ` +
+      `tidak muat di seluncuran setengah lebar ${setengahLebarSeluncuran.toFixed(2)} m (tembus dinding samping)`);
+  for (let i = 1; i < sampel.length; i++) {
+    const a = sampel[i - 1], b = sampel[i];
+    const dt = Math.max(0.001, b.t - a.t);
+    const d = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+    if (d / dt > 9)
+      throw new Error(
+        `JALUR MELUNCUR GAGAL — ${nama}: posisi lompat ${d.toFixed(2)} m dalam ${dt.toFixed(2)} dtk ` +
+        `di t=${b.t.toFixed(2)} (teleport menembus platform/pagar/tepi kolam)`);
+  }
+  for (const s of sampel) {
+    if (s.rampY === null) continue;
+    const celah = s.dasarY - s.rampY;
+    if (celah < -0.02 || celah > 0.1)
+      throw new Error(
+        `JALUR MELUNCUR GAGAL — ${nama}: dasar wahana ${celah < 0 ? "masuk" : "melayang"} ` +
+        `${Math.abs(celah).toFixed(2)} m dari permukaan ramp di t=${s.t.toFixed(2)}`);
+  }
+  return [`${nama}: lulus jalur meluncur anti-tembus (${sampel.length} sampel)`];
+}
