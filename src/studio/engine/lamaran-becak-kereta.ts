@@ -507,7 +507,8 @@ export function createLamaranBecakKereta() {
     [{ a: "rania", b: "stasiun mini", alasan: "antre di peron depan stasiun" },
      { a: "sinta", b: "stasiun mini", alasan: "antre di peron" },
      { a: "bimo", b: "stasiun mini", alasan: "antre di peron" },
-     { a: "roy", b: "stasiun mini", alasan: "Roy di peron" }]);
+     { a: "roy", b: "stasiun mini", alasan: "Roy di peron" },
+     { a: "stasiun mini", b: "ember tiket", alasan: "ember tiket berdiri di atas peron stasiun, dasar menempel peron" }]);
   validasiJarakAmanAdegan("penumpang duduk gerbong",
     [{ nama: "roy", x: 0, z: 4.7 }, { nama: "rania", x: -2.35, z: 4.45 }, { nama: "bimo", x: -4.55, z: 3.85 }, { nama: "sinta", x: -6.45, z: 2.95 }]);
   validasiTanganKontak("tangan roy lonceng lokomotif", [0.52, 1.62, 5.05], [0.52, 1.62, 5.05], 0.2);
