@@ -20,8 +20,8 @@ export const KONFIGURASI_FILM = {
     cahayaWajah: "bersih mengkilap terang key+fill lembut, tanpa merah/kuning jenuh, tanpa gelap",
   },
   watermark: {
-    teks: "Dunia Bloxe", posisi: "KECIL di TENGAH frame", alpha: 0.38, ukuranPx720: 26,
-    aturan: "nama channel sendiri semi transparan halus di semua video episode selanjutnya, tidak mengganggu wajah/subtitle; watermark platform lain tetap dilarang",
+    teks: "Dunia Bloxe", posisi: "KECIL di TENGAH frame", alpha: 0.62, ukuranPx720: 32,
+    aturan: "nama channel sendiri semi transparan JELAS TERLIHAT (alpha 0,62, 32px, outline+shadow gelap kuat; nine 2026-12-31 watermark lama terlalu samar) di semua video, tidak mengganggu wajah/subtitle; watermark platform lain tetap dilarang",
   },
   cahaya: {
     siang: "biru terang cerah enak ditonton",
