@@ -286,10 +286,13 @@ export function pilihCastAntiKembar(
         ?? daftar.find((g) => !gayaDipakai().has(g as Spec["hairStyle"]));
       if (gaya) cast[idx].spec.hairStyle = gaya as Spec["hairStyle"];
     };
-    if (!cewekIdx.some((i) => (RAMBUT_PANJANG as readonly string[]).includes(cast[i].spec.hairStyle)))
-      pasang(cewekIdx[0], RAMBUT_PANJANG);
-    if (!cewekIdx.some((i) => (RAMBUT_SANGGUL as readonly string[]).includes(cast[i].spec.hairStyle)))
-      pasang(cewekIdx[cewekIdx.length - 1], RAMBUT_SANGGUL);
+    // jangan menimpa satu-satunya rambut panjang/sanggul yang sudah ada
+    const adaPanjang = () => cewekIdx.filter((i) => (RAMBUT_PANJANG as readonly string[]).includes(cast[i].spec.hairStyle));
+    const adaSanggul = () => cewekIdx.filter((i) => (RAMBUT_SANGGUL as readonly string[]).includes(cast[i].spec.hairStyle));
+    if (!adaPanjang().length)
+      pasang(cewekIdx.find((i) => !(adaSanggul().length === 1 && adaSanggul()[0] === i)) ?? cewekIdx[0], RAMBUT_PANJANG);
+    if (!adaSanggul().length)
+      pasang([...cewekIdx].reverse().find((i) => !(adaPanjang().length === 1 && adaPanjang()[0] === i)) ?? cewekIdx[cewekIdx.length - 1], RAMBUT_SANGGUL);
   }
   validasiCastAntiKembar(cast);
   validasiRambutPerempuanCampur(cast);

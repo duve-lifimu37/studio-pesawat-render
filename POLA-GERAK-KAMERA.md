@@ -138,3 +138,18 @@ Tiap beat 8 detik dibagi 2–3 shot, potongan keras tiap ±2–4 detik:
   (`addHair100(actor, nomor, warna, aksen)`), geometri berbeda tiap model.
   Wajah bersih tanpa jerawat, tanpa gigi tonggos, mimik dibedakan dari
   referensi; aktor ganti-ganti model rambut.
+
+## Ukuran motor + dilarang tembus (user, 2026-12-30)
+- "perbaiki ukuran motor pajang sesuaikan karakter duduk dilarang tembus
+  perbaiki bugsnya": panjang/wheelbase/jok/setang/perisai/pijakan motor
+  disesuaikan karakter chibi yang duduk; tidak kepanjangan, kaki menekuk
+  wajar, lengan tidak tertarik, penumpang duduk penuh tidak menggantung.
+- Dilarang tembus (clipping) semua bagian: badan/paha/kaki vs jok,
+  perisai kaki, setang, spion, roda, knalpot, panel samping; tangan vs
+  grip; kaki vs pijakan/jalan; helm vs kepala/rambut; penumpang vs
+  pengemudi (pengemudi condong depan, penumpang tegak pegang grab rail
+  sisi jok, kepala terpisah); standar samping vs jalan; asap vs wajah.
+- Jarak aman kecil di titik kontak, tetap terlihat menempel pas: duduk
+  di atas jok, tangan di atas grip, kaki di atas pijakan/footpeg.
+- Verifikasi frame visual banyak titik (awal, side/rear/front tracking,
+  berhenti) khusus mencari tembus dan proporsi sebelum selesai.

@@ -168,8 +168,8 @@ export function createLamaranWahanaAir() {
   interface Aktor { c: Character; motif: number }
   const castAnti = pilihCastAntiKembar([
     { nama: "roy", id: 3, motif: 2, outfit: "green" },
-    { nama: "rania", id: 33, motif: 13, outfit: "kebayaG" },
-    { nama: "sinta", id: 41, motif: 14, outfit: "kebayaC" },
+    { nama: "rania", id: 31, motif: 13, outfit: "kebayaG" },
+    { nama: "sinta", id: 37, motif: 14, outfit: "kebayaC" },
     { nama: "bimo", id: 83, motif: 19, outfit: "plaid" },
   ]);
   const mk = (i: number): Aktor => {

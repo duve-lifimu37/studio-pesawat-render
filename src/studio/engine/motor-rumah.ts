@@ -397,7 +397,7 @@ export function createMotorTest(): MotorTest {
     g.position.y = 0.03;
   };
   hairOn(driver, 1, "#17110f"); // #1 Buzz Cut di bawah helm, tidak tembus helm
-  hairOn(passenger, 15, "#2a1a12"); // #15 Curtain Belah Tengah
+  hairOn(passenger, 15, "#2a1a12"); // #15 katalog hair100
   const DS = 0.78, PS = 0.74;
   driver.root.scale.setScalar(DS);
   passenger.root.scale.setScalar(PS);
