@@ -118,7 +118,7 @@ export function createLamaranWahanaAir() {
   const seluncuran = makeSeluncuranAir([-2.15, 2.32, -0.7], [-0.55, 0.62, 0.75]);
   scene.add(seluncuran.group);
   const kincirSepeda = makeKincirSepeda();
-  kincirSepeda.group.position.set(2.35, 0, 1.75);
+  kincirSepeda.group.position.set(3.2, 0, 2.5);
   kincirSepeda.group.rotation.y = -0.5;
   scene.add(kincirSepeda.group);
   const perahu = makePerahuKaret(); scene.add(perahu);
@@ -270,13 +270,13 @@ export function createLamaranWahanaAir() {
     { t0: 21.2, t1: 23, x: 1.55, hy: 0.85, z: 2.25, vh: [3.4, 3.15], yaw: 0.6, siapa: "tambal ditekan rapat" },
     { t0: 23, t1: 25.6, x: 3.55, hy: K, z: -1.15, vh: [2.55, 2.38], yaw: -0.3, siapa: "rania pompa sepeda serius" },
     { t0: 25.6, t1: 27.5, x: 2.6, hy: 1.5, z: 1.8, vh: [4.4, 4.1], yaw: -0.35, siapa: "sepeda bekas pop-in" },
-    { t0: 27.5, t1: 30.2, x: 2.55, hy: 1.85, z: 1.85, vh: [2.75, 2.55], yaw: -0.4, siapa: "roy langkah empat kayuh pompa" },
+    { t0: 27.5, t1: 30.2, x: 3.4, hy: 1.85, z: 2.6, vh: [2.75, 2.55], yaw: -0.4, siapa: "roy langkah empat kayuh pompa" },
     { t0: 30.2, t1: 32, x: 1.6, hy: 1.5, z: 0.6, vh: [4.8, 4.4], yaw: 0.15, siapa: "air naik muncrat" },
     { t0: 32, t1: 34.6, x: 3.9, hy: K, z: -1.5, vh: [2.6, 2.42], yaw: -0.2, siapa: "bimo muncrat jemuranku" },
     { t0: 34.6, t1: 36.5, x: 3.9, hy: 1.7, z: -2.2, vh: [4.2, 3.9], yaw: -0.15, siapa: "jemuran basah muncrat" },
     { t0: 36.5, t1: 39.2, x: -1.9, hy: K, z: 1.9, vh: [2.55, 2.35], yaw: 0.35, siapa: "roy langkah lima belokkan selang" },
     { t0: 39.2, t1: 41, x: -2.2, hy: 2.2, z: -0.5, vh: [4.4, 4.1], yaw: 0.3, siapa: "selang ke atas seluncuran air mengalir" },
-    { t0: 41, t1: 43.6, x: 2.9, hy: K, z: 2.6, vh: [2.55, 2.38], yaw: -0.35, siapa: "rania licin hati-hati" },
+    { t0: 41, t1: 43.6, x: 2.9, hy: K, z: 4.0, vh: [2.55, 2.38], yaw: -0.35, siapa: "rania licin hati-hati" },
     { t0: 43.6, t1: 45.5, x: -1.4, hy: 1.6, z: 0.1, vh: [4.4, 4.1], yaw: 0.35, siapa: "roy kepleset aman di kolam" },
     { t0: 45.5, t1: 48.2, x: -2.55, hy: 3.6, z: -0.7, vh: [2.9, 2.7], yaw: 0.4, siapa: "roy langkah enam uji karung di menara" },
     { t0: 48.2, t1: 50, x: -1.3, hy: 1.7, z: 0.1, vh: [4.6, 4.25], yaw: 0.3, siapa: "karung meluncur" },
@@ -284,7 +284,7 @@ export function createLamaranWahanaAir() {
     { t0: 52.4, t1: 54.5, x: 0.2, hy: 1.4, z: 0.9, vh: [4.8, 4.45], yaw: 0.05, siapa: "splash kolam sorak" },
     { t0: 54.5, t1: 57.4, x: 2.7, hy: K, z: 2.5, vh: [2.6, 2.42], yaw: -0.4, siapa: "roy langkah tujuh kincir sepeda" },
     { t0: 57.4, t1: 59, x: 0.4, hy: 2.0, z: 0.8, vh: [5.0, 4.65], yaw: 0.1, siapa: "perahu diangkat kincir" },
-    { t0: 59, t1: 61.6, x: 2.9, hy: K, z: 2.6, vh: [2.55, 2.38], yaw: -0.35, siapa: "rania perahu naik mau coba" },
+    { t0: 59, t1: 61.6, x: 2.9, hy: K, z: 4.0, vh: [2.55, 2.38], yaw: -0.35, siapa: "rania perahu naik mau coba" },
     { t0: 61.6, t1: 63.5, x: -2.55, hy: 3.5, z: -0.7, vh: [4.2, 3.9], yaw: 0.4, siapa: "perahu di atas menara" },
     { t0: 63.5, t1: 66.2, x: -2.55, hy: 3.75, z: -0.7, vh: [3.1, 2.9], yaw: 0.45, siapa: "roy langkah delapan naik berdua" },
     { t0: 66.2, t1: 68, x: -0.8, hy: 1.7, z: 0.3, vh: [4.8, 4.45], yaw: 0.3, siapa: "perahu meluncur splash" },
@@ -353,8 +353,8 @@ export function createLamaranWahanaAir() {
 
     // ===== AKTOR per langkah =====
     // Sinta penonton bawa ember/handuk di kanan depan
-    if (t < 63.5) P0(sinta, 3.35, 3.0, -0.55, { mouth: t >= 50 ? "grin" : "smile", ekspresi: t >= 50 ? "tertawa" : undefined, l: [0.46, 0.18, 0.3], r: [-0.44, 0.05, 0.18], head: [0, -0.3 + Math.sin(t * 0.9) * 0.12, 0] }, t);
-    else cheer(sinta, 3.35, 3.0, -0.55, t, 1.5);
+    if (t < 63.5) P0(sinta, 4.75, 3.1, -0.55, { mouth: t >= 50 ? "grin" : "smile", ekspresi: t >= 50 ? "tertawa" : undefined, l: [0.46, 0.18, 0.3], r: [-0.44, 0.05, 0.18], head: [0, -0.3 + Math.sin(t * 0.9) * 0.12, 0] }, t);
+    else cheer(sinta, 4.75, 3.1, -0.55, t, 1.5);
 
     if (t < 5) { // langkah 1 ukur
       if (t < 2.2) gerakKe(roy, -3.4, 3.4, -1.55, 2.75, t, t, 2.2, { mouth: "grin", ekspresi: "sombong", l: [0.5, 0.25, 0.4] });
@@ -383,8 +383,8 @@ export function createLamaranWahanaAir() {
       P0(bimo, -3.6, 1.6, 0.65, { mouth: "grin", ekspresi: "tertawa" }, t);
     } else if (t < 32) { // langkah 4 kayuh pompa sepeda
       const pedalA = t * 3.4;
-      P0(roy, 2.55, 1.95, -0.55, {
-        p: [2.55, 0.42, 1.95], hipY: 0.62, lean: 0.16,
+      P0(roy, 3.4, 2.7, -0.55, {
+        p: [3.4, 0.42, 2.7], hipY: 0.62, lean: 0.16,
         mouth: "open", talk: 1, ekspresi: "tekad", alis: "marah", hidung: "kembang",
         lf: [0.2, 0.08 + Math.sin(pedalA) * 0.17, 0.3 + Math.cos(pedalA) * 0.2],
         rf: [-0.2, 0.08 - Math.sin(pedalA) * 0.17, 0.3 - Math.cos(pedalA) * 0.2],
@@ -395,14 +395,14 @@ export function createLamaranWahanaAir() {
       P0(bimo, -3.6, 1.6, 0.65, { mouth: "smile" }, t);
     } else if (t < 36.5) { // muncrat jemuran!
       talk(bimo, 3.9, -1.5, -0.3, t, { ekspresi: "kaget", alis: "kaget", l: [0.6, 0.8, 0.25], r: [-0.6, 0.8, 0.25], head: [-0.15, -0.2, 0] });
-      P0(roy, 2.55, 1.95, -0.55, { p: [2.55, 0.42, 1.95], hipY: 0.62, mouth: "o", ekspresi: "gugupBerkeringat", l: [0.48, 0.42, 0.48], r: [-0.48, 0.42, 0.48], lf: [0.2, 0.1, 0.42], rf: [-0.2, 0.1, 0.42] }, t);
+      P0(roy, 3.4, 2.7, -0.55, { p: [3.4, 0.42, 2.7], hipY: 0.62, mouth: "o", ekspresi: "gugupBerkeringat", l: [0.48, 0.42, 0.48], r: [-0.48, 0.42, 0.48], lf: [0.2, 0.1, 0.42], rf: [-0.2, 0.1, 0.42] }, t);
       P0(rania, 2.55, -1.15, -0.6, { mouth: "o", ekspresi: "kaget", head: [0, -0.4, 0] }, t);
     } else if (t < 41) { // langkah 5 belokkan selang
       talk(roy, -1.9, 1.9, 0.5, t, { ekspresi: "tekad", l: [0.62, 0.72, 0.35], r: [-0.42, 0.3, 0.4], head: [-0.12, 0.25, 0] });
-      P0(rania, 2.9, 2.6, -0.55, { mouth: "smile", alis: "curiga" }, t);
+      P0(rania, 2.9, 4.0, -0.55, { mouth: "smile", alis: "curiga" }, t);
       P0(bimo, -3.6, 1.6, 0.65, { mouth: "smile" }, t);
     } else if (t < 45.5) { // licin, roy kepleset aman
-      talk(rania, 2.9, 2.6, -0.55, t, { ekspresi: "kaget", alis: "kaget", l: [0.55, 0.65, 0.3] });
+      talk(rania, 2.9, 4.0, -0.55, t, { ekspresi: "kaget", alis: "kaget", l: [0.55, 0.65, 0.3] });
       if (t < 43.6) P0(roy, -0.95, 0.35, 0.9, { mouth: "o", ekspresi: "kaget", lean: 0.28, l: [0.66, 0.7, 0.2], r: [-0.66, 0.7, 0.2] }, t);
       else P0(roy, -0.35, 0.95, 0.7, { p: [-0.35, 0.18, 0.95], hipY: 0.45, rx: -0.35, mouth: "grin", ekspresi: "tertawa", lf: [0.18, 0.08, 0.55], rf: [-0.18, 0.08, 0.5], l: [0.6, 0.35, 0.25], r: [-0.6, 0.35, 0.25], head: [-0.18, 0.2, 0] }, t);
       P0(bimo, -3.6, 1.6, 0.65, { mouth: "grin", ekspresi: "tertawa" }, t);
@@ -411,15 +411,15 @@ export function createLamaranWahanaAir() {
         p: [-2.9, 2.31, -0.7], mouth: "open", talk: 1, ekspresi: "tekad",
         l: [0.55, 0.35, 0.42], r: [-0.45, 0.2, 0.4], head: [0.1, 0.3, 0],
       }, t);
-      P0(rania, 2.9, 2.6, -0.55, { mouth: "o", ekspresi: "kaget", head: [-0.15, -0.35, 0] }, t);
+      P0(rania, 2.9, 4.0, -0.55, { mouth: "o", ekspresi: "kaget", head: [-0.15, -0.35, 0] }, t);
       P0(bimo, -3.6, 1.6, 0.65, { mouth: "o", ekspresi: "kaget" }, t);
     } else if (t < 54.5) { // karung juara
       talk(bimo, -3.6, 1.6, 0.7, t, { ekspresi: "tertawa", l: [0.6, 0.8, 0.25], r: [-0.6, 0.8, 0.25] });
       P0(roy, -2.9, -0.7, 0.85, { p: [-2.9, 2.31, -0.7], mouth: "grin", ekspresi: "sombong", l: [0.6, 0.75, 0.2], r: [-0.6, 0.75, 0.2] }, t);
-      cheer(rania, 2.9, 2.6, -0.55, t, 0.8);
+      cheer(rania, 2.9, 4.0, -0.55, t, 0.8);
     } else if (t < 59) { // langkah 7 kincir pengangkat
       talk(roy, 2.7, 2.5, -0.55, t, { ekspresi: "tekad", l: [0.62, 0.68, 0.35], head: [-0.1, -0.25, 0] });
-      P0(rania, 2.9, 2.6, -0.55, { mouth: "o", ekspresi: "kaget", head: [-0.2, -0.4, 0] }, t);
+      P0(rania, 2.9, 4.0, -0.55, { mouth: "o", ekspresi: "kaget", head: [-0.2, -0.4, 0] }, t);
       // rania geser agar tidak tembus roy: posisi sebenarnya di bawah
       P0(rania, 1.55, 3.25, -0.35, { mouth: "o", ekspresi: "kaget", head: [-0.2, -0.4, 0] }, t);
       P0(bimo, -3.6, 1.6, 0.65, { mouth: "o", ekspresi: "kaget", head: [-0.18, 0.4, 0] }, t);
@@ -542,21 +542,21 @@ export function createLamaranWahanaAir() {
 
   // audit jarak aman adegan kunci (throw bila tembus)
   validasiJarakAmanAdegan("hook ukur halaman",
-    [{ nama: "roy", x: -1.55, z: 2.75 }, { nama: "rania", x: 3.55, z: -2.6 }, { nama: "bimo", x: -3.6, z: 1.6 }, { nama: "sinta", x: 3.35, z: 3.0 }],
+    [{ nama: "roy", x: -1.55, z: 2.75 }, { nama: "rania", x: 3.55, z: -2.6 }, { nama: "bimo", x: -3.6, z: 1.6 }, { nama: "sinta", x: 4.75, z: 3.1 }],
     [{ nama: "rumah", x: 0, z: -5.6, lebar: 13, dalam: 0.5 }, { nama: "jemuran", x: 3.9, z: -2.2, lebar: 3.1, dalam: 0.3 }],
     [{ a: "rania", b: "jemuran", alasan: "Rania di balik jemuran mengejek" }]);
   validasiJarakAmanAdegan("tambal kolam",
-    [{ nama: "roy", x: 1.75, z: 2.5 }, { nama: "rania", x: 3.55, z: -1.15 }, { nama: "bimo", x: -3.6, z: 1.6 }, { nama: "sinta", x: 3.35, z: 3.0 }],
+    [{ nama: "roy", x: 1.75, z: 2.5 }, { nama: "rania", x: 3.55, z: -1.15 }, { nama: "bimo", x: -3.6, z: 1.6 }, { nama: "sinta", x: 4.75, z: 3.1 }],
     [{ nama: "kolam karet", x: 0.2, z: 0.9, lebar: 4.3, dalam: 4.3 }, { nama: "jemuran", x: 3.9, z: -2.2, lebar: 3.1, dalam: 0.3 }],
     [{ a: "roy", b: "kolam karet", alasan: "Roy menambal dinding kolam dari luar, tangan di permukaan tambal" },
      { a: "rania", b: "jemuran", alasan: "Rania di depan jemuran" }]);
   validasiJarakAmanAdegan("kayuh pompa sepeda",
-    [{ nama: "roy", x: 2.55, z: 1.95 }, { nama: "rania", x: 3.55, z: -1.15 }, { nama: "bimo", x: -3.6, z: 1.6 }, { nama: "sinta", x: 3.35, z: 3.0 }],
-    [{ nama: "kolam karet", x: 0.2, z: 0.9, lebar: 4.3, dalam: 4.3 }, { nama: "kincir sepeda", x: 2.9, z: 1.6, lebar: 2.6, dalam: 1.4 }],
+    [{ nama: "roy", x: 3.4, z: 2.7 }, { nama: "rania", x: 3.55, z: -1.15 }, { nama: "bimo", x: -3.6, z: 1.6 }, { nama: "sinta", x: 4.75, z: 3.1 }],
+    [{ nama: "kolam karet", x: 0.2, z: 0.9, lebar: 4.3, dalam: 4.3 }, { nama: "kincir sepeda", x: 3.9, z: 2.2, lebar: 2.2, dalam: 1.6 }],
     [{ a: "roy", b: "kincir sepeda", alasan: "Roy duduk sadel mengayuh pedal, tangan di stang" },
      { a: "sinta", b: "kincir sepeda", alasan: "Sinta penonton di samping kincir" }]);
   validasiJarakAmanAdegan("perahu berdua meluncur",
-    [{ nama: "roy", x: -0.1, z: 0.75 }, { nama: "rania", x: 0.72, z: 1.28 }, { nama: "bimo", x: -3.6, z: 1.6 }, { nama: "sinta", x: 3.35, z: 3.0 }],
+    [{ nama: "roy", x: -0.1, z: 0.75 }, { nama: "rania", x: 0.72, z: 1.28 }, { nama: "bimo", x: -3.6, z: 1.6 }, { nama: "sinta", x: 4.75, z: 3.1 }],
     [{ nama: "kolam karet", x: 0.2, z: 0.9, lebar: 4.3, dalam: 4.3 }],
     [{ a: "roy", b: "rania", min: 0.8, alasan: "duduk berdua di bangku perahu terpisah, kepala tidak saling masuk" },
      { a: "roy", b: "kolam karet", alasan: "perahu mengapung di kolam" },
