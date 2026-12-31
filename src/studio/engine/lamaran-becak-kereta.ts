@@ -229,7 +229,7 @@ export function createLamaranBecakKereta() {
   const close = (t0: number, t1: number, p: readonly [number, number], yaw = 0.2): Shot =>
     ({ t0, t1, jenis: "close", x: p[0], hy: K, z: p[1], vh: [2.55, 2.35], yaw });
   const SHOTS: Shot[] = [
-    { t0: 0, t1: 2.2, jenis: "wide", x: -0.6, hy: 2.0, z: 6.0, vh: [6.6, 6.1], yaw: 0.05 },
+    { t0: 0, t1: 2.2, jenis: "wide", x: -1.3, hy: 2.0, z: 6.0, vh: [7.8, 7.2], yaw: 0.05 },
     close(2.2, 5, POS.roy, 0.3),
     close(5, 7.8, POS.bimo, -0.35),
     { t0: 7.8, t1: 9.5, jenis: "wide", x: 0, hy: 1.8, z: 4.7, vh: [8.2, 7.6], yaw: 0.1 },

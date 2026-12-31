@@ -70,7 +70,7 @@ export function makeLokomotifBecak() {
     box(1.3, 0.72, 0.14, mat("#7a4a34", 0.75), 0, 1.38, -1.02, parent); // sandaran
     // kanopi becak di atas bangku
     const kanopi = mesh(new THREE.CylinderGeometry(0.85, 0.85, 1.44, 18, 1, true, 0, Math.PI),
-      new THREE.MeshStandardMaterial({ color: trim, roughness: 0.7, side: THREE.DoubleSide }), 0, 1.78, -0.62, parent);
+      new THREE.MeshStandardMaterial({ color: trim, roughness: 0.7, side: THREE.DoubleSide }), 0, 2.35, -0.62, parent);
     kanopi.rotation.z = Math.PI / 2; kanopi.rotation.y = Math.PI / 2;
     [-0.68, 0.68].forEach((x) => cyl(0.035, 0.035, 1.05, mat("#6a6a72", 0.45), x, 1.35, -0.18, parent, 8));
     sph(0.17, mat("#ffe9a8", 0.3, "#ffdf8a", 0.7), 0, 1.18, 1.12, parent, 14); // lampu depan lembut
@@ -111,8 +111,8 @@ export function makeGerbong(warna: string, aksen: string) {
     box(1.3, 0.6, 0.12, mat(aksen, 0.7), 0, 1.3, z - 0.34, g);   // sandaran
   });
   [-0.72, 0.72].forEach((x) => [-0.95, 0.95].forEach((z) =>
-    cyl(0.04, 0.04, 1.15, mat("#6a6a72", 0.45), x, 1.45, z, g, 8)));
-  const atap = box(1.66, 0.1, 2.3, mat(aksen, 0.65), 0, 2.08, 0, g);
+    cyl(0.04, 0.04, 1.85, mat("#6a6a72", 0.45), x, 1.8, z, g, 8)));
+  const atap = box(1.66, 0.1, 2.3, mat(aksen, 0.65), 0, 2.78, 0, g);
   atap.rotation.x = 0.03;
   const wheels: THREE.Mesh[] = [];
   [-0.62, 0.62].forEach((x) => [-0.72, 0.72].forEach((z) => {
