@@ -512,7 +512,7 @@ export function createLamaranBecakKereta() {
   validasiJarakAmanAdegan("penumpang duduk gerbong",
     [{ nama: "roy", x: 0, z: 4.7 }, { nama: "rania", x: -2.35, z: 4.45 }, { nama: "bimo", x: -4.55, z: 3.85 }, { nama: "sinta", x: -6.45, z: 2.95 }]);
   validasiTanganKontak("tangan roy lonceng lokomotif", [0.72, 1.62, 5.05], [0.52, 1.62, 5.05], 0.2);
-  validasiTanganKontak("tangan rania pegangan gerbong", [-1.7, 1.3, 4.9], [-1.75, 1.25, 4.85], 0.22);
+  validasiTanganKontak("tangan rania pegangan gerbong", [-1.53, 1.25, 4.85], [-1.75, 1.25, 4.85], 0.22);
 
   update(0);
   return { scene, camera, duration: 88, update, overlay, lines: BK_LINES };
