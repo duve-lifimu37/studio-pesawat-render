@@ -132,7 +132,7 @@ export function createLamaranBusSenja() {
     const atapH = box(4.2, 0.16, 1.9, mat("#3a9a8a", 0.7), 0, 3.2, 0.2, h); atapH.rotation.x = 0.1;
     box(3.6, 0.14, 0.6, mat("#8a6242", 0.8), 0, 0.62, -0.2, h);
     // pohon HANYA jauh di sisi, bebas halangan kamera
-    [[-11, -8, 1.2], [11, -8, 1.15], [-12.5, 2, 1.0], [12.5, 2, 1.05]].forEach(([x, z, s], i) => {
+    [[-11, -8, 1.2], [11, -8, 1.15], [-16.5, 2, 1.0], [16.5, 2, 1.05]].forEach(([x, z, s], i) => {
       const p = bubbleTree(s, i * 5 + 3); p.position.set(x, 0, z); luar.add(p);
     });
     [[-4.6, -4.2], [4.8, -4.4], [-6.5, 5.5], [6.5, 5.5]].forEach(([x, z], i) =>
@@ -665,8 +665,8 @@ export function createLamaranBusSenja() {
     const penghalang: PenghalangKamera[] = [
       { nama: "pohon barat laut", x: -11, z: -8, radius: 1.7, tinggi: 4.4 },
       { nama: "pohon timur laut", x: 11, z: -8, radius: 1.7, tinggi: 4.4 },
-      { nama: "pohon barat", x: -12.5, z: 2, radius: 1.6, tinggi: 4.0 },
-      { nama: "pohon timur", x: 12.5, z: 2, radius: 1.6, tinggi: 4.1 },
+      { nama: "pohon barat", x: -16.5, z: 2, radius: 1.6, tinggi: 4.0 },
+      { nama: "pohon timur", x: 16.5, z: 2, radius: 1.6, tinggi: 4.1 },
       { nama: "gedung sekolah", x: 0, z: -11, radius: 3.2, tinggi: 6.8 },
       { nama: "halte", x: -5.6, z: -2.6, radius: 1.6, tinggi: 3.3 },
     ];
