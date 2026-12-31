@@ -657,8 +657,8 @@ export function createLamaranBusSenja() {
     [{ nama: "roy", x: -1.05, z: -0.35 }, { nama: "ibu", x: 0.85, z: -0.35 }]);
   validasiJarakAmanAdegan("bangku taman sunset",
     [{ nama: "roy", x: -0.72, z: 0 }, { nama: "senja", x: 0.72, z: 0 }]);
-  validasiTanganKontak("tangan pegangan Roy Senja", [0, 1.05, -0.3], [0.12, 1.05, -0.3], 0.14);
-  validasiTanganKontak("tangan Ibu mengelus bahu Roy", [-0.32, 1.72, -0.2], [-0.45, 1.72, -0.2], 0.16);
+  validasiTanganKontak("tangan pegangan Roy Senja", [0, 1.05, -0.3], [0.13, 1.05, -0.3], 0.13);
+  validasiTanganKontak("tangan Ibu mengelus bahu Roy", [-0.32, 1.72, -0.2], [-0.48, 1.72, -0.2], 0.16);
 
   // audit kamera bebas halangan: drone sunset + bus berjalan
   {
