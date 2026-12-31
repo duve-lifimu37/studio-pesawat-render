@@ -282,9 +282,9 @@ export function createLamaranWahanaAir() {
     { t0: 48.2, t1: 50, x: -1.3, hy: 1.7, z: 0.1, vh: [4.6, 4.25], yaw: 0.3, siapa: "karung meluncur" },
     { t0: 50, t1: 52.4, x: -3.6, hy: K, z: 1.6, vh: [2.55, 2.38], yaw: 0.4, siapa: "bimo karung juara" },
     { t0: 52.4, t1: 54.5, x: 0.2, hy: 1.4, z: 0.9, vh: [4.8, 4.45], yaw: 0.05, siapa: "splash kolam sorak" },
-    { t0: 54.5, t1: 57.4, x: 2.7, hy: K, z: 2.5, vh: [2.6, 2.42], yaw: 0.4, siapa: "roy langkah tujuh kincir sepeda" },
+    { t0: 54.5, t1: 57.4, x: 2.2, hy: K, z: 3.7, vh: [2.6, 2.42], yaw: -0.2, siapa: "roy langkah tujuh kincir sepeda" },
     { t0: 57.4, t1: 59, x: 0.4, hy: 2.0, z: 0.8, vh: [5.0, 4.65], yaw: 0.1, siapa: "perahu diangkat kincir" },
-    { t0: 59, t1: 61.6, x: 2.9, hy: K, z: 4.0, vh: [2.55, 2.38], yaw: -0.35, siapa: "rania perahu naik mau coba" },
+    { t0: 59, t1: 61.6, x: 1.55, hy: K, z: 3.25, vh: [2.55, 2.38], yaw: -0.2, siapa: "rania perahu naik mau coba" },
     { t0: 61.6, t1: 63.5, x: -2.55, hy: 3.5, z: -0.7, vh: [4.2, 3.9], yaw: 0.4, siapa: "perahu di atas menara" },
     { t0: 63.5, t1: 66.2, x: -2.55, hy: 4.05, z: -0.7, vh: [3.5, 3.3], yaw: 0.45, siapa: "roy langkah delapan naik berdua" },
     { t0: 66.2, t1: 68, x: -0.8, hy: 1.7, z: 0.3, vh: [4.8, 4.45], yaw: 0.3, siapa: "perahu meluncur splash" },
@@ -379,7 +379,7 @@ export function createLamaranWahanaAir() {
       P0(bimo, -3.6, 1.6, 0.65, { mouth: "smile" }, t);
     } else if (t < 27.5) { // rania pompa sepeda?
       talk(rania, 3.55, -1.15, -0.45, t, { ekspresi: "kaget", alis: "curiga", head: [0.08, -0.3, 0.12] });
-      P0(roy, 2.55, 2.5, -0.5, { mouth: "grin", ekspresi: "sombong", l: [0.55, 0.55, 0.3] }, t);
+      P0(roy, 2.1, 3.6, -0.5, { mouth: "grin", ekspresi: "sombong", l: [0.55, 0.55, 0.3] }, t);
       P0(bimo, -3.6, 1.6, 0.65, { mouth: "grin", ekspresi: "tertawa" }, t);
     } else if (t < 32) { // langkah 4 kayuh pompa sepeda
       const pedalA = t * 3.4;
@@ -418,7 +418,7 @@ export function createLamaranWahanaAir() {
       P0(roy, -2.9, -0.7, 0.85, { p: [-2.9, 2.31, -0.7], mouth: "grin", ekspresi: "sombong", l: [0.6, 0.75, 0.2], r: [-0.6, 0.75, 0.2] }, t);
       cheer(rania, 2.9, 4.0, -0.55, t, 0.8);
     } else if (t < 59) { // langkah 7 kincir pengangkat
-      talk(roy, 2.7, 2.5, -0.55, t, { ekspresi: "tekad", l: [0.62, 0.68, 0.35], head: [-0.1, -0.25, 0] });
+      talk(roy, 2.2, 3.7, -0.35, t, { ekspresi: "tekad", l: [0.62, 0.68, 0.35], head: [-0.1, -0.25, 0] });
       P0(rania, 2.9, 4.0, -0.55, { mouth: "o", ekspresi: "kaget", head: [-0.2, -0.4, 0] }, t);
       // rania geser agar tidak tembus roy: posisi sebenarnya di bawah
       P0(rania, 1.55, 3.25, -0.35, { mouth: "o", ekspresi: "kaget", head: [-0.2, -0.4, 0] }, t);
