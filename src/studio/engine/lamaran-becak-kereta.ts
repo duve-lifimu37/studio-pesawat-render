@@ -102,7 +102,7 @@ export function createLamaranBecakKereta() {
     box(2.0, 0.18, 2.0, mat("#2e9e8f", 0.7), 0, 2.42, 0, pos);
     box(1.2, 0.9, 0.1, mat("#9ec8e8", 0.3), 0, 1.5, 0.88, pos);
     // taman tengah + pohon + lampu
-    [[-4.2, -2.6, 1.5], [4.4, -2.8, 1.65], [0.2, -3.4, 1.35], [-6.8, 2.8, 1.45], [7.0, 2.6, 1.55], [-3.4, 8.6, 1.3], [8.6, 7.8, 1.4]].forEach(([x, z, s], i) => {
+    [[-5.2, -3.2, 1.1], [5.4, -3.4, 1.15], [0.2, -4.2, 1.0], [-8.2, 1.8, 1.1], [8.4, 1.6, 1.15]].forEach(([x, z, s], i) => {
       const p = bubbleTree(s, i * 3 + 7); p.position.set(x, 0, z); scene.add(p);
     });
     sph(0.55, mat("#f2a7c3", 0.8), -1.8, 0.35, -1.2, scene, 12);
@@ -229,7 +229,7 @@ export function createLamaranBecakKereta() {
   const close = (t0: number, t1: number, p: readonly [number, number], yaw = 0.2): Shot =>
     ({ t0, t1, jenis: "close", x: p[0], hy: K, z: p[1], vh: [2.55, 2.35], yaw });
   const SHOTS: Shot[] = [
-    { t0: 0, t1: 2.2, jenis: "wide", x: -1, hy: 2.0, z: 5.6, vh: [7.6, 7.0], yaw: 0.12 },
+    { t0: 0, t1: 2.2, jenis: "wide", x: -0.6, hy: 2.0, z: 6.0, vh: [6.6, 6.1], yaw: 0.05 },
     close(2.2, 5, POS.roy, 0.3),
     close(5, 7.8, POS.bimo, -0.35),
     { t0: 7.8, t1: 9.5, jenis: "wide", x: 0, hy: 1.8, z: 4.7, vh: [8.2, 7.6], yaw: 0.1 },
@@ -400,13 +400,13 @@ export function createLamaranBecakKereta() {
     if (shot.jenis === "drone") {
       // DRONE dari atas: rel tumbuh / kereta keliling komplek
       lookT = t < 40 ? new THREE.Vector3(0, 0.4, CZ) : trainP.clone();
-      posT = new THREE.Vector3(lookT.x + 6.5 - ease * 1.5, 15.5 - ease * 2.5, lookT.z + 11.5 - ease * 2);
+      posT = new THREE.Vector3(lookT.x + 5.0 - ease * 1.0, 17.5 - ease * 2.0, lookT.z + 9.5 - ease * 1.5);
     } else if (shot.jenis === "objek") {
       // OBJEK BERISI dari atas memutar: ember tiket + gerbong
-      const target = new THREE.Vector3(2.2, 0.9, 5.9);
+      const target = new THREE.Vector3(3.3, 0.85, 6.35);
       const ang = 0.5 + ease * 1.7; // orbit pelan mengelilingi objek
       lookT = target;
-      posT = new THREE.Vector3(target.x + Math.sin(ang) * 4.6, 5.2 - ease * 0.7, target.z + Math.cos(ang) * 4.6);
+      posT = new THREE.Vector3(target.x + Math.sin(ang) * 3.1, 4.1 - ease * 0.5, target.z + Math.cos(ang) * 3.1);
     } else if (shot.jenis === "depan" || shot.jenis === "samping" || shot.jenis === "belakang") {
       // TRANSPORTASI: depan -> samping -> belakang mengikuti
       const ry = trackRy(aLoco);
