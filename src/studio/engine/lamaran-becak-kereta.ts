@@ -18,7 +18,7 @@ import { Character, type Pose } from "./lamaran-character";
 import { pilihCastAntiKembar } from "./karakter200";
 import { applyMotifBaju } from "./motif-baju";
 import { bubbleTree } from "./motor-rumah";
-import { validasiJarakAmanAdegan, validasiTanganKontak } from "./jarak-aman";
+import { validasiJalurKameraBebasHalangan, validasiJarakAmanAdegan, validasiKoridorJalurBebasPenghalang, validasiTanganKontak, type PenghalangKamera, type SampelKamera } from "./jarak-aman";
 import { makeEmberTiket, makeGerbong, makeLokomotifBecak, makeRelMelingkar, makeStasiunMini, skalaPopIn } from "./becak-kereta-tutorial";
 import { makeKarungUji, makeMeteran } from "./wahana-air-tutorial";
 
@@ -95,22 +95,29 @@ export function createLamaranBecakKereta() {
     rumahAt(-11.8, 5.5, Math.PI / 3, "#f6e8ee", "#a86a7a");
     rumahAt(11.8, 5.5, -Math.PI / 3, "#e2ecf6", "#5c7a9a");
     // gerbang komplek + pos satpam (belakang)
-    [-1.9, 1.9].forEach((x) => { box(0.55, 3.0, 0.55, mat("#f2e2c4", 0.85), x, 1.5, -7.6, scene); sph(0.24, mat("#ffe9a8", 0.35), x, 3.25, -7.6, scene, 12); });
-    box(4.4, 0.4, 0.5, mat("#57b2a8", 0.7), 0, 3.05, -7.6, scene);
-    const pos = new THREE.Group(); pos.position.set(3.4, 0, -7.4); scene.add(pos);
+    [-1.9, 1.9].forEach((x) => { box(0.55, 3.0, 0.55, mat("#f2e2c4", 0.85), x, 1.5, -8.8, scene); sph(0.24, mat("#ffe9a8", 0.35), x, 3.25, -8.8, scene, 12); });
+    box(4.4, 0.4, 0.5, mat("#57b2a8", 0.7), 0, 3.05, -8.8, scene);
+    const pos = new THREE.Group(); pos.position.set(3.6, 0, -8.6); scene.add(pos);
     box(1.7, 2.3, 1.7, mat("#fdf6ec", 0.85), 0, 1.15, 0, pos);
     box(2.0, 0.18, 2.0, mat("#2e9e8f", 0.7), 0, 2.42, 0, pos);
     box(1.2, 0.9, 0.1, mat("#9ec8e8", 0.3), 0, 1.5, 0.88, pos);
-    // taman tengah + pohon + lampu
-    [[-5.2, -3.2, 1.1], [5.4, -3.4, 1.15], [0.2, -4.2, 1.0], [-8.2, 1.8, 1.1], [8.4, 1.6, 1.15]].forEach(([x, z, s], i) => {
+    // KAMERA BEBAS HALANGAN (nine 2026-12-31): pohon tinggi
+    // HANYA latar jauh di belakang rumah utara, jauh keluar
+    // koridor rel + jalur kamera. Taman tengah lingkaran rel
+    // hanya semak/bunga/bangku RENDAH di bawah garis pandang,
+    // supaya tidak ada pohon menutup kereta berjalan direkam.
+    [[-13.5, -12.5, 1.15], [-6.0, -13.0, 1.0], [6.0, -13.0, 1.05], [13.5, -12.5, 1.15]].forEach(([x, z, s], i) => {
       const p = bubbleTree(s, i * 3 + 7); p.position.set(x, 0, z); scene.add(p);
+    });
+    [[-3.6, -2.4], [3.8, -2.6], [-1.2, 1.8], [2.2, 1.4]].forEach(([x, z], i) => {
+      sph(0.42, mat(i % 2 ? "#7ac74f" : "#57b25e", 0.9), x, 0.32, z, scene, 12);
     });
     sph(0.55, mat("#f2a7c3", 0.8), -1.8, 0.35, -1.2, scene, 12);
     sph(0.45, mat("#a8d8a8", 0.8), 2.0, 0.3, -0.6, scene, 12);
     box(1.8, 0.12, 0.55, mat("#8a6242", 0.8), 0, 0.45, -2.2, scene);
   }
   // jemuran tetangga kanan depan
-  const jemuran = new THREE.Group(); jemuran.position.set(7.0, 0, 6.2); jemuran.rotation.y = -0.35; scene.add(jemuran);
+  const jemuran = new THREE.Group(); jemuran.position.set(-11.4, 0, 6.6); jemuran.rotation.y = 0.5; // jauh keluar koridor rel + jalur kamera (bebas halangan) scene.add(jemuran);
   const bajuJemur: THREE.Mesh[] = [];
   {
     cyl(0.045, 0.05, 2.5, mat("#8a94a4", 0.5), -1.5, 1.25, 0, jemuran, 10);
@@ -126,7 +133,7 @@ export function createLamaranBecakKereta() {
   const loco = makeLokomotifBecak(); scene.add(loco.group);
   const gerbong = [makeGerbong("#e86a92", "#f6c453"), makeGerbong("#3a9ad8", "#a8dcf5"), makeGerbong("#57b25e", "#f2e2a8")];
   gerbong.forEach((g) => scene.add(g.group));
-  const stasiun = makeStasiunMini(); stasiun.position.set(-0.6, 0, 6.35); scene.add(stasiun);
+  const stasiun = makeStasiunMini(); stasiun.position.set(-7.6, 0, 6.9); stasiun.rotation.y = 0.35; scene.add(stasiun); // sudut barat daya, keluar jalur kamera->kereta
   const ember = makeEmberTiket(); ember.position.set(3.3, 0.32, 6.35); scene.add(ember);
   const karung = makeKarungUji(); scene.add(karung);
   const meteran = makeMeteran(3.6); meteran.position.set(-3.2, 0.03, 7.6); meteran.rotation.y = -0.2; scene.add(meteran);
@@ -254,7 +261,7 @@ export function createLamaranBecakKereta() {
     { t0: 48.2, t1: 49.1, jenis: "samping" },
     { t0: 49.1, t1: 50, jenis: "belakang" },
     close(50, 52.6, POS.bimo, -0.35),
-    { t0: 52.6, t1: 54.5, jenis: "wide", x: 4.8, hy: 1.8, z: 2.4, vh: [8.4, 7.9], yaw: 0.5 },
+    { t0: 52.6, t1: 54.5, jenis: "wide", x: 4.8, hy: 1.8, z: 2.4, vh: [8.4, 7.9], yaw: -0.15 }, // kamera selatan bersih, rumah timur daya tidak menutup kereta
     close(54.5, 57.2, POS.roy, 0.3),
     { t0: 57.2, t1: 59, jenis: "wide", x: -0.6, hy: 2.0, z: 5.6, vh: [9.0, 8.4], yaw: 0.05 },
     close(59, 61.6, POS.rania, -0.25),
@@ -400,7 +407,7 @@ export function createLamaranBecakKereta() {
     if (shot.jenis === "drone") {
       // DRONE dari atas: rel tumbuh / kereta keliling komplek
       lookT = t < 40 ? new THREE.Vector3(0, 0.4, CZ) : trainP.clone();
-      posT = new THREE.Vector3(lookT.x + 5.0 - ease * 1.0, 17.5 - ease * 2.0, lookT.z + 9.5 - ease * 1.5);
+      posT = new THREE.Vector3(lookT.x + 3.6 - ease * 0.8, 17.5 - ease * 2.0, lookT.z + 7.0 - ease * 1.2);
     } else if (shot.jenis === "objek") {
       // OBJEK BERISI dari atas memutar: ember tiket + gerbong
       const target = new THREE.Vector3(3.3, 0.85, 6.35);
@@ -413,10 +420,10 @@ export function createLamaranBecakKereta() {
       const fwd = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
       const side = new THREE.Vector3(fwd.z, 0, -fwd.x);
       lookT = trainP.clone();
-      if (shot.jenis === "depan") posT = trainP.clone().addScaledVector(fwd, 7.5).addScaledVector(side, 2.2); 
-      else if (shot.jenis === "samping") posT = trainP.clone().addScaledVector(side, 8.5);
-      else posT = trainP.clone().addScaledVector(fwd, -8).addScaledVector(side, 2.4);
-      posT.y = 3.1;
+      if (shot.jenis === "depan") posT = trainP.clone().addScaledVector(fwd, 6.0).addScaledVector(side, 1.7);
+      else if (shot.jenis === "samping") posT = trainP.clone().addScaledVector(side, 6.2);
+      else posT = trainP.clone().addScaledVector(fwd, -6.0).addScaledVector(side, 1.7);
+      posT.y = 3.4;
     } else {
       const vh = lerp(shot.vh![0], shot.vh![1], ease);
       lookT = new THREE.Vector3(shot.x!, shot.hy! - 0.18 * vh, shot.z!);
@@ -500,10 +507,10 @@ export function createLamaranBecakKereta() {
   validasiJarakAmanAdegan("hook ukur gang",
     [{ nama: "roy", x: POS.roy[0], z: POS.roy[1] }, { nama: "rania", x: POS.rania[0], z: POS.rania[1] },
      { nama: "bimo", x: POS.bimo[0], z: POS.bimo[1] }, { nama: "sinta", x: POS.sinta[0], z: POS.sinta[1] }],
-    [{ nama: "lokomotif becak", x: 0, z: 4.7, lebar: 2.6, dalam: 1.7 }, { nama: "jemuran", x: 7.0, z: 6.2, lebar: 3.1, dalam: 0.4 }]);
+    [{ nama: "lokomotif becak", x: 0, z: 4.7, lebar: 2.6, dalam: 1.7 }, { nama: "jemuran", x: -11.4, z: 6.6, lebar: 3.1, dalam: 0.4 }]);
   validasiJarakAmanAdegan("antre tiket peron",
     [{ nama: "rania", x: 2.5, z: 7.7 }, { nama: "sinta", x: 3.9, z: 7.55 }, { nama: "bimo", x: 5.3, z: 7.4 }, { nama: "roy", x: POS.roy[0], z: POS.roy[1] }],
-    [{ nama: "stasiun mini", x: -0.6, z: 6.35, lebar: 7.8, dalam: 1.9 }, { nama: "ember tiket", x: 3.3, z: 6.35, lebar: 0.9, dalam: 0.9 }],
+    [{ nama: "stasiun mini", x: -7.6, z: 6.9, lebar: 7.8, dalam: 1.9 }, { nama: "ember tiket", x: 3.3, z: 6.35, lebar: 0.9, dalam: 0.9 }],
     [{ a: "rania", b: "stasiun mini", alasan: "antre di peron depan stasiun" },
      { a: "sinta", b: "stasiun mini", alasan: "antre di peron" },
      { a: "bimo", b: "stasiun mini", alasan: "antre di peron" },
@@ -513,6 +520,80 @@ export function createLamaranBecakKereta() {
     [{ nama: "roy", x: 0, z: 4.7 }, { nama: "rania", x: -2.35, z: 4.45 }, { nama: "bimo", x: -4.55, z: 3.85 }, { nama: "sinta", x: -6.45, z: 2.95 }]);
   validasiTanganKontak("tangan roy lonceng lokomotif", [0.72, 1.62, 5.05], [0.52, 1.62, 5.05], 0.2);
   validasiTanganKontak("tangan rania pegangan gerbong", [-1.53, 1.25, 4.85], [-1.75, 1.25, 4.85], 0.22);
+
+  // ===== AUDIT KAMERA BEBAS HALANGAN (nine 2026-12-31) =====
+  // Dilarang pohon/barang apa pun menghalangi kereta berjalan
+  // direkam. Sampel semua shot drone/depan/samping/belakang/
+  // wide rel: segmen kamera->kereta tidak boleh melewati
+  // pohon, jemuran, rumah, pilar gerbang, pos satpam, stasiun.
+  {
+    const penghalang: PenghalangKamera[] = [
+      { nama: "pohon latar barat laut", x: -13.5, z: -12.5, radius: 1.7, tinggi: 4.4 },
+      { nama: "pohon latar utara kiri", x: -6.0, z: -13.0, radius: 1.5, tinggi: 4.0 },
+      { nama: "pohon latar utara kanan", x: 6.0, z: -13.0, radius: 1.6, tinggi: 4.1 },
+      { nama: "pohon latar timur laut", x: 13.5, z: -12.5, radius: 1.7, tinggi: 4.4 },
+      { nama: "jemuran tetangga", x: -11.4, z: 6.6, radius: 1.7, tinggi: 2.6 },
+      { nama: "rumah utara 1", x: -8.5, z: -9.5, radius: 2.6, tinggi: 3.9 },
+      { nama: "rumah utara 2", x: -2.8, z: -10.2, radius: 2.6, tinggi: 3.9 },
+      { nama: "rumah utara 3", x: 3.0, z: -10.2, radius: 2.6, tinggi: 3.9 },
+      { nama: "rumah utara 4", x: 8.8, z: -9.4, radius: 2.6, tinggi: 3.9 },
+      { nama: "rumah barat", x: -12.6, z: -2.5, radius: 2.6, tinggi: 3.9 },
+      { nama: "rumah timur", x: 12.6, z: -2.5, radius: 2.6, tinggi: 3.9 },
+      { nama: "rumah barat daya", x: -11.8, z: 5.5, radius: 2.6, tinggi: 3.9 },
+      { nama: "rumah timur daya", x: 11.8, z: 5.5, radius: 2.6, tinggi: 3.9 },
+      { nama: "pilar gerbang kiri", x: -1.9, z: -8.8, radius: 0.45, tinggi: 3.4 },
+      { nama: "pilar gerbang kanan", x: 1.9, z: -8.8, radius: 0.45, tinggi: 3.4 },
+      { nama: "pos satpam", x: 3.6, z: -8.6, radius: 1.3, tinggi: 2.6 },
+      { nama: "stasiun mini", x: -7.6, z: 6.9, radius: 1.6, tinggi: 3.1 },
+    ];
+    const titikRel = Array.from({ length: 72 }, (_, i) => {
+      const q = trackPos((i / 72) * Math.PI * 2);
+      return { x: q.x, z: q.z };
+    });
+    validasiKoridorJalurBebasPenghalang("koridor rel becak kereta", titikRel,
+      penghalang.filter((h) => !h.nama.startsWith("rumah") && h.nama !== "stasiun mini"), 2.0);
+    const sampel: SampelKamera[] = [];
+    for (const shot of SHOTS) {
+      if (!["drone", "depan", "samping", "belakang", "wide"].includes(shot.jenis)) continue;
+      for (let t = shot.t0; t < shot.t1; t += 0.25) {
+        const su = clamp((t - shot.t0) / Math.max(0.01, shot.t1 - shot.t0));
+        const ease = su * su * (3 - 2 * su);
+        const aL = sudutKereta(t);
+        const trainP = trackPos(aL); trainP.y = 1.5;
+        let lookT: THREE.Vector3, posT: THREE.Vector3;
+        if (shot.jenis === "drone") {
+          lookT = t < 40 ? new THREE.Vector3(0, 0.4, CZ) : trainP.clone();
+          posT = new THREE.Vector3(lookT.x + 3.6 - ease * 0.8, 17.5 - ease * 2.0, lookT.z + 7.0 - ease * 1.2);
+        } else if (shot.jenis === "wide") {
+          const vh = lerp(shot.vh![0], shot.vh![1], ease);
+          lookT = new THREE.Vector3(shot.x!, shot.hy! - 0.18 * vh, shot.z!);
+          const jarak = vh / (2 * Math.tan((23 / 2) * Math.PI / 180));
+          posT = new THREE.Vector3(
+            lookT.x + Math.sin(shot.yaw!) * jarak,
+            lookT.y + 0.1 + (vh > 6 ? (vh - 6) * 1.35 : 0),
+            lookT.z + Math.cos(shot.yaw!) * jarak,
+          );
+          // target wide = kereta di stasiun/rel, bukan titik tengah shot
+          lookT = trainP.clone();
+        } else {
+          const ry = trackRy(aL);
+          const fwd = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
+          const side = new THREE.Vector3(fwd.z, 0, -fwd.x);
+          lookT = trainP.clone();
+          if (shot.jenis === "depan") posT = trainP.clone().addScaledVector(fwd, 6.0).addScaledVector(side, 1.7);
+          else if (shot.jenis === "samping") posT = trainP.clone().addScaledVector(side, 6.2);
+          else posT = trainP.clone().addScaledVector(fwd, -6.0).addScaledVector(side, 1.7);
+          posT.y = 3.4;
+        }
+        sampel.push({
+          t, shot: shot.jenis,
+          kamera: [posT.x, posT.y, posT.z],
+          target: [lookT.x, lookT.y, lookT.z],
+        });
+      }
+    }
+    validasiJalurKameraBebasHalangan("kamera kereta becak mini", sampel, penghalang);
+  }
 
   update(0);
   return { scene, camera, duration: 88, update, overlay, lines: BK_LINES };

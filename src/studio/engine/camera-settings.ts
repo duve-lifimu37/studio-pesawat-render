@@ -187,3 +187,27 @@ export const PRESET_KAMERA_DRONE = {
   kapan: "meluncur seluncuran tinggi, splash kolam besar, wahana/bangunan besar dibuka, keramaian dari atas singkat",
   larangan: "jangan drone untuk dialog (wajah harus besar utuh zoom berani), jangan terlalu lama jauh, jangan silau",
 } as const;
+/** Preset kamera BEBAS HALANGAN (mengikat, nine 2026-12-31
+ * 21:07:57 CST: "perbaiki bug kamera dilarang ada barang
+ * apapun menghalangi jika sedang ambil gambar film seperti
+ * tadi banyak pohon menghalangi kereta berjalan di rekam").
+ * Berlaku SEMUA shot, terutama kendaraan berjalan (depan ->
+ * samping -> belakang + drone): segmen kamera -> subjek
+ * tidak boleh melewati pohon, jemuran, rumah, pilar gerbang,
+ * pos satpam, stasiun, pagar, lampu, atau properti latar
+ * tinggi apa pun. Pohon/properti latar dipindah keluar
+ * koridor jalur kendaraan DAN keluar jalur kamera; taman
+ * tengah lingkaran rel hanya semak rendah di bawah garis
+ * pandang. Wajib validasiJalurKameraBebasHalangan() +
+ * validasiKoridorJalurBebasPenghalang() (jarak-aman.ts)
+ * sebelum render (throw = render ditolak) dan cek frame
+ * kendaraan berjalan sesudah render: tidak ada pohon/barang
+ * menutup subjek, ada yang menutup = perbaiki + render ulang. */
+export const PRESET_KAMERA_BEBAS_HALANGAN = {
+  nama: "kameraBebasHalangan",
+  aturan: "dilarang ada barang apa pun menghalangi saat ambil gambar film; pohon/jemuran/rumah/pilar/pos/stasiun/properti latar tidak boleh berada di antara kamera dan subjek (kereta berjalan, pembicara, objek berisi)",
+  koridor: "penghalang tinggi wajib di luar koridor jalur kendaraan (jarak ke rel/jalan >= 2,4 m + radius penghalang) dan di luar segmen kamera->target semua shot dengan celah 0,35 m",
+  taman: "tengah lingkaran rel/jalan hanya semak/bunga/bangku rendah di bawah garis pandang kamera; pohon tinggi hanya latar jauh di belakang rumah, bukan di sisi rel",
+  kameraKendaraan: "depan/samping/belakang/drone: kamera di sisi dalam lingkaran yang bersih, jarak cukup dekat supaya kamera tidak masuk rumah/pohon, subjek selalu utuh tidak tertutup foreground",
+  validasi: "validasiJalurKameraBebasHalangan + validasiKoridorJalurBebasPenghalang di jarak-aman.ts sebelum render, throw = render ditolak; cek frame kendaraan berjalan sesudah render sebelum kirim",
+} as const;

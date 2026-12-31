@@ -284,3 +284,99 @@ export function validasiJalurMeluncur(
   }
   return [`${nama}: lulus jalur meluncur anti-tembus (${sampel.length} sampel)`];
 }
+
+/** Penghalang kamera: silinder tegak (pohon, jemuran, pilar,
+ * rumah, pos, stasiun) dengan radius + tinggi. */
+export interface PenghalangKamera {
+  nama: string;
+  x: number;
+  z: number;
+  radius: number;
+  tinggi: number;
+}
+
+export interface SampelKamera {
+  t: number;
+  shot: string;
+  kamera: [number, number, number];
+  target: [number, number, number];
+}
+
+/**
+ * Validasi jalur kamera BEBAS HALANGAN (mengikat, nine
+ * 2026-12-31 21:07:57 CST: "perbaiki bug kamera dilarang ada
+ * barang apapun menghalangi jika sedang ambil gambar film
+ * seperti tadi banyak pohon menghalangi kereta berjalan di
+ * rekam"). Untuk tiap sampel shot, segmen kamera -> target
+ * (kereta/pembicara/objek) TIDAK boleh melewati silinder
+ * penghalang (pohon, jemuran, rumah, pilar gerbang, pos,
+ * stasiun, properti latar tinggi) di bawah tinggi penghalang,
+ * dengan celah aman 0,35 m di luar radius. Penghalang yang
+ * memang target shot itu sendiri dinyatakan di `abaikan`
+ * (mis. ember tiket pada shot objek berisi). THROW = render
+ * ditolak, pindahkan penghalang keluar jalur kamera/jalur
+ * kendaraan atau geser kamera, lalu render ulang.
+ */
+export function validasiJalurKameraBebasHalangan(
+  nama: string,
+  sampel: SampelKamera[],
+  penghalang: PenghalangKamera[],
+  abaikan: string[] = [],
+): string[] {
+  const masalah: string[] = [];
+  for (const s of sampel) {
+    const [cx, cy, cz] = s.kamera;
+    const [tx, ty, tz] = s.target;
+    const dx = tx - cx, dy = ty - cy, dz = tz - cz;
+    const len2 = dx * dx + dy * dy + dz * dz || 1;
+    for (const p of penghalang) {
+      if (abaikan.includes(p.nama)) continue;
+      // titik terdekat pada segmen kamera->target ke sumbu penghalang (XZ)
+      const u = Math.max(0, Math.min(1, ((p.x - cx) * dx + (p.z - cz) * dz) / (dx * dx + dz * dz || 1)));
+      if (u <= 0.02 || u >= 0.98) continue; // di belakang kamera / di target sendiri
+      const px = cx + dx * u, py = cy + dy * u, pz = cz + dz * u;
+      const jarak = Math.hypot(p.x - px, p.z - pz);
+      if (jarak < p.radius + 0.35 && py < p.tinggi) {
+        masalah.push(
+          `${nama} t=${s.t.toFixed(1)} shot ${s.shot}: ${p.nama} menghalangi kamera ` +
+          `(jarak segmen ${jarak.toFixed(2)} m < radius+celah ${(p.radius + 0.35).toFixed(2)} m, ` +
+          `tinggi segmen ${py.toFixed(2)} m < tinggi penghalang ${p.tinggi.toFixed(2)} m)`,
+        );
+      }
+    }
+  }
+  if (masalah.length) {
+    throw new Error(
+      `JALUR KAMERA TERHALANG — render ditolak, pindahkan pohon/barang keluar jalur kamera dulu:\n- ${masalah.slice(0, 12).join("\n- ")}`,
+    );
+  }
+  return [`${nama}: lulus jalur kamera bebas halangan (${sampel.length} sampel, ${penghalang.length} penghalang)`];
+}
+
+/** Koridor jalur kendaraan bebas penghalang tinggi: pohon/
+ * jemuran/properti latar harus jauh dari rel/jalan kendaraan
+ * (jarak ke titik rel terdekat >= jarakMin), supaya tidak
+ * menutup kendaraan berjalan dari sudut kamera mana pun. */
+export function validasiKoridorJalurBebasPenghalang(
+  nama: string,
+  titikJalur: { x: number; z: number }[],
+  penghalang: PenghalangKamera[],
+  jarakMin = 2.4,
+): string[] {
+  const masalah: string[] = [];
+  for (const p of penghalang) {
+    let terdekat = Infinity;
+    for (const q of titikJalur) terdekat = Math.min(terdekat, Math.hypot(p.x - q.x, p.z - q.z));
+    if (terdekat < jarakMin + p.radius) {
+      masalah.push(
+        `${nama}: ${p.nama} terlalu dekat jalur kendaraan (${terdekat.toFixed(2)} m < ${(jarakMin + p.radius).toFixed(2)} m)`,
+      );
+    }
+  }
+  if (masalah.length) {
+    throw new Error(
+      `KORIDOR JALUR TERHALANG — render ditolak, pindahkan penghalang keluar jalur kendaraan:\n- ${masalah.join("\n- ")}`,
+    );
+  }
+  return [`${nama}: lulus koridor jalur bebas penghalang (${penghalang.length} penghalang)`];
+}

@@ -156,3 +156,8 @@ export const PENONTON_PUAS_SKALA_BESAR = {
   drone: "kamera drone sorot dari atas mengikuti aksi meluncur ke bawah sampai splash (PRESET_KAMERA_DRONE di camera-settings.ts), hanya adegan aksi/kolam, dialog tetap zoom berani wajah utuh",
   contoh: "Wahana Air revisi: kolam diameter 6,6 memenuhi halaman, menara seluncuran tinggi 4,6, drone di karung uji + perahu berdua + Bimo meluncur + kolam besar",
 } as const;
+export const KAMERA_BEBAS_HALANGAN = {
+  aturan: "MENGIKAT (nine 2026-12-31 21:07:57 CST): dilarang ada barang apa pun menghalangi jika sedang ambil gambar film, seperti pohon menghalangi kereta berjalan direkam; pohon/jemuran/rumah/pilar gerbang/pos/stasiun/properti latar dipindah keluar jalur kamera dan keluar koridor jalur kendaraan",
+  preset: "PRESET_KAMERA_BEBAS_HALANGAN di camera-settings.ts; taman tengah lingkaran rel hanya semak rendah, pohon tinggi hanya latar jauh belakang rumah",
+  validasi: "validasiJalurKameraBebasHalangan + validasiKoridorJalurBebasPenghalang di jarak-aman.ts wajib sebelum render (throw = render ditolak), cek frame kereta/kendaraan berjalan sesudah render: tidak ada pohon/barang menutup subjek",
+} as const;
