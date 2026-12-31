@@ -588,7 +588,7 @@ export function createLamaranWahanaAir() {
   validasiJarakAmanAdegan("penutup grup wahana",
     [{ nama: "roy", x: -2.2, z: 5.6 }, { nama: "rania", x: 1.8, z: 5.6 }, { nama: "bimo", x: -4.2, z: 5.4 }, { nama: "sinta", x: 4.4, z: 5.4 }],
     [{ nama: "kolam karet", x: 0.4, z: 1.1, lebar: 6.9, dalam: 6.9 }]);
-  validasiTanganKontak("tangan roy menekan tambal kolam", [2.85, 0.8, 3.55], [2.78, 0.5, 3.48], 0.35);
+  validasiTanganKontak("tangan roy menekan tambal kolam", [2.85, 0.8, 3.55], [2.78, 0.5, 3.48], 0.3);
   validasiTanganKontak("tangan roy pegangan perahu", [0.45, 1.05, 1.55], [0.35, 0.95, 1.75], 0.22);
   validasiTanganKontak("tangan rania pegangan perahu", [1.15, 1.05, 1.15], [1.05, 0.95, 1.0], 0.22);
 
