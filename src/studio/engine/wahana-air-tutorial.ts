@@ -134,17 +134,18 @@ export function makeSeluncuranAir(
   for (let i = 0; i < N; i++) {
     const a = titik(i / N), b = titik((i + 1) / N);
     const mid = a.clone().add(b).multiplyScalar(0.5);
-    const seg = box(0.92, 0.09, a.distanceTo(b) + 0.06, mat(i % 2 ? "#57b8e8" : "#3a9ad8", 0.45), mid.x, mid.y, mid.z, g);
+    // LEBAR 2,05: perahu berdua muat, tidak tembus dinding samping
+    const seg = box(2.05, 0.09, a.distanceTo(b) + 0.06, mat(i % 2 ? "#57b8e8" : "#3a9ad8", 0.45), mid.x, mid.y, mid.z, g);
     seg.lookAt(b.x, b.y, b.z); // ramp halus, bukan tangga
   }
   // dinding samping seluncuran (tube mengikuti jalur)
   const arah = new THREE.Vector3(bawah[0] - atas[0], 0, bawah[2] - atas[2]).normalize();
   const samping = new THREE.Vector3(-arah.z, 0, arah.x);
-  [-0.48, 0.48].forEach((off) => {
+  [-1.06, 1.06].forEach((off) => { // dinding samping di luar lebar perahu (setengah lebar perahu 0,94)
     const pts: [number, number, number][] = [];
     for (let i = 0; i <= 10; i++) {
       const p = titik(i / 10).addScaledVector(samping, off);
-      pts.push([p.x, p.y + 0.17, p.z]);
+      pts.push([p.x, p.y + 0.2, p.z]);
     }
     tube(pts, 0.07, mat("#2e7ab8", 0.5), g, 24);
   });
