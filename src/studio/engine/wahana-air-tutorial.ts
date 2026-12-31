@@ -106,10 +106,10 @@ export function makeMenaraSeluncuran(tinggi = 2.25) {
   [[-0.68, -0.68], [-0.68, 0.68], [0.68, -0.68], [0.68, 0.68]].forEach(([x, z]) =>
     box(0.08, 0.66, 0.08, kayu, x, tinggi + 0.33, z, g));
   // atap kanopi lembut
-  const atap = box(1.45, 0.09, 1.45, mat("#57b2a8", 0.75), 0, tinggi + 1.45, 0, g);
+  const atap = box(1.45, 0.09, 1.45, mat("#57b2a8", 0.75), 0, tinggi + 2.15, 0, g);
   atap.rotation.z = 0.08;
   [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]].forEach(([x, z]) =>
-    cyl(0.04, 0.04, 0.55, kayu2, x, tinggi + 0.88, z, g, 8));
+    cyl(0.04, 0.04, 1.25, kayu2, x, tinggi + 1.5, z, g, 8));
   // tangga belakang (-x)
   for (let i = 0; i < 6; i++)
     box(0.34, 0.07, 0.9, kayu2, -0.85 - i * 0.3, tinggi - 0.32 - i * 0.36, 0, g);
