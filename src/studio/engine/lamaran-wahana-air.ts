@@ -292,9 +292,9 @@ export function createLamaranWahanaAir() {
     { t0: 70.4, t1: 72.5, x: -1.6, hy: 1.9, z: 0.2, vh: [4.6, 4.3], yaw: 0.3, siapa: "bimo meluncur seluncuran" },
     { t0: 72.5, t1: 75.2, x: 1.15, hy: 1.75, z: 1.5, vh: [2.75, 2.55], yaw: -0.2, siapa: "rania seru tarik ejekan" },
     { t0: 75.2, t1: 77, x: 0.2, hy: 1.5, z: 0.9, vh: [4.8, 4.45], yaw: 0.05, siapa: "semua tertawa di kolam" },
-    { t0: 77, t1: 79.6, x: -1.55, hy: K, z: 3.1, vh: [2.55, 2.35], yaw: 0.25, siapa: "roy wahana resmi dibuka" },
+    { t0: 77, t1: 79.6, x: -1.55, hy: K, z: 3.55, vh: [2.55, 2.35], yaw: 0.25, siapa: "roy wahana resmi dibuka" },
     { t0: 79.6, t1: 81.5, x: 0.2, hy: 1.6, z: 1.6, vh: [4.9, 4.55], yaw: 0.05, siapa: "grup pose depan wahana" },
-    { t0: 81.5, t1: 84.4, x: 1.55, hy: K, z: 3.1, vh: [2.55, 2.35], yaw: -0.25, siapa: "rania besok tutorial apa lagi" },
+    { t0: 81.5, t1: 84.4, x: 1.55, hy: K, z: 3.55, vh: [2.55, 2.35], yaw: -0.25, siapa: "rania besok tutorial apa lagi" },
     { t0: 84.4, t1: 88.01, x: 0.2, hy: 1.6, z: 1.6, vh: [4.7, 4.4], yaw: 0.05, siapa: "penutup sorak loop hook" },
   ];
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
@@ -455,11 +455,11 @@ export function createLamaranWahanaAir() {
         { mouth: "open", talk: 1, ekspresi: "maluMerona", l: [0.52, 0.55, 0.35], head: [0.05, 0.3, 0.06] });
       P0(bimo, -1.35, 2.35, 0.6, { p: [-1.35, 0.15, 2.35], hipY: 0.55, mouth: "grin", ekspresi: "tertawa", lf: [0.17, 0.08, 0.5], rf: [-0.17, 0.08, 0.45], l: [0.6, 0.7, 0.2], r: [-0.6, 0.7, 0.2] }, t);
     } else { // penutup grup depan wahana
-      talk(roy, -1.55, 3.1, 0.3, t, t >= 81.5 ? { mouth: "grin", ekspresi: "tertawa", talk: 0 } : { ekspresi: "sombong", l: [0.62, 0.72, 0.3] });
-      if (t >= 81.5) talk(rania, 1.55, 3.1, -0.3, t, { ekspresi: "jatuhCinta", l: [0.58, 0.6, 0.32] });
-      else cheer(rania, 1.55, 3.1, -0.3, t, 0.5);
-      cheer(bimo, -3.1, 2.9, 0.45, t, 1.2);
-      cheer(sinta, 3.1, 2.9, -0.45, t, 2.0);
+      talk(roy, -1.55, 3.55, 0.3, t, t >= 81.5 ? { mouth: "grin", ekspresi: "tertawa", talk: 0 } : { ekspresi: "sombong", l: [0.62, 0.72, 0.3] });
+      if (t >= 81.5) talk(rania, 1.55, 3.55, -0.3, t, { ekspresi: "jatuhCinta", l: [0.58, 0.6, 0.32] });
+      else cheer(rania, 1.55, 3.55, -0.3, t, 0.5);
+      cheer(bimo, -3.1, 3.35, 0.45, t, 1.2);
+      cheer(sinta, 3.1, 3.35, -0.45, t, 2.0);
     }
 
     const shot = SHOTS.find((sh) => t >= sh.t0 && t < sh.t1) ?? SHOTS[SHOTS.length - 1];
@@ -562,7 +562,7 @@ export function createLamaranWahanaAir() {
      { a: "roy", b: "kolam karet", alasan: "perahu mengapung di kolam" },
      { a: "rania", b: "kolam karet", alasan: "perahu mengapung di kolam" }]);
   validasiJarakAmanAdegan("penutup grup wahana",
-    [{ nama: "roy", x: -1.55, z: 3.1 }, { nama: "rania", x: 1.55, z: 3.1 }, { nama: "bimo", x: -3.1, z: 2.9 }, { nama: "sinta", x: 3.1, z: 2.9 }],
+    [{ nama: "roy", x: -1.55, z: 3.55 }, { nama: "rania", x: 1.55, z: 3.55 }, { nama: "bimo", x: -3.1, z: 3.35 }, { nama: "sinta", x: 3.1, z: 3.35 }],
     [{ nama: "kolam karet", x: 0.2, z: 0.9, lebar: 4.3, dalam: 4.3 }]);
   validasiTanganKontak("tangan roy menekan tambal kolam", [1.5, 0.72, 2.28], [1.55, 0.45, 2.25], 0.3);
   validasiTanganKontak("tangan roy pegangan perahu", [0.45, 1.05, 1.55], [0.35, 0.95, 1.75], 0.22);
