@@ -1,0 +1,222 @@
+[
+  {
+    "start": 0.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 102,
+    "text": "Pagi, Senja! Kursi ini kosong lagi buat kamu.",
+    "index": 0,
+    "duration": 3.15,
+    "file": "voices/voice-0.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 5.0,
+    "speaker": "teman",
+    "voice": "avocado_v2:vg_id_m31",
+    "speed": 105,
+    "text": "Senja, lihat ini!",
+    "index": 1,
+    "duration": 1.575,
+    "file": "voices/voice-1.mp3",
+    "label": "teman"
+  },
+  {
+    "start": 9.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 100,
+    "text": "Kamu gambar matahari? Bagus banget.",
+    "index": 2,
+    "duration": 2.84,
+    "file": "voices/voice-2.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 14.0,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 96,
+    "text": "Buat kamu. Manis, kayak senyummu.",
+    "index": 3,
+    "duration": 2.719,
+    "file": "voices/voice-3.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 18.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 100,
+    "text": "Senja itu pemalu, tapi senyumnya hangat.",
+    "index": 4,
+    "duration": 3.16,
+    "file": "voices/voice-4.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 23.0,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 95,
+    "text": "Lihat, hatinya buat kamu.",
+    "index": 5,
+    "duration": 2.579,
+    "file": "voices/voice-5.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 27.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 108,
+    "text": "Senja, bukumu ketinggalan!",
+    "index": 6,
+    "duration": 2.495,
+    "file": "voices/voice-6.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 32.0,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 92,
+    "text": "Oh... ini cara Senja bicara.",
+    "index": 7,
+    "duration": 3.271,
+    "file": "voices/voice-7.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 36.5,
+    "speaker": "guru",
+    "voice": "avocado_v2:vg_id_f37",
+    "speed": 98,
+    "text": "Kamu belajar bahasa isyarat, Roy?",
+    "index": 8,
+    "duration": 2.338,
+    "file": "voices/voice-8.mp3",
+    "label": "guru"
+  },
+  {
+    "start": 41.0,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 100,
+    "text": "Besok aku bicara pakai isyarat buat Senja.",
+    "index": 9,
+    "duration": 2.8,
+    "file": "voices/voice-9.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 45.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 90,
+    "text": "Senja... hari ini kamu di mana?",
+    "index": 10,
+    "duration": 3.165,
+    "file": "voices/voice-10.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 50.0,
+    "speaker": "guru",
+    "voice": "avocado_v2:vg_id_f37",
+    "speed": 94,
+    "text": "Senja pindah sekolah hari ini, Roy. Dia tidak bisa mendengar sejak kecil.",
+    "index": 11,
+    "duration": 5.585,
+    "file": "voices/voice-11.mp3",
+    "label": "guru"
+  },
+  {
+    "start": 54.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 104,
+    "text": "Senja! Aku baru tahu... maafkan aku!",
+    "index": 12,
+    "duration": 3.013,
+    "file": "voices/voice-12.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 59.0,
+    "speaker": "ibu",
+    "voice": "avocado_v2:vg_id_f32",
+    "speed": 94,
+    "text": "Sabar ya, Nak. Kebaikanmu dia ingat.",
+    "index": 13,
+    "duration": 3.585,
+    "file": "voices/voice-13.mp3",
+    "label": "ibu"
+  },
+  {
+    "start": 63.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 92,
+    "text": "Terima kasih sudah duduk di sebelahku setiap hari.",
+    "index": 14,
+    "duration": 3.532,
+    "file": "voices/voice-14.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 68.0,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 98,
+    "text": "Aku belajar terus, biar suatu hari kita bicara beneran.",
+    "index": 15,
+    "duration": 4.052,
+    "file": "voices/voice-15.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 72.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 94,
+    "text": "Senja...? Kali ini aku tidak terlambat.",
+    "index": 16,
+    "duration": 3.372,
+    "file": "voices/voice-16.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 77.0,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 92,
+    "text": "Terima kasih... sampai kita bertemu lagi.",
+    "index": 17,
+    "duration": 3.01,
+    "file": "voices/voice-17.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 81.5,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 96,
+    "text": "Pegang tanganku, kita ke taman.",
+    "index": 18,
+    "duration": 2.636,
+    "file": "voices/voice-18.mp3",
+    "label": "roy"
+  },
+  {
+    "start": 84.6,
+    "speaker": "roy",
+    "voice": "avocado_v2:vg_id_m41",
+    "speed": 102,
+    "text": "Menurut kalian, Roy dan Senja duduk sebangku lagi tidak? Komentar ya.",
+    "index": 19,
+    "duration": 4.326,
+    "file": "voices/voice-19.mp3",
+    "label": "roy"
+  }
+]
