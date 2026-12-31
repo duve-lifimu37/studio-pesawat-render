@@ -167,7 +167,7 @@ export function createLamaranWahanaAir() {
   // ===== CAST anti-kembar =====
   interface Aktor { c: Character; motif: number }
   const castAnti = pilihCastAntiKembar([
-    { nama: "roy", id: 3, motif: 2, outfit: "green" },
+    { nama: "roy", id: 1, motif: 2, outfit: "green" },
     { nama: "rania", id: 31, motif: 13, outfit: "kebayaG" },
     { nama: "sinta", id: 37, motif: 14, outfit: "kebayaC" },
     { nama: "bimo", id: 83, motif: 19, outfit: "plaid" },
@@ -258,7 +258,7 @@ export function createLamaranWahanaAir() {
   interface Shot { t0: number; t1: number; x: number; hy: number; z: number; vh: [number, number]; yaw: number; siapa: string }
   const K = 1.99;
   const SHOTS: Shot[] = [
-    { t0: 0, t1: 2.2, x: -0.6, hy: 1.8, z: 2.2, vh: [5.2, 4.6], yaw: 0.1, siapa: "hook halaman meteran kolam pop-in" },
+    { t0: 0, t1: 2.2, x: -1.3, hy: 1.8, z: 2.4, vh: [4.4, 4.1], yaw: 0.15, siapa: "hook halaman meteran kolam pop-in" },
     { t0: 2.2, t1: 5, x: -1.55, hy: K, z: 2.75, vh: [2.55, 2.35], yaw: 0.25, siapa: "roy langkah satu ukur" },
     { t0: 5, t1: 7.6, x: 3.55, hy: K, z: -1.15, vh: [2.55, 2.38], yaw: -0.3, siapa: "rania mengejek dari jemuran" },
     { t0: 7.6, t1: 9.5, x: 0.2, hy: 1.5, z: 0.9, vh: [4.8, 4.4], yaw: 0.05, siapa: "kolam pop-in membesar" },
@@ -269,10 +269,10 @@ export function createLamaranWahanaAir() {
     { t0: 18.5, t1: 21.2, x: 1.75, hy: 1.55, z: 2.5, vh: [2.7, 2.5], yaw: 0.55, siapa: "roy langkah tiga tambal" },
     { t0: 21.2, t1: 23, x: 1.55, hy: 0.85, z: 2.25, vh: [3.4, 3.15], yaw: 0.6, siapa: "tambal ditekan rapat" },
     { t0: 23, t1: 25.6, x: 3.55, hy: K, z: -1.15, vh: [2.55, 2.38], yaw: -0.3, siapa: "rania pompa sepeda serius" },
-    { t0: 25.6, t1: 27.5, x: 2.6, hy: 1.5, z: 1.8, vh: [4.4, 4.1], yaw: -0.35, siapa: "sepeda bekas pop-in" },
+    { t0: 25.6, t1: 27.5, x: 3.4, hy: 1.6, z: 2.6, vh: [4.4, 4.1], yaw: -0.35, siapa: "sepeda bekas pop-in" },
     { t0: 27.5, t1: 30.2, x: 3.4, hy: 1.85, z: 2.6, vh: [2.75, 2.55], yaw: -0.4, siapa: "roy langkah empat kayuh pompa" },
     { t0: 30.2, t1: 32, x: 1.6, hy: 1.5, z: 0.6, vh: [4.8, 4.4], yaw: 0.15, siapa: "air naik muncrat" },
-    { t0: 32, t1: 34.6, x: 3.9, hy: K, z: -1.5, vh: [2.6, 2.42], yaw: -0.2, siapa: "bimo muncrat jemuranku" },
+    { t0: 32, t1: 34.6, x: 3.9, hy: K, z: -1.5, vh: [2.6, 2.42], yaw: 0.45, siapa: "bimo muncrat jemuranku" },
     { t0: 34.6, t1: 36.5, x: 3.9, hy: 1.7, z: -2.2, vh: [4.2, 3.9], yaw: -0.15, siapa: "jemuran basah muncrat" },
     { t0: 36.5, t1: 39.2, x: -1.9, hy: K, z: 1.9, vh: [2.55, 2.35], yaw: 0.35, siapa: "roy langkah lima belokkan selang" },
     { t0: 39.2, t1: 41, x: -2.2, hy: 2.2, z: -0.5, vh: [4.4, 4.1], yaw: 0.3, siapa: "selang ke atas seluncuran air mengalir" },
@@ -282,20 +282,20 @@ export function createLamaranWahanaAir() {
     { t0: 48.2, t1: 50, x: -1.3, hy: 1.7, z: 0.1, vh: [4.6, 4.25], yaw: 0.3, siapa: "karung meluncur" },
     { t0: 50, t1: 52.4, x: -3.6, hy: K, z: 1.6, vh: [2.55, 2.38], yaw: 0.4, siapa: "bimo karung juara" },
     { t0: 52.4, t1: 54.5, x: 0.2, hy: 1.4, z: 0.9, vh: [4.8, 4.45], yaw: 0.05, siapa: "splash kolam sorak" },
-    { t0: 54.5, t1: 57.4, x: 2.7, hy: K, z: 2.5, vh: [2.6, 2.42], yaw: -0.4, siapa: "roy langkah tujuh kincir sepeda" },
+    { t0: 54.5, t1: 57.4, x: 2.7, hy: K, z: 2.5, vh: [2.6, 2.42], yaw: 0.4, siapa: "roy langkah tujuh kincir sepeda" },
     { t0: 57.4, t1: 59, x: 0.4, hy: 2.0, z: 0.8, vh: [5.0, 4.65], yaw: 0.1, siapa: "perahu diangkat kincir" },
     { t0: 59, t1: 61.6, x: 2.9, hy: K, z: 4.0, vh: [2.55, 2.38], yaw: -0.35, siapa: "rania perahu naik mau coba" },
     { t0: 61.6, t1: 63.5, x: -2.55, hy: 3.5, z: -0.7, vh: [4.2, 3.9], yaw: 0.4, siapa: "perahu di atas menara" },
-    { t0: 63.5, t1: 66.2, x: -2.55, hy: 3.75, z: -0.7, vh: [3.1, 2.9], yaw: 0.45, siapa: "roy langkah delapan naik berdua" },
+    { t0: 63.5, t1: 66.2, x: -2.55, hy: 4.05, z: -0.7, vh: [3.5, 3.3], yaw: 0.45, siapa: "roy langkah delapan naik berdua" },
     { t0: 66.2, t1: 68, x: -0.8, hy: 1.7, z: 0.3, vh: [4.8, 4.45], yaw: 0.3, siapa: "perahu meluncur splash" },
     { t0: 68, t1: 70.4, x: -3.6, hy: K, z: 1.6, vh: [2.55, 2.38], yaw: 0.4, siapa: "bimo aku juga mau" },
     { t0: 70.4, t1: 72.5, x: -1.6, hy: 1.9, z: 0.2, vh: [4.6, 4.3], yaw: 0.3, siapa: "bimo meluncur seluncuran" },
     { t0: 72.5, t1: 75.2, x: 1.15, hy: 1.75, z: 1.5, vh: [2.75, 2.55], yaw: -0.2, siapa: "rania seru tarik ejekan" },
     { t0: 75.2, t1: 77, x: 0.2, hy: 1.5, z: 0.9, vh: [4.8, 4.45], yaw: 0.05, siapa: "semua tertawa di kolam" },
     { t0: 77, t1: 79.6, x: -1.55, hy: K, z: 3.55, vh: [2.55, 2.35], yaw: 0.25, siapa: "roy wahana resmi dibuka" },
-    { t0: 79.6, t1: 81.5, x: 0.2, hy: 1.6, z: 1.6, vh: [4.9, 4.55], yaw: 0.05, siapa: "grup pose depan wahana" },
+    { t0: 79.6, t1: 81.5, x: 0, hy: 1.7, z: 3.4, vh: [5.4, 5.1], yaw: 0.05, siapa: "grup pose depan wahana" },
     { t0: 81.5, t1: 84.4, x: 1.55, hy: K, z: 3.55, vh: [2.55, 2.35], yaw: -0.25, siapa: "rania besok tutorial apa lagi" },
-    { t0: 84.4, t1: 88.01, x: 0.2, hy: 1.6, z: 1.6, vh: [4.7, 4.4], yaw: 0.05, siapa: "penutup sorak loop hook" },
+    { t0: 84.4, t1: 88.01, x: 0, hy: 1.7, z: 3.4, vh: [5.4, 5.1], yaw: 0.05, siapa: "penutup sorak loop hook" },
   ];
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
   const camVelP = new THREE.Vector3(), camVelL = new THREE.Vector3();
