@@ -2,11 +2,11 @@
 // SETINGAN KARAKTER — SKILL ADEGAN LAMARAN (nine 2026-12-30:
 // "buat di setingan karakter"). Semua aturan penampilan masuk
 // setingan per karakter yang bisa diganti, bukan hanya tulisan:
-// skin, keriput, gaya+warna rambut data AI, gigi/senyum ketawa,
+// skin, keriput, gaya+warna rambut data AI, senyum bibir tanpa gigi,
 // mimik baseline, motif, aksesoris, umur/gender/profesi.
 // Default anti-kembar AKTIF: cast satu film wajib unik semua.
 // ============================================================
-import type { Spec } from "./lamaran-character";
+import type { Spec } from "../app/src/film/character";
 import { karakter200, pilihCastAntiKembar, GAYA_RAMBUT_DUNIA, type KelompokKarakter } from "./karakter200";
 
 export interface SetinganKarakter {
@@ -18,7 +18,7 @@ export interface SetinganKarakter {
   skin: string;
   keriput: 0 | 1 | 2 | 3; // muda 0 mulus, tua 1-2 agak, nenek/kakek 3 jelas
   gayaRambut: Spec["hairStyle"]; warnaRambut: string; varianRambut: number;
-  gigiSenyum: number;   // smileVariant: lebar senyum, gigi 2-4, lesung
+  senyumBibir: number;   // smileVariant: lebar+tebal bibir, lesung, tanpa gigi
   mimik: number;        // mimicVariant: mata/iris/blush
   alis: number;         // browVariant: tebal/tipis, lurus/melengkung, jarak, warna ikut rambut/uban
   hidung: number;       // noseVariant: mancung/pesek, lebar cuping, panjang, ujung bulat/runcing
@@ -53,7 +53,7 @@ export function setinganKarakter(id: number, ganti: Partial<SetinganKarakter> = 
     gender: k.kelompok.startsWith("perempuan") ? "perempuan" : "laki-laki",
     skin: s.skin, keriput: (s.keriput ?? 0) as 0 | 1 | 2 | 3,
     gayaRambut: s.hairStyle, warnaRambut: s.hair, varianRambut: s.hairVariant ?? 0,
-    gigiSenyum: s.smileVariant ?? 0, mimik: s.mimicVariant ?? 0,
+    senyumBibir: s.smileVariant ?? 0, mimik: s.mimicVariant ?? 0,
     alis: s.browVariant ?? 0, hidung: s.noseVariant ?? 0,
     motif: k.motif, aksesoris, antiKembar: true, ...ganti,
   };
@@ -63,7 +63,7 @@ export function setinganKarakter(id: number, ganti: Partial<SetinganKarakter> = 
 export function specDariSetingan(st: SetinganKarakter, outfit?: string): Spec {
   const basis = karakter200(st.id).spec;
   return { ...basis, skin: st.skin, keriput: st.keriput, hairStyle: st.gayaRambut,
-    hair: st.warnaRambut, hairVariant: st.varianRambut, smileVariant: st.gigiSenyum,
+    hair: st.warnaRambut, hairVariant: st.varianRambut, smileVariant: st.senyumBibir,
     mimicVariant: st.mimik, browVariant: st.alis, noseVariant: st.hidung,
     ...(outfit ? { outfit } : {}), freckles: false };
 }

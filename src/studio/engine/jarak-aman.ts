@@ -230,4 +230,10 @@ export const CHECKLIST_TITIK_KONTAK = [
   "terminal/kendaraan (karakter tidak masuk bodi kendaraan)",
   "barisan kelompok penutup (jarak pusat >= 1,28 m atau stagger kedalaman)",
   "latar bangunan/pagar/pohon/lampu (di belakang zona aktor, tidak memotong badan)",
+  "tangan mengangkat/menopang kepala+punggung lawan terbaring (telapak di permukaan, kepala terangkat nyata, tidak masuk/melayang)",
+  "pegangan tangan + tangan di lengan saat menahan (terpegang pas, jarak pusat tetap aman)",
+  "duduk kursi/jok: pantat penuh di jok, kaki menapak pijakan/lantai tidak masuk alas/rangka, sandaran tidak menembus punggung",
+  "kendaraan vs pejalan: berhenti/lewat dengan celah nyata, tidak menembus badan pejalan/trotoar",
+  "properti di dekat wajah (bunga/tas/kotak cincin): tidak masuk wajah/badan, terpegang tangan atau ditaruh di permukaan",
+  "HUD/overlay jam: di atas frame tidak menembus/menutup wajah pembicara",
 ] as const;

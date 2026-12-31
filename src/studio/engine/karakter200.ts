@@ -12,9 +12,9 @@
 // outfit/motif. Wajah bersih tanpa jerawat/tonggos.
 // ATURAN ANTI-KEMBAR (nine, 2026-12-30, setelah Demo Nasi Kotak):
 // "rambut banyak yang kembar harus kasi aturan setiap film dilarang
-// rambut kembar skin gigi ketawa juga banyak sama mimik muka
+// rambut kembar skin senyum-bibir juga banyak sama mimik muka
 // bervariasi". Setiap film DILARANG: rambut kembar (gaya+varian+warna),
-// skin kembar (terlalu mirip), gigi/senyum-ketawa kembar, mimik muka
+// skin kembar (terlalu mirip), senyum-bibir kembar (tanpa gigi), mimik muka
 // kembar, motif kembar antar pemeran. Wajib lewat
 // pilihCastAntiKembar()/validasiCastAntiKembar() di bawah — gagal keras
 // (throw) bila ada yang kembar. Varian tetap dalam look asli lamaran.
@@ -22,7 +22,7 @@
 // Ganti sesuai film: specKarakter200(7, { skin: "#c98052",
 // hairStyle: "curly", hair: "#2d1812", outfit: "navy" })
 // ============================================================
-import type { Spec } from "./lamaran-character";
+import type { Spec } from "../app/src/film/character";
 
 export type KelompokKarakter =
   | "laki-laki muda" | "laki-laki tua" | "perempuan muda" | "perempuan tua";
@@ -128,7 +128,7 @@ export const KARAKTER200: Karakter200[] = BASIS.flatMap((basis, bi) =>
       hairStyle,
       outfit: basis.outfit[(bi + v) % basis.outfit.length],
       hairVariant: v + bi * 3,                    // bentuk rambut beda tiap varian
-      smileVariant: (v * 5 + bi * 7) % 24,        // gigi/senyum/lesung beda
+      smileVariant: (v * 5 + bi * 7) % 24,        // bibir/lesung beda, tanpa gigi
       mimicVariant: (v * 11 + bi * 5) % 24,       // mata/iris/blush beda
       browVariant: (v * 7 + bi * 11) % 24,        // bentuk alis beda (tebal/lengkung/jarak/warna)
       noseVariant: (v * 13 + bi * 7) % 24,        // bentuk hidung beda (mancung/pesek/cuping/ujung)
@@ -208,7 +208,7 @@ export function jarakSkin(a: string, b: string): number {
 }
 export const JARAK_SKIN_MIN = 12; // tangga skin berjarak rata, di bawah ini terlihat kembar
 
-/** Gagal keras (throw) bila ada pemeran kembar rambut/skin/gigi/mimik/motif. */
+/** Gagal keras (throw) bila ada pemeran kembar rambut/skin/senyum-bibir/mimik/motif. */
 export function validasiCastAntiKembar(cast: CastAntiKembar[]): true {
   const masalah: string[] = [];
   for (let i = 0; i < cast.length; i++) for (let j = i + 1; j < cast.length; j++) {
@@ -218,7 +218,7 @@ export function validasiCastAntiKembar(cast: CastAntiKembar[]): true {
     if (jarakSkin(sa.skin, sb.skin) < JARAK_SKIN_MIN)
       masalah.push(`skin kembar/mirip: ${a.nama} ${sa.skin} & ${b.nama} ${sb.skin}`);
     if ((sa.smileVariant ?? 0) % 24 === (sb.smileVariant ?? 0) % 24)
-      masalah.push(`gigi/senyum ketawa kembar: ${a.nama} & ${b.nama}`);
+      masalah.push(`senyum-bibir kembar (tanpa gigi): ${a.nama} & ${b.nama}`);
     if ((sa.mimicVariant ?? 0) % 24 === (sb.mimicVariant ?? 0) % 24)
       masalah.push(`mimik muka kembar: ${a.nama} & ${b.nama}`);
     if ((sa.browVariant ?? 0) % 24 === (sb.browVariant ?? 0) % 24)
@@ -243,7 +243,7 @@ export function pilihCastAntiKembar(
   }));
   for (let j = 0; j < cast.length; j++) {
     const s = cast[j].spec, sebelum = cast.slice(0, j);
-    // gigi & mimik: ambil nomor varian yang belum dipakai pemeran lain
+    // senyum-bibir (tanpa gigi) & mimik: ambil nomor varian yang belum dipakai pemeran lain
     const pakaiSmile = new Set(sebelum.map((a) => (a.spec.smileVariant ?? 0) % 24));
     while (pakaiSmile.has((s.smileVariant ?? 0) % 24)) s.smileVariant = ((s.smileVariant ?? 0) + 1) % 24;
     const pakaiMimic = new Set(sebelum.map((a) => (a.spec.mimicVariant ?? 0) % 24));

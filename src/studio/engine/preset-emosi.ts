@@ -128,7 +128,7 @@ export function poseEmosiDalam(nama: NamaEmosiDalam, dasar: Partial<Pose> = {}):
 // Visual di mesin karakter (Pose.ekspresi / Pose.layer):
 // merona pipi besar, mata terpejam tidur, mata hati berbinar jatuh
 // cinta, tetes keringat gugup, mata lebar alis naik kaget, alis
-// galak berkerut, tertawa gigi grin, air mata jatuh menangis,
+// galak berkerut, tertawa senyum lebar bibir saja tanpa gigi, air mata jatuh menangis,
 // alis+rahang tekad dagu tegak, dagu naik alis curiga sombong,
 // alis sedih ujung dalam naik. Layer di atas motif baju, bentuk+
 // detail beda (kerah/badge/dasi seragam, bukaan+kancing cardigan,
@@ -145,7 +145,7 @@ export const EKSPRESI11 = [
   { id: "gugupBerkeringat", nama: "Gugup berkeringat", visual: "tetes keringat meluncur di dahi/pelipis, alis naik, mulut o" },
   { id: "kaget", nama: "Kaget", visual: "mata lebar, alis naik tinggi, mulut o, hidung kembang" },
   { id: "galak", nama: "Galak", visual: "alis berkerut ke dalam, mata menyipit, mulut datar tegas" },
-  { id: "tertawa", nama: "Tertawa", visual: "grin gigi terlihat, mata menyipit senang, pipi merona ringan" },
+  { id: "tertawa", nama: "Tertawa", visual: "senyum lebar bibir saja tanpa gigi, mata menyipit senang, pipi merona ringan" },
   { id: "menangis", nama: "Menangis", visual: "air mata jatuh perlahan, alis sedih, bibir gemetar, hidung kerut" },
   { id: "tekad", nama: "Tekad", visual: "alis tegas, dagu tegak, mulut datar rapat, tatapan lurus" },
   { id: "sombong", nama: "Sombong", visual: "dagu naik, satu alis curiga naik, mata sayu, grin miring" },
@@ -239,4 +239,16 @@ export const PRESET_TERIAK_MENAHAN_LUKA_TERSEDU = {
   poseTeriak: { emosi: "marahDitahan", alis: "marah", hidung: "kembang", mouth: "open", talk: 1, tear: true, lids: 0.35, lean: 0.05, head: [-0.1, 0, 0.03] } as Partial<Pose>,
   poseTersedu: { emosi: "takutDitinggal", alis: "sedih", hidung: "kerut", mouth: "o", tear: true, lids: 0.55, lean: 0.22, head: [0.4, 0, 0.07] } as Partial<Pose>,
   catatan: "bahu naik-turun tersedu = hipY + posisi badan berosilasi |sin| ~1,75 Hz amplitudo 0,03; gemetar teriak = jitter x sin 29 Hz amplitudo 0,013; jangan pakai ekspresi menangis saat teriak karena menimpa alis tegang+mulut terbuka",
+} as const;
+
+// MOTION TIDAK KAKU (mengikat, nine 2026-12-31 "perbaiki motion
+// kaku"): semua preset emosi dimainkan dengan gerakan alami —
+// emosi naik bertahap (alis/mulut/bahu berubah perlahan, bukan
+// lompat), napas+goyangan berat badan jalan terus, kepala
+// menoleh halus ke pembicara, gestur berlapis, isak bergelombang
+// halus (bukan abs(sin) patah), transisi pose dihaluskan mesin
+// karakter. Tertawa = senyum lebar bibir saja TANPA GIGI.
+export const MOTION_TIDAK_KAKU = {
+  aturan: "bernapas, goyang berat badan, kepala menoleh, gestur berlapis, easing lembut, antisipasi+follow-through, jalan langkah bergantian lutut menekuk lengan berlawanan searah, transisi pose halus tidak lompat antar beat",
+  tanpaGigi: "semua ekspresi mulut/bibir saja, tanpa gigi terlihat",
 } as const;

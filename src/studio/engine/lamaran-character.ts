@@ -4,6 +4,13 @@ import { batik, flowers, jarik, plaid, labelTex } from "./lamaran-textures";
 import { makeProp, type PropName } from "./lamaran-props";
 
 export type V3 = [number, number, number];
+// TANPA GIGI (MENGIKAT, nine 2026-12-31: "tanpa gigi saja jelek
+// soalnya semua karakter gigi kelihatan semua"): SEMUA bentuk
+// mulut hanya bibir + rongga mulut gelap lembut (+ lidah samar
+// di dasar rongga). DILARANG mesh/material gigi putih di
+// senyum/ketawa/teriak/nangis/bicara/kaget. "grin" = senyum
+// lebar bibir saja (nama lama dipertahankan agar film lama
+// tetap jalan, visualnya tanpa gigi).
 export type Mouth = "smile" | "grin" | "open" | "o" | "flat";
 
 export interface Pose {
@@ -80,11 +87,11 @@ export interface Spec {
     | "curtain" | "fringe" | "mohawk" | "mullet" | "manBun" | "topKnot" | "afro"
     | "waves" | "pixie" | "braids" | "sanggul" | "hijabSegi" | "hijabPashmina" | "none";
   // ATURAN ANTI-KEMBAR (nine, 2026-12-30): dalam satu film dilarang
-  // rambut kembar, skin kembar, gigi/senyum-ketawa kembar, mimik kembar.
+  // rambut kembar, skin kembar, senyum-bibir kembar, mimik kembar. TANPA GIGI.
   // Tiga varian ini yang membedakan tiap pemeran (lihat karakter200.ts
   // validasiCastAntiKembar / pilihCastAntiKembar).
   hairVariant?: number;  // bentuk/volume/belah rambut dalam look asli
-  smileVariant?: number; // lebar senyum, jumlah gigi, lesung pipi
+  smileVariant?: number; // TANPA GIGI: lebar bibir, lesung pipi, warna bibir, bentuk mulut
   mimicVariant?: number; // mata, iris, blush baseline
   browVariant?: number;  // bentuk alis: tebal/tipis, lurus/melengkung, jarak, warna ikut rambut/uban
   noseVariant?: number;  // bentuk hidung: mancung/pesek, lebar cuping, panjang, ujung bulat/runcing
@@ -164,6 +171,7 @@ function solveIK(origin: THREE.Vector3, target: THREE.Vector3, a: number, b: num
 
 export class Character {
   root = new THREE.Group();
+  get headGroup() { return this.head; }
   private body = new THREE.Group();
   private torso = new THREE.Group();
   private head = new THREE.Group();
@@ -188,10 +196,21 @@ export class Character {
   private layers = new Map<string, THREE.Group>();
   private props = new Map<PropName, THREE.Object3D>();
   private skinMat: THREE.MeshStandardMaterial;
+  // MOTION TIDAK KAKU (nine 2026-12-31 "perbaiki motion kaku"):
+  // pose dihaluskan antar frame (easing eksponensial per bagian
+  // tubuh) supaya transisi antar beat tidak lompat/patah, plus
+  // napas, goyangan berat badan, kepala menoleh halus, gestur
+  // berlapis. Amplitudo goyangan kecil: tangan kontak tetap
+  // menempel permukaan (anti-tembus tidak rusak).
+  private lastTime = -1;
+  private sm = {
+    p: null as V3 | null, ry: 0, rx: 0, rz: 0, hipY: 0.9, lean: 0,
+    head: [0, 0, 0] as V3, l: null as V3 | null, r: null as V3 | null,
+    lf: null as V3 | null, rf: null as V3 | null, lids: 0.1, brow: 0, talkAmp: 0,
+  };
   private spec: Spec;
   private outfit = "";
 
-  get headGroup() { return this.head; }
   constructor(spec: Spec) {
     this.spec = spec;
     this.skinMat = std(spec.skin, 0.52);
@@ -405,12 +424,12 @@ export class Character {
 
     // mouths
     const sv = ((s.smileVariant ?? 0) % 24 + 24) % 24;
-    const smileW = 0.78 + (sv % 6) * 0.09;            // lebar senyum beda
-    const teethN = 2 + (sv % 3);                      // gigi terlihat 2-4
+    const smileW = 0.78 + (sv % 6) * 0.09;            // lebar bibir beda
+    const lipThick = 0.011 + (sv % 4) * 0.0022;       // tebal bibir beda
     const LIPS = ["#7a2320", "#8c2f28", "#6e1f22", "#94403a", "#7f2a30"];
     const lip = std(LIPS[sv % LIPS.length], 0.45);
-    const inside = std("#4a1210", 0.6);
-    const tooth = std("#fffaf0", 0.3);
+    const inside = std("#571f1c", 0.65);              // rongga mulut gelap lembut
+    const tongue = std("#b45a52", 0.6);               // lidah samar, bukan gigi
     const my = -0.232;
     const mz = surf(0, my, 0.004);
     const mk = () => {
@@ -426,20 +445,24 @@ export class Character {
     for (const sx of [-1, 1]) if (sv % 4 === 3 || (sv % 4 === 1 && sx < 0) || (sv % 4 === 2 && sx > 0))
       smile.add(ball(0.016, std(new THREE.Color(s.skin).multiplyScalar(0.82).getStyle(), 0.6), [sx * 0.085 * smileW, 0.01, 0.012], [1, 1, 0.5]));
     const half = (r: number) => new THREE.CircleGeometry(r, 28, Math.PI, Math.PI);
+    // grin = senyum/ketawa lebar BIBIR SAJA, tanpa gigi: rongga
+    // gelap lembut + bibir atas/bawah + lidah samar di dasar.
     const grin = mk();
     grin.add(mesh(half(0.092 * smileW), inside, [0, 0.022, 0.006], [1, 0.62 + (sv % 4) * 0.09, 1]));
-    for (let i = 0; i < teethN; i++) {
-      const tw = (0.15 * smileW) / teethN;
-      grin.add(mesh(new THREE.BoxGeometry(tw - 0.004, 0.03 + (sv % 3) * 0.006, 0.008), tooth,
-        [(i - (teethN - 1) / 2) * tw, 0.004, 0.012]));
-    }
-    grin.add(mesh(new THREE.TorusGeometry(0.092 * smileW, 0.009, 8, 24, Math.PI), lip, [0, 0.022, 0.008], [1, 0.72, 1], [0, 0, Math.PI]));
+    grin.add(ball(0.04 * smileW, tongue, [0, -0.028, 0.004], [1.25, 0.42, 0.22]));
+    grin.add(mesh(new THREE.TorusGeometry(0.092 * smileW, lipThick, 8, 24, Math.PI), lip, [0, 0.022, 0.01], [1, 0.72, 1], [0, 0, Math.PI]));
+    grin.add(mesh(new THREE.TorusGeometry(0.088 * smileW, lipThick * 0.8, 8, 24, Math.PI), lip, [0, 0.024, 0.01], [1, 0.34, 1]));
+    for (const sx of [-1, 1]) if (sv % 4 === 3 || (sv % 4 === 1 && sx < 0) || (sv % 4 === 2 && sx > 0))
+      grin.add(ball(0.016, std(new THREE.Color(s.skin).multiplyScalar(0.82).getStyle(), 0.6), [sx * 0.095 * smileW, 0.012, 0.012], [1, 1, 0.5]));
+    // open = bicara/teriak: rongga + lidah samar + bibir, tanpa gigi.
     const open = mk();
     open.add(mesh(half(0.072), inside, [0, 0.022, 0.008]));
-    open.add(mesh(new THREE.BoxGeometry(0.085, 0.02, 0.008), tooth, [0, 0.01, 0.012]));
-    open.add(ball(0.035, std("#c4524a"), [0, -0.035, 0.002], [1.1, 0.5, 0.25]));
+    open.add(ball(0.036, tongue, [0, -0.034, 0.004], [1.15, 0.48, 0.25]));
+    open.add(mesh(new THREE.TorusGeometry(0.072, lipThick, 8, 24, Math.PI), lip, [0, 0.022, 0.01], [1, 0.9, 1], [0, 0, Math.PI]));
+    open.add(mesh(new THREE.TorusGeometry(0.068, lipThick * 0.8, 8, 24, Math.PI), lip, [0, 0.024, 0.01], [1, 0.4, 1]));
     const o = mk();
     o.add(ball(0.035, inside, [0, 0, 0], [1, 1.1, 0.35]));
+    o.add(mesh(new THREE.TorusGeometry(0.036, lipThick * 0.9, 8, 20), lip, [0, 0, 0.008], [1, 1.12, 1]));
     const flat = mk();
     flat.add(mesh(new THREE.CapsuleGeometry(0.011, 0.085, 4, 8), lip, [0, 0, 0.004], [1, 1, 1], [0, 0, Math.PI / 2]));
     this.mouths = { smile, grin, open, o, flat };
@@ -741,26 +764,64 @@ export class Character {
   pose(o: Pose, time: number) {
     this.root.visible = true;
     this.setOutfit(o.outfit ?? this.spec.outfit);
-    const p = o.p ?? [0, 0, 0];
+    // --- penghalus gerak antar frame (anti kaku/lompat) ---
+    const dt = time - this.lastTime;
+    const snap = this.lastTime < 0 || dt <= 0 || dt > 0.5;
+    this.lastTime = time;
+    const al = (tau: number) => (snap ? 1 : 1 - Math.exp(-dt / tau));
+    const smV = (cur: V3 | null, tgt: V3, tau: number, snapDist = 99): V3 => {
+      if (!cur || snap || Math.hypot(tgt[0] - cur[0], tgt[1] - cur[1], tgt[2] - cur[2]) > snapDist) return [...tgt] as V3;
+      const a = al(tau);
+      return [cur[0] + (tgt[0] - cur[0]) * a, cur[1] + (tgt[1] - cur[1]) * a, cur[2] + (tgt[2] - cur[2]) * a] as V3;
+    };
+    const smA = (cur: number, tgt: number, tau: number) => {
+      let d = tgt - cur;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      return snap || Math.abs(d) > 1.25 ? tgt : cur + d * al(tau);
+    };
+    const smN = (cur: number, tgt: number, tau: number) => (snap ? tgt : cur + (tgt - cur) * al(tau));
+    const p = smV(this.sm.p, o.p ?? [0, 0, 0], 0.1, 0.95); // pindah tempat jauh = potong kamera, snap
+    this.sm.p = p;
+    this.sm.ry = smA(this.sm.ry, o.ry ?? 0, 0.09);
+    this.sm.rx = smA(this.sm.rx, o.rx ?? 0, 0.11);
+    this.sm.rz = smA(this.sm.rz, o.rz ?? 0, 0.11);
     this.root.position.set(...p);
-    this.root.rotation.set(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0);
+    this.root.rotation.set(this.sm.rx, this.sm.ry, this.sm.rz);
     const phase = this.spec.skin.charCodeAt(2) + (p[0] + p[2]) * 3;
-    const breathe = Math.sin(time * 2.1 + phase) * 0.006;
-    const hipY = o.hipY ?? 0.9;
+    // napas + pindah berat badan halus (tidak membeku)
+    const napasGerak = Math.sin(time * 1.9 + phase);
+    const breathe = napasGerak * 0.011;
+    const hipY = smN(this.sm.hipY, o.hipY ?? 0.9, 0.09); this.sm.hipY = hipY;
     this.torso.position.y = hipY + breathe;
-    this.torso.rotation.x = o.lean ?? 0;
+    this.torso.scale.set(1 + napasGerak * 0.008, 1, 1 + napasGerak * 0.012); // dada mengembang bernapas
+    this.sm.lean = smN(this.sm.lean, o.lean ?? 0, 0.1);
+    this.torso.rotation.x = this.sm.lean + Math.sin(time * 1.9 + phase + 0.6) * 0.012;
+    this.torso.rotation.z = Math.sin(time * 0.85 + phase) * 0.016; // goyang berat badan
+    this.torso.rotation.y = Math.sin(time * 0.62 + phase * 1.7) * 0.02;
     const talking = o.talk ?? 0;
-    const hr = o.head ?? [0, 0, 0];
+    const hrT = o.head ?? [0, 0, 0];
+    this.sm.head = smV(this.sm.head, hrT, 0.085);
+    const hr = this.sm.head;
     this.head.rotation.set(
       hr[0] + (o.ekspresi === "tidur" ? 0.3 : o.ekspresi === "sombong" ? -0.22 : o.ekspresi === "tekad" ? -0.06 : 0)
-        + Math.sin(time * 7) * 0.035 * talking,
-      hr[1] + Math.sin(time * 0.9 + phase) * 0.03,
-      hr[2] + Math.sin(time * 1.3 + phase) * 0.018,
+        + Math.sin(time * 4.6 + phase) * 0.022 * talking + napasGerak * 0.008,
+      hr[1] + Math.sin(time * 0.75 + phase) * 0.045 + Math.sin(time * 0.31 + phase * 2.3) * 0.03,
+      hr[2] + Math.sin(time * 1.05 + phase) * 0.024,
     );
 
     const hands: THREE.Vector3[] = [];
     for (const a of this.arms) {
-      const t = (a.side === 1 ? o.l : o.r) ?? [a.side * 0.42, -0.05, 0.03];
+      const raw = (a.side === 1 ? o.l : o.r) ?? [a.side * 0.42, -0.05, 0.03];
+      // gestur berlapis mikro (kecil, tangan kontak tetap menempel)
+      const micro: V3 = [
+        raw[0] + Math.sin(time * 1.6 + phase + a.side * 1.9) * 0.007,
+        raw[1] + Math.sin(time * 1.9 + phase + a.side) * 0.009,
+        raw[2] + Math.cos(time * 1.35 + phase + a.side * 2.6) * 0.006,
+      ];
+      const key = a.side === 1 ? "l" : "r";
+      this.sm[key] = smV(this.sm[key], micro, 0.07);
+      const t = this.sm[key]!;
       const target = new THREE.Vector3(...t);
       const k = o.armScale ?? 1;
       a.s.scale.setScalar(k);
@@ -775,7 +836,9 @@ export class Character {
     }
     for (const l of this.legs) {
       l.h.position.y = hipY;
-      const t = (l.side === 1 ? o.lf : o.rf) ?? [l.side * 0.15, 0.075, 0];
+      const key = l.side === 1 ? "lf" : "rf";
+      this.sm[key] = smV(this.sm[key], (l.side === 1 ? o.lf : o.rf) ?? [l.side * 0.15, 0.075, 0], 0.045);
+      const t = this.sm[key]!;
       const [q1, q2] = solveIK(l.h.position, new THREE.Vector3(...t), 0.42, 0.42, o.legPole ? new THREE.Vector3(...o.legPole) : new THREE.Vector3(l.side * 0.1, 0, 1));
       l.h.quaternion.copy(q1);
       l.k.quaternion.copy(q2);
@@ -815,10 +878,17 @@ export class Character {
     if (this.hearts.visible) this.hearts.scale.setScalar(1 + Math.sin(time * 6) * 0.14); // berbinar berdenyut
     // face
     let mouth: Mouth = o.mouth ?? "smile";
-    if (talking) mouth = Math.sin(time * 17) + Math.sin(time * 9.3) > 0.1 ? "open" : mouth === "open" ? "smile" : mouth;
+    if (talking && (mouth === "open" || mouth === "smile" || mouth === "grin")) mouth = "open";
     (Object.keys(this.mouths) as Mouth[]).forEach((k) => (this.mouths[k].visible = k === mouth));
+    // bukaan mulut bicara naik-turun halus mengikuti suara (bukan
+    // kedip ganti bentuk), bibir saja tanpa gigi.
+    const ampT = talking ? 0.72 + 0.38 * Math.abs(Math.sin(time * 8.5 + phase) * 0.7 + Math.sin(time * 13.7) * 0.3) : 1;
+    this.sm.talkAmp = smN(this.sm.talkAmp, ampT, 0.035);
+    (this.mouths.open as THREE.Object3D).scale.set(1, this.sm.talkAmp, 1);
     const blink = (time + phase * 0.37) % 3.7 < 0.13;
-    const lids = blink ? 1 : (o.lids ?? 0.08 + (((this.spec.mimicVariant ?? 0) % 4) * 0.035));
+    const lidsT = blink ? 1 : (o.lids ?? 0.08 + (((this.spec.mimicVariant ?? 0) % 4) * 0.035));
+    this.sm.lids = smN(this.sm.lids, lidsT, blink ? 0.03 : 0.09);
+    const lids = this.sm.lids;
     const look = o.look ?? [0, 0];
     for (const e of this.eyes) {
       e.open.visible = lids < 0.9;
@@ -827,7 +897,8 @@ export class Character {
       e.iris.position.set(look[0] * 0.036, look[1] * 0.025, 0);
     }
     // Akting alis: preset emosi + brow numerik lama tetap jalan.
-    const b = o.brow ?? 0;
+    this.sm.brow = smN(this.sm.brow, o.brow ?? 0, 0.09);
+    const b = this.sm.brow;
     const emosi = o.emosi;
     const alis = o.alis ?? (emosi === "takutDitinggal" || emosi === "sedihDalam" || emosi === "malu" ? "sedih"
       : emosi === "marahDitahan" ? "marah" : emosi === "bahagiaHaru" ? "senang" : "netral");

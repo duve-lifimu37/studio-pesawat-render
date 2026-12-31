@@ -21,6 +21,13 @@
 // wajah pembicara utuh, anti-kembar, anti-tembus jarak-aman,
 // watermark Dunia Bloxe kecil tengah, subtitle karaoke saja,
 // tanpa musik latar. Mode render "lamaran-mesinwaktu".
+// Revisi nine 2026-12-31: (1) TANPA GIGI semua karakter, mulut/
+// bibir saja; (2) anti-tembus semua titik kontak dicek validasi
+// + posisi diperbaiki (kepala pelukan, bunga/tas/cincin tidak
+// masuk wajah/badan, kaki di pijakan kursi tidak masuk alas);
+// (3) motion tidak kaku: easing jalan dari jarak tempuh, pose
+// dihaluskan mesin karakter, isak/cheer/bicara bergelombang
+// halus, antisipasi+follow-through, berat badan berpindah.
 import * as THREE from "three";
 import { box, canvasTex, clamp, cyl, lerp, mat, mesh, smooth, sph } from "../original/util";
 import { Character, type Pose } from "./lamaran-character";
@@ -268,31 +275,49 @@ export function createLamaranMesinWaktu() {
   const talk = (a: Aktor, x: number, z: number, ry: number, t: number, extra: Partial<Pose> = {}) =>
     P0(a, x, z, ry, {
       talk: 1, mouth: "open", alis: "senang",
-      l: [0.5, 0.3 + Math.sin(t * 5.2) * 0.1, 0.3],
-      r: [-0.42, 0.05 + Math.cos(t * 4.6) * 0.08, 0.22],
-      head: [Math.sin(t * 3.1) * 0.05, Math.sin(t * 1.7) * 0.1, 0], ...extra,
+      // gestur bicara berlapis: dua tangan beda fase+frekuensi,
+      // kepala mengangguk halus, badan ikut bergoyang kecil
+      l: [0.5, 0.3 + Math.sin(t * 3.4) * 0.09 + Math.sin(t * 5.7) * 0.03, 0.3 + Math.cos(t * 2.6) * 0.04],
+      r: [-0.42, 0.05 + Math.cos(t * 2.9) * 0.07, 0.22 + Math.sin(t * 2.2) * 0.035],
+      lean: 0.05 + Math.sin(t * 1.8) * 0.025,
+      head: [Math.sin(t * 2.4) * 0.045, Math.sin(t * 1.35) * 0.09, Math.sin(t * 1.1) * 0.03], ...extra,
     }, t);
   const cheer = (a: Aktor, x: number, z: number, ry: number, t: number, fase = 0) =>
     P0(a, x, z, ry, {
-      p: [x, Math.abs(Math.sin(t * 6 + fase)) * 0.14, z], mouth: "grin", alis: "kaget",
-      l: [0.55, 0.85 + Math.sin(t * 7 + fase) * 0.08, 0.12],
-      r: [-0.55, 0.85 + Math.cos(t * 7 + fase) * 0.08, 0.12],
+      p: [x, Math.pow(0.5 - 0.5 * Math.cos(t * 5.2 + fase), 1.4) * 0.13, z], mouth: "grin", alis: "kaget",
+      l: [0.55, 0.85 + Math.sin(t * 4.4 + fase) * 0.09, 0.12],
+      r: [-0.55, 0.85 + Math.cos(t * 4.4 + fase) * 0.09, 0.12],
       head: [-0.12, Math.sin(t * 3 + fase) * 0.12, 0],
     }, t);
   /** Jalan/lari natural: kepala-badan-kaki searah, kaki bergantian
    * lutut menekuk, lengan berlawanan. Dari (x0,z0) ke (x1,z1). */
   const gerakKe = (a: Aktor, x0: number, z0: number, x1: number, z1: number, u: number, t: number, dur: number, extra: Partial<Pose> = {}, lari = false) => {
-    const k = clamp(u / dur);
+    // MOTION TIDAK KAKU: berangkat+berhenti easing lembut
+    // (antisipasi pelan -> jalan -> melambat), fase langkah dari
+    // JARAK TEMPUH (kaki tidak sliding/membeku), lutut menekuk
+    // saat kaki terangkat, lengan berlawanan, badan naik-turun
+    // dua kali per langkah + condong mengikuti kecepatan.
+    const k0 = clamp(u / dur);
+    const k = k0 * k0 * k0 * (k0 * (k0 * 6 - 15) + 10); // smootherstep
     const x = lerp(x0, x1, k), z = lerp(z0, z1, k);
     const ry = Math.atan2(x1 - x0, z1 - z0);
-    const freq = lari ? 11 : 7.5, amp = lari ? 0.42 : 0.3;
-    const step = Math.sin(t * freq) * (k > 0.02 && k < 0.98 ? 1 : 0);
+    const jarakTotal = Math.hypot(x1 - x0, z1 - z0);
+    const langkah = lari ? 0.62 : 0.46;               // panjang satu langkah
+    const fase = (k * jarakTotal / langkah) * Math.PI; // setengah siklus per langkah
+    const amp = lari ? 0.4 : 0.27;
+    const jalan = Math.sin(Math.PI * clamp(k0 * 1.15)) * (k0 > 0 && k0 < 1 ? 1 : 0); // memudar di ujung
+    const step = Math.sin(fase) * Math.min(1, jalan + 0.25);
+    const angkatL = Math.max(0, Math.cos(fase)) * jalan;
+    const angkatR = Math.max(0, -Math.cos(fase)) * jalan;
+    const bob = Math.abs(Math.sin(fase)) * (lari ? 0.055 : 0.032) * jalan;
     P0(a, x, z, ry, {
-      p: [x, Math.abs(Math.sin(t * freq)) * (lari ? 0.07 : 0.04) * (k < 0.98 ? 1 : 0), z],
-      lean: lari ? 0.22 : 0.06,
-      lf: [0.15, 0.07 + Math.max(0, step) * 0.16, step * amp],
-      rf: [-0.15, 0.07 + Math.max(0, -step) * 0.16, -step * amp],
-      l: [0.44, 0.02, -step * amp * 0.85], r: [-0.44, 0.02, step * amp * 0.85],
+      p: [x, bob, z],
+      lean: (lari ? 0.2 : 0.055) * (0.4 + 0.6 * jalan),
+      lf: [0.15, 0.07 + angkatL * 0.15, step * amp],
+      rf: [-0.15, 0.07 + angkatR * 0.15, -step * amp],
+      l: [0.44, 0.02 + angkatR * 0.03, -step * amp * 0.8],
+      r: [-0.44, 0.02 + angkatL * 0.03, step * amp * 0.8],
+      head: [0.03 * jalan, Math.sin(fase * 0.5) * 0.05 * jalan, Math.sin(fase) * 0.03 * jalan],
       ...extra,
     }, t);
     return { x, z, ry, k };
@@ -354,7 +379,7 @@ export function createLamaranMesinWaktu() {
   const nadiaMenyeberang = (u: number, t: number, dur: number, z0 = -2.3, z1 = 0.1, extra: Partial<Pose> = {}) => {
     const pos = gerakKe(nadia, 0.6, z0, 0.6, z1, u, t, dur, {
       mouth: "smile", alis: "senang",
-      head: [0.02, Math.sin(t * 1.15) * 0.55, 0], // menoleh kiri-kanan natural
+      head: [0.02 + Math.sin(t * 2.3) * 0.02, Math.sin(t * 0.95) * 0.52 + Math.sin(t * 2.1) * 0.05, Math.sin(t * 0.95 + 1.2) * 0.04], // menoleh kiri-kanan natural
       l: [0.46, -0.08, 0.14], r: [-0.4, 0.16, 0.3], // tas kiri, bunga kanan terpegang
       ...extra,
     });
@@ -369,7 +394,7 @@ export function createLamaranMesinWaktu() {
    * mengangkat/menopang kepala Nadia ke pangkuan — target IK
    * dihitung dari titik kontak permukaan, terpegang pas. */
   const adeganJalanan = (t: number, mataTertutup: number, bicaraNadia: boolean, bicaraRoy: boolean) => {
-    const isak = Math.abs(Math.sin(t * 5.4));
+    const isak = 0.5 - 0.5 * Math.cos(t * 4.6); // isak halus, tidak patah
     // Nadia miring ditopang: badan rebah, kepala terangkat jelas
     // dari jalanan di pangkuan Roy (kepala ~y0,78).
     P0(nadia, 0.72, 0.05, 0.18, {
@@ -383,30 +408,33 @@ export function createLamaranMesinWaktu() {
       head: [0.28, -0.3, 0.24],
     }, t);
     // Roy berlutut di samping, badan condong ke Nadia.
-    P0(roy, -0.12, 0.58, 1.15, {
-      p: [-0.12 + Math.sin(t * 21) * 0.006, isak * 0.02, 0.58], hipY: 0.48, lean: 0.34,
+    P0(roy, -0.28, 0.62, 1.12, {
+      p: [-0.28 + Math.sin(t * 9) * 0.005, isak * 0.018, 0.62], hipY: 0.48, lean: 0.3,
       lf: [0.2, 0.06, -0.42], rf: [-0.22, 0.06, 0.3], // berlutut satu kaki
-      // tangan KANAN mengangkat kepala Nadia: telapak di bawah
-      // sisi kepala Nadia (titik kontak permukaan kepala).
-      r: [-0.18, 0.34 + isak * 0.015, 0.52],
+      // tangan KANAN mengangkat kepala Nadia: telapak DI BAWAH
+      // sisi kepala Nadia, menempel permukaan, tidak masuk
+      // kepala dan tidak melayang (anti-tembus).
+      r: [-0.02, 0.58 + isak * 0.012, 0.5],
       // tangan KIRI menopang punggung Nadia: telapak menempel
-      // permukaan punggung, lengan melingkungi badan Nadia.
-      l: [0.34, 0.06 + isak * 0.015, 0.55],
+      // permukaan punggung/bahu Nadia dari samping.
+      l: [0.5, 0.3 + isak * 0.012, 0.48],
       mouth: bicaraRoy ? "open" : "o", talk: bicaraRoy ? 0.8 : 0,
       alis: "sedih", hidung: "kerut", emosi: "takutDitinggal",
       tear: true, lids: 0.4,
       head: [0.42 + isak * 0.06, 0.28, 0.06],
     }, t);
     // bunga + tas jatuh di jalanan dekat mereka (aman, rapi)
-    bunga.visible = true; bunga.position.set(1.35, 0.16, 0.75); bunga.rotation.set(1.35, 0.4, 0.2);
-    tas.visible = true; tas.position.set(1.5, 0.2, -0.25); tas.rotation.set(0.2, 0.7, 1.25);
+    bunga.visible = true; bunga.position.set(1.62, 0.16, 0.95); bunga.rotation.set(1.35, 0.4, 0.2);
+    tas.visible = true; tas.position.set(1.72, 0.2, -0.42); tas.rotation.set(0.2, 0.7, 1.25);
   };
   /** Roy di kursi masa depan tertunduk menangis -> tekad bangkit. */
   const royKursiNangis = (t: number, tekad: number, bicara: boolean) => {
-    const isak = Math.abs(Math.sin(t * 5.2)) * (1 - tekad * 0.7);
+    const isak = (0.5 - 0.5 * Math.cos(t * 4.4)) * (1 - tekad * 0.7); // bahu bergetar halus
     P0(roy, -1.25, -0.72, 0.12, {
-      p: [-1.25 + Math.sin(t * 19) * 0.007, 0.34 + isak * 0.03, -0.72], hipY: 0.52,
-      lf: [0.19, 0.07, 0.48], rf: [-0.19, 0.07, 0.48],
+      p: [-1.25 + Math.sin(t * 8) * 0.006, 0.34 + isak * 0.026, -0.72], hipY: 0.52,
+      // kaki menapak pijakan tingkat alas kursi (atas tier y0,60),
+      // tidak masuk alas (anti-tembus karakter-objek)
+      lf: [0.19, 0.29, 0.44], rf: [-0.19, 0.29, 0.44],
       lean: lerp(0.42, 0.08, tekad),
       l: [0.42, lerp(-0.05, 0.34, tekad), 0.34], // tangan ke tombol reset saat tekad
       r: [-0.42, lerp(-0.05, 0.2, tekad), 0.3],
@@ -453,10 +481,10 @@ export function createLamaranMesinWaktu() {
     { t0: 57.5, t1: 60.5, x: 1.55, hy: K, z: 2.1, vh: [3.6, 3.35], yaw: -0.25, siapa: "roy tahan nadia trotoar alihkan bunga" },
     { t0: 60.5, t1: 62.5, x: 0.9, hy: 1.8, z: 1.2, vh: [4.6, 4.3], yaw: 0.1, siapa: "motor ngebut lewat depan mereka" },
     { t0: 62.5, t1: 66, x: 0.75, hy: K, z: 2.15, vh: [2.55, 2.34], yaw: -0.1, siapa: "nadia kamu menyelamatkanku" },
-    { t0: 66, t1: 69, x: 2.15, hy: K, z: 2.05, vh: [2.55, 2.3], yaw: -0.35, siapa: "roy kali ini tidak terlambat" },
+    { t0: 66, t1: 69, x: 2.28, hy: K, z: 2.05, vh: [2.55, 2.3], yaw: -0.35, siapa: "roy kali ini tidak terlambat" },
     { t0: 69, t1: 73, x: 1.45, hy: 1.9, z: 2.1, vh: [3.7, 3.45], yaw: -0.15, siapa: "peluk haru menangis lega cincin" },
     { t0: 73, t1: 76.5, x: 0.75, hy: K, z: 2.15, vh: [2.5, 2.3], yaw: -0.08, siapa: "zoom wajah nadia malu merona" },
-    { t0: 76.5, t1: 79.5, x: 2.15, hy: K, z: 2.05, vh: [2.5, 2.3], yaw: -0.32, siapa: "zoom wajah roy haru" },
+    { t0: 76.5, t1: 79.5, x: 2.1, hy: K, z: 2.05, vh: [2.5, 2.3], yaw: -0.32, siapa: "zoom wajah roy haru" },
     { t0: 79.5, t1: 83, x: -0.15, hy: 1.66, z: -0.72, vh: [2.55, 2.36], yaw: -0.12, siapa: "nadia kita pulang ke rumah kursi berdua" },
     { t0: 83, t1: 86.5, x: -1.25, hy: 1.66, z: -0.72, vh: [2.55, 2.34], yaw: 0.14, siapa: "roy pegang tanganku pulang berdua" },
     { t0: 86.5, t1: 89.5, x: -0.7, hy: 1.7, z: -0.9, vh: [4.6, 4.3], yaw: 0, siapa: "perpindahan waktu sampai rumah hangat" },
@@ -490,7 +518,7 @@ export function createLamaranMesinWaktu() {
       }, t);
       nadiaMenyeberang(t, t, 11.5, -2.3, 0.05, t >= 3.2 && t < 6.0 ? { talk: 1, mouth: "open", head: [0, -0.5, 0] } : {});
       // motor ngebut dari jauh makin dekat, klakson+rem di akhir
-      const mx = lerp(-13, -0.55, Math.pow(clamp(t / 11.7), 1.6));
+      const mx = lerp(-13, -0.95, Math.pow(clamp(t / 11.7), 1.6)); // berhenti sebelum Nadia, tidak tembus
       taruhMotor(motor1, mx, -0.35, 1, mx + 13, clamp(t / 10), t, { ekspresi: "galak", alis: "marah" });
       P0(sinta, 3.6, 2.5, -0.7, { mouth: "smile" }, t);
       P0(nenek, 5.15, 2.7, -0.8, { mouth: "smile" }, t);
@@ -506,7 +534,7 @@ export function createLamaranMesinWaktu() {
       if (t < 33.2) {
         // Roy pegang tangan Nadia di trotoar, Nadia lepas menyeberang
         const lepas = clamp((t - 31.5) / 1.6);
-        talk(roy, -0.9, 1.7, 0.7, t, {
+        talk(roy, -0.98, 1.72, 0.7, t, {
           ekspresi: "gugupBerkeringat", alis: "kaget", tear: t > 30.5,
           l: [0.58, 0.22, 0.42], r: [-0.42, 0.1, 0.2],
         });
@@ -528,7 +556,7 @@ export function createLamaranMesinWaktu() {
         }, t);
         taruhMotor(motor1, -3.6, -0.35, 1, 9, 0.05, t, { ekspresi: "kaget", alis: "kaget" });
         // motor lain lolos dari arah berlawanan
-        const mx2 = lerp(12, 1.35, Math.pow(clamp((t - 36.8) / 2.9), 1.5));
+        const mx2 = lerp(12, 1.75, Math.pow(clamp((t - 36.8) / 2.9), 1.5)); // lewat samping Nadia, tidak tembus badan
         if (t > 36.8) taruhMotor(motor2, mx2, 0.62, -1, 12 - mx2, 1, t, { ekspresi: "galak", alis: "marah" });
       } else {
         adeganJalanan(t, clamp((t - 40.6) / 1.2), false, false);
@@ -568,53 +596,56 @@ export function createLamaranMesinWaktu() {
       } else if (t < 62.5) {
         // Roy tahan Nadia DI TROTOAR: tangan terpegang pas di lengan
         // Nadia + alihkan perhatian dengan bunga. Nadia tidak turun.
-        P0(roy, 2.15, 2.05, -0.85, {
-          ekspresi: "gugupBerkeringat", alis: "kaget", hidung: "kembang", lean: 0.14,
-          l: [0.52, 0.3, 0.38], // tangan kiri terpegang pas di lengan Nadia
-          r: [-0.42, 0.42, 0.42], // tangan kanan sodorkan bunga
+        P0(roy, 2.28, 2.08, -0.85, {
+          ekspresi: "gugupBerkeringat", alis: "kaget", hidung: "kembang", lean: 0.1,
+          l: [0.6, 0.28, 0.4], // tangan kiri terpegang pas di lengan Nadia
+          r: [-0.4, 0.18, 0.44], // tangan kanan sodorkan bunga rendah, jauh dari wajah
           head: [0, -0.35, 0],
         }, t);
-        P0(nadia, 0.95, 1.95, 0.75, {
+        P0(nadia, 0.88, 1.92, 0.75, {
           mouth: "o", alis: "kaget", ekspresi: "kaget",
           l: [0.46, -0.08, 0.14], r: [-0.48, 0.24, 0.3], head: [0, 0.5, 0],
         }, t);
-        tas.visible = true; tas.position.set(1.47, 0.78, 2.05);
-        bunga.visible = true; bunga.position.set(1.62, 1.32, 2.42); bunga.rotation.set(0.3, 0, -0.25);
+        tas.visible = true; tas.position.set(1.36, 0.66, 1.7); tas.rotation.set(0, 0.4, 0.06); // tergantung di tangan kiri Nadia
+        bunga.visible = true; bunga.position.set(1.72, 1.02, 2.52); bunga.rotation.set(0.3, 0, -0.25);
         kucingKecil.visible = true; kucingKecil.position.set(2.85, 0, 2.75);
         const mx = lerp(-13, 7.5, Math.pow(clamp((t - 57.5) / 5.2), 1.35));
         taruhMotor(motor1, mx, -0.35, 1, mx + 13, 1, t, { ekspresi: "galak", alis: "marah" });
       } else {
         // Nadia selamat di trotoar, motor berhenti jauh, peluk haru
         if (t < 69) {
-          talk(nadia, 0.95, 1.95, 0.55, t, { ekspresi: "jatuhCinta", alis: "senang", tear: true, l: [0.5, 0.42, 0.36], r: [-0.42, 0.2, 0.3] });
-          if (t >= 66) talk(roy, 2.15, 2.05, -0.65, t, { ekspresi: "menangis", alis: "sedih", hidung: "kerut", tear: true, l: [0.52, 0.3, 0.38], r: [-0.44, 0.14, 0.3] });
-          else P0(roy, 2.15, 2.05, -0.65, { ekspresi: "menangis", mouth: "o", alis: "sedih", tear: true, l: [0.52, 0.3, 0.38], r: [-0.44, 0.14, 0.3] }, t);
+          talk(nadia, 0.88, 1.92, 0.55, t, { ekspresi: "jatuhCinta", alis: "senang", tear: true, l: [0.5, 0.42, 0.36], r: [-0.42, 0.2, 0.3] });
+          if (t >= 66) talk(roy, 2.28, 2.08, -0.65, t, { ekspresi: "menangis", alis: "sedih", hidung: "kerut", tear: true, l: [0.52, 0.3, 0.38], r: [-0.44, 0.14, 0.3] });
+          else P0(roy, 2.28, 2.08, -0.65, { ekspresi: "menangis", mouth: "o", alis: "sedih", tear: true, l: [0.52, 0.3, 0.38], r: [-0.44, 0.14, 0.3] }, t);
         } else {
           // peluk haru menangis lega, cincin muncul, warga sorak
-          P0(roy, 1.85, 2.05, -0.95, {
-            ekspresi: "menangis", mouth: "grin", alis: "senang", tear: true, lean: 0.16,
-            l: [0.5, 0.38, 0.44], r: [-0.34, 0.3, 0.46], head: [0.18, -0.3, 0.08],
+          // peluk haru anti-tembus: jarak pusat 1,24 m + stagger
+          // kedalaman, kepala bersebelahan tidak saling masuk,
+          // tangan menempel permukaan bahu/punggung lawan.
+          P0(roy, 2.02, 2.24, -0.95, {
+            ekspresi: "menangis", mouth: "grin", alis: "senang", tear: true, lean: 0.09,
+            l: [0.54, 0.36, 0.4], r: [-0.3, 0.28, 0.42], head: [0.16, -0.34, 0.1],
           }, t);
-          P0(nadia, 0.95, 1.95, 0.85, {
-            ekspresi: t < 73 ? "jatuhCinta" : "maluMerona", mouth: "grin", alis: "senang", tear: t < 74, lean: 0.14,
-            l: [0.48, 0.4, 0.42], r: [-0.36, 0.32, 0.44], head: [0.14, 0.32, -0.06],
+          P0(nadia, 0.9, 1.86, 0.85, {
+            ekspresi: t < 73 ? "jatuhCinta" : "maluMerona", mouth: "grin", alis: "senang", tear: t < 74, lean: 0.08,
+            l: [0.5, 0.38, 0.4], r: [-0.32, 0.3, 0.42], head: [0.12, 0.36, -0.08],
           }, t);
-          cincin.visible = true; cincin.position.set(1.42, 1.05, 2.55); cincin.rotation.y = 0.4;
+          cincin.visible = true; cincin.position.set(1.46, 0.92, 2.72); cincin.rotation.y = 0.4; // di depan, tidak masuk badan
           cheer(sinta, 3.6, 2.5, -0.7, t, 1);
           cheer(bimo, -2.6, 2.4, 0.7, t, 2);
           P0(nenek, 5.15, 2.7, -0.85, { mouth: "grin", alis: "senang", l: [0.5, 0.6, 0.2], r: [-0.5, 0.6, 0.2] }, t);
         }
-        bunga.visible = true; bunga.position.set(0.45, 1.18, 2.3); bunga.rotation.set(0.3, 0, 0.25);
-        tas.visible = true; tas.position.set(1.47, 0.78, 2.05);
+        bunga.visible = true; bunga.position.set(0.38, 1.1, 2.42); bunga.rotation.set(0.3, 0, 0.25);
+        tas.visible = true; tas.position.set(1.36, 0.66, 1.66); tas.rotation.set(0, 0.4, 0.06);
         kucingKecil.visible = true; kucingKecil.position.set(2.85, 0, 2.75);
         taruhMotor(motor1, 5.6, -0.35, 1, 18.6, 0, t, { ekspresi: "sedih", alis: "sedih", head: [0.38, -0.4, 0] });
       }
     } else { // ===== pulang berdua kursi mesin waktu =====
       // duduk berdua, pegangan tangan terpegang pas di tengah jok
-      const isak = Math.abs(Math.sin(t * 4.6)) * clamp((92 - t) / 6);
+      const isak = (0.5 - 0.5 * Math.cos(t * 4.2)) * clamp((92 - t) / 6);
       P0(roy, -1.35, -0.72, 0.18, {
         p: [-1.35, 0.34, -0.72], hipY: 0.52,
-        lf: [0.19, 0.07, 0.48], rf: [-0.19, 0.07, 0.48],
+        lf: [0.19, 0.29, 0.44], rf: [-0.19, 0.29, 0.44], // kaki di pijakan alas, tidak tembus
         mouth: t >= 83 && t < 86.2 ? "open" : "grin", talk: t >= 83 && t < 86.2 ? 0.9 : 0,
         ekspresi: "menangis", alis: "senang", hidung: "kerut", tear: t < 88, lean: 0.1,
         l: [0.58, 0.24 + isak * 0.012, 0.4], // tangan kiri terpegang tangan Nadia
@@ -622,7 +653,7 @@ export function createLamaranMesinWaktu() {
       }, t);
       P0(nadia, -0.05, -0.72, -0.15, {
         p: [-0.05, 0.34, -0.72], hipY: 0.52,
-        lf: [0.19, 0.07, 0.48], rf: [-0.19, 0.07, 0.48],
+        lf: [0.19, 0.29, 0.44], rf: [-0.19, 0.29, 0.44], // kaki di pijakan alas, tidak tembus
         mouth: (t >= 79.5 && t < 81.1) || t >= 87.5 ? "open" : "grin",
         talk: (t >= 79.5 && t < 81.1) || t >= 87.5 ? 0.9 : 0,
         ekspresi: t >= 87.5 ? "tertawa" : "jatuhCinta", alis: "senang", tear: t < 87, lean: 0.1,
@@ -764,13 +795,12 @@ export function createLamaranMesinWaktu() {
     [{ nama: "roy", x: -2.3, z: 2.3 }, { nama: "nadia", x: 0.6, z: -1.2 }, { nama: "sinta", x: 3.6, z: 2.5 }, { nama: "nenek", x: 5.15, z: 2.7 }],
     [{ nama: "kafe", x: 0.6, z: -6.4, lebar: 13, dalam: 0.6 }, { nama: "kapsul mesin waktu", x: -3.6, z: 2.7, lebar: 1.4, dalam: 1.4 }]);
   validasiJarakAmanAdegan("jalanan menopang",
-    [{ nama: "roy", x: 0.02, z: 0.62 }, { nama: "nadia", x: 0.62, z: 0.18 }, { nama: "sinta", x: 2.45, z: 1.35 }, { nama: "bimo", x: -2.3, z: 1.5 }, { nama: "nenek", x: 3.7, z: 2.0 }],
+    [{ nama: "roy", x: -0.18, z: 0.66 }, { nama: "nadia", x: 0.62, z: 0.18 }, { nama: "sinta", x: 2.45, z: 1.35 }, { nama: "bimo", x: -2.3, z: 1.5 }, { nama: "nenek", x: 3.7, z: 2.0 }],
     [{ nama: "motor berhenti", x: 2.6, z: -0.35, lebar: 2.3, dalam: 0.7 }],
     [{ a: "roy", b: "nadia", min: 0.55, alasan: "Roy berlutut menopang punggung+mengangkat kepala Nadia terpegang pas" }]);
   validasiJarakAmanAdegan("tahan trotoar berhasil",
-    [{ nama: "roy", x: 2.15, z: 2.05 }, { nama: "nadia", x: 0.95, z: 1.95 }],
-    [{ nama: "kafe", x: 0.6, z: -6.4, lebar: 13, dalam: 0.6 }],
-    [{ a: "roy", b: "nadia", min: 1.1, alasan: "tangan Roy terpegang pas di lengan Nadia di trotoar" }]);
+    [{ nama: "roy", x: 2.28, z: 2.08 }, { nama: "nadia", x: 0.88, z: 1.92 }],
+    [{ nama: "kafe", x: 0.6, z: -6.4, lebar: 13, dalam: 0.6 }]);
   validasiJarakAmanAdegan("kursi berdua pulang",
     [{ nama: "roy", x: -1.35, z: -0.72 }, { nama: "nadia", x: -0.05, z: -0.72 }],
     [{ nama: "kursi mesin waktu", x: -0.7, z: -0.9, lebar: 3.0, dalam: 1.6 }, { nama: "sofa rumah", x: 4.4, z: -3.1, lebar: 3.45, dalam: 0.9 }],
@@ -779,8 +809,23 @@ export function createLamaranMesinWaktu() {
       { a: "roy", b: "kursi mesin waktu", alasan: "Roy duduk di kursi mesin waktu" },
       { a: "nadia", b: "kursi mesin waktu", alasan: "Nadia duduk di kursi mesin waktu" },
     ]);
-  // titik kontak tangan-kepala Nadia: telapak di permukaan kepala
+  validasiJarakAmanAdegan("gagal2 pegang tangan trotoar",
+    [{ nama: "roy", x: -0.98, z: 1.72 }, { nama: "nadia", x: 0.35, z: 1.55 }, { nama: "motor tahan", x: -3.6, z: -0.35 }],
+    [{ nama: "kafe", x: 0.6, z: -6.4, lebar: 13, dalam: 0.6 }]);
+  validasiJarakAmanAdegan("peluk haru trotoar",
+    [{ nama: "roy", x: 2.02, z: 2.24 }, { nama: "nadia", x: 0.9, z: 1.86 }, { nama: "sinta", x: 3.6, z: 2.5 }, { nama: "bimo", x: -2.6, z: 2.4 }, { nama: "nenek", x: 5.15, z: 2.7 }],
+    [{ nama: "motor berhenti jauh", x: 5.6, z: -0.35, lebar: 2.3, dalam: 0.7 }, { nama: "kafe", x: 0.6, z: -6.4, lebar: 13, dalam: 0.6 }],
+    [{ a: "roy", b: "nadia", min: 1.12, alasan: "peluk haru tangan di permukaan bahu/punggung, kepala stagger tidak saling masuk" }]);
+  validasiJarakAmanAdegan("kursi roy sendiri reset",
+    [{ nama: "roy", x: -1.25, z: -0.72 }],
+    [{ nama: "kursi mesin waktu", x: -0.7, z: -0.9, lebar: 3.0, dalam: 1.6 }, { nama: "sofa rumah", x: 4.4, z: -3.1, lebar: 3.45, dalam: 0.9 }],
+    [{ a: "roy", b: "kursi mesin waktu", alasan: "Roy duduk di jok kursi, kaki di pijakan alas" }]);
+  // titik kontak tangan: permukaan sasaran, tidak masuk/melayang
   validasiTanganKontak("tangan roy mengangkat kepala nadia", [0.45, 0.55, 0.05], [0.62, 0.85, 0.0], 0.34);
+  validasiTanganKontak("tangan roy menopang punggung nadia", [0.32, 0.62, 0.42], [0.62, 0.78, 0.1], 0.34);
+  validasiTanganKontak("tangan roy terpegang lengan nadia trotoar", [1.62, 1.12, 2.18], [1.3, 1.18, 2.0], 0.3);
+  validasiTanganKontak("pegangan tangan pulang kursi", [-0.7, 1.1, -0.32], [-0.66, 1.08, -0.3], 0.03);
+  validasiTanganKontak("tangan peluk bahu nadia", [1.52, 1.32, 2.2], [1.24, 1.36, 2.05], 0.3);
 
   update(0);
   return { scene, camera, duration: 92, update, overlay, lines: MW_LINES };
