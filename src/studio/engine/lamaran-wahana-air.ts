@@ -26,7 +26,7 @@ import { Character, type Pose } from "./lamaran-character";
 import { pilihCastAntiKembar } from "./karakter200";
 import { applyMotifBaju } from "./motif-baju";
 import { bubbleTree } from "./motor-rumah";
-import { validasiJarakAmanAdegan, validasiTanganKontak } from "./jarak-aman";
+import { validasiJarakAmanAdegan, validasiTanganKontak, validasiJalurMeluncur } from "./jarak-aman";
 import {
   makeEmberBesar, makeKarungUji, makeKeranPipa, makeKincirSepeda,
   makeKolamKaret, makeMenaraSeluncuran, makeMeteran, makePerahuKaret,
@@ -248,15 +248,31 @@ export function createLamaranWahanaAir() {
       mouth: "grin", ekspresi: "tertawa", alis: "senang", ...extra,
     }, t);
 
-  // posisi perahu sepanjang film
+  // posisi perahu sepanjang film — ANTI-TEMBUS MELUNCUR
+  // (nine 2026-12-31 "pas mau meluncur masih tembus"):
+  // dulu perahu LOMPAT 0,6 m dari platform (-4,15) ke awal
+  // ramp (-3,55) di t=65,8 menembus pagar/platform, lebar
+  // perahu 2,04 > lebar seluncuran 0,92 menembus dinding
+  // samping, dan jatuh lompat di akhir ramp. Sekarang:
+  // seluncuran dilebarkan 2,05, perahu skala 0,92 (setengah
+  // lebar 0,94 < dinding samping 1,06), dasar perahu
+  // menempel permukaan ramp, posisi berkesinambungan
+  // platform -> awal ramp -> meluncur -> mengapung.
+  const PERAHU_PLATFORM = { x: -3.85, y: 4.64, z: -1.58, ry: 0.95 };
   const posPerahu = (t: number): { x: number; y: number; z: number; ry: number } => {
     if (t < 54.5) return { x: 5.0, y: 0.02, z: 5.1, ry: -0.4 };            // di samping kolam
     if (t < 59) { const u = smooth(clamp((t - 56.5) / 2.5));              // diangkat kincir ke menara
-      return { x: lerp(5.0, -4.15, u), y: lerp(0.02, 4.78, u) + Math.sin(u * Math.PI) * 0.7, z: lerp(5.1, -1.6, u), ry: lerp(-0.4, 1.15, u) }; }
-    if (t < 63.5) return { x: -4.15, y: 4.78 + Math.sin(t * 2.4) * 0.02, z: -1.6, ry: 1.15 }; // di platform atas
-    if (t < 68) { const u = clamp((t - 65.8) / 1.9); const e = u * u;    // meluncur!
+      return { x: lerp(5.0, PERAHU_PLATFORM.x, u), y: lerp(0.02, PERAHU_PLATFORM.y, u) + Math.sin(u * Math.PI) * 0.7, z: lerp(5.1, PERAHU_PLATFORM.z, u), ry: lerp(-0.4, PERAHU_PLATFORM.ry, u) }; }
+    if (t < 63.5) return { ...PERAHU_PLATFORM, y: PERAHU_PLATFORM.y + Math.sin(t * 2.4) * 0.015 }; // dasar di platform (atas platform 4,66)
+    if (t < 65.8) { const u = smooth(clamp((t - 63.5) / 2.3));            // didorong pelan platform -> awal ramp, tanpa lompat
+      const a = seluncuran.titik(0);
+      return { x: lerp(PERAHU_PLATFORM.x, a.x, u), y: lerp(PERAHU_PLATFORM.y, a.y + 0.03, u), z: lerp(PERAHU_PLATFORM.z, a.z, u), ry: PERAHU_PLATFORM.ry }; }
+    if (t < 67.7) { const u = clamp((t - 65.8) / 1.9); const e = u * u;   // meluncur, dasar menempel ramp
       const p = seluncuran.titik(e);
-      return { x: p.x, y: p.y + 0.12, z: p.z, ry: 1.15 - e * 0.5 }; }
+      return { x: p.x, y: p.y + 0.03, z: p.z, ry: 0.95 - e * 0.3 }; }
+    if (t < 68.6) { const u = smooth(clamp((t - 67.7) / 0.9));            // akhir ramp -> mengapung, tanpa jatuh lompat
+      const a = seluncuran.titik(1);
+      return { x: lerp(a.x, 0.55, u), y: lerp(a.y + 0.03, 0.38, u), z: lerp(a.z, 1.25, u), ry: lerp(0.65, 0.65, u) }; }
     const apung = Math.sin(t * 2.1) * 0.035;                              // mengapung di kolam
     return { x: 0.55, y: 0.38 + apung, z: 1.25, ry: 0.65 + Math.sin(t * 0.8) * 0.05 };
   };
@@ -334,13 +350,14 @@ export function createLamaranWahanaAir() {
     const pp = posPerahu(t);
     perahu.visible = t >= 52.4;
     perahu.position.set(pp.x, pp.y, pp.z);
+    perahu.scale.setScalar(0.92); // setengah lebar 0,94 muat di seluncuran lebar 2,05
     perahu.rotation.set(Math.sin(t * 2.1) * 0.02, pp.ry, Math.cos(t * 1.8) * 0.025);
     // karung uji meluncur langkah 6
     if (t >= 45.5 && t < 54.5) {
       karung.visible = true;
       const u = clamp((t - 48.2) / 1.7);
       const p = seluncuran.titik(u * u);
-      karung.position.set(t < 48.2 ? -3.55 : p.x, (t < 48.2 ? 4.85 : p.y + 0.18), t < 48.2 ? -1.55 : p.z);
+      karung.position.set(t < 48.2 ? -3.55 : p.x, (t < 48.2 ? 4.72 : p.y + 0.04), t < 48.2 ? -1.55 : p.z); // dasar karung menempel ramp
       karung.rotation.z = u * 2.2;
     } else karung.visible = false;
     // jemuran basah setelah muncrat
@@ -451,7 +468,7 @@ export function createLamaranWahanaAir() {
         const u = clamp((t - 70.4) / 1.8);
         const p = seluncuran.titik(u * u);
         P0(bimo, p.x, p.z, 1.0, {
-          p: [p.x, p.y + 0.3, p.z], hipY: 0.5, lean: -0.15, mouth: "grin", ekspresi: "tertawa",
+          p: [p.x, p.y + 0.02, p.z], hipY: 0.5, // kaki menempel permukaan ramp, tidak tembus/melayang lean: -0.15, mouth: "grin", ekspresi: "tertawa",
           lf: [0.17, 0.1, 0.5], rf: [-0.17, 0.1, 0.5],
           l: [0.64, 0.82, 0.15], r: [-0.64, 0.82, 0.15], head: [-0.16, 0, 0],
         }, t);
@@ -595,6 +612,30 @@ export function createLamaranWahanaAir() {
   validasiJarakAmanAdegan("penutup grup wahana",
     [{ nama: "roy", x: -2.2, z: 5.6 }, { nama: "rania", x: 1.8, z: 5.6 }, { nama: "bimo", x: -4.2, z: 5.4 }, { nama: "sinta", x: 4.4, z: 5.4 }],
     [{ nama: "kolam karet", x: 0.4, z: 1.1, lebar: 6.9, dalam: 6.9 }]);
+  // validasi jalur meluncur anti-tembus (platform->ramp->air)
+  {
+    const sampelPerahu = [];
+    for (let tt = 63.5; tt <= 68.6; tt += 1 / 30) {
+      const pp2 = posPerahu(tt);
+      const diRamp = tt >= 65.8 && tt < 67.7;
+      const u2 = clamp((tt - 65.8) / 1.9);
+      sampelPerahu.push({ t: tt, x: pp2.x, y: pp2.y, z: pp2.z,
+        dasarY: pp2.y + 0.018, rampY: diRamp ? seluncuran.titik(u2 * u2).y + 0.045 : null });
+    }
+    validasiJalurMeluncur("perahu berdua meluncur", sampelPerahu, 0.94, 1.06);
+    const sampelKarung = [];
+    for (let tt = 48.2; tt <= 49.9; tt += 1 / 30) {
+      const u2 = clamp((tt - 48.2) / 1.7); const p2 = seluncuran.titik(u2 * u2);
+      sampelKarung.push({ t: tt, x: p2.x, y: p2.y + 0.04, z: p2.z, dasarY: p2.y + 0.05, rampY: p2.y + 0.045 });
+    }
+    validasiJalurMeluncur("karung uji meluncur", sampelKarung, 0.34, 1.06);
+    const sampelBimo = [];
+    for (let tt = 70.4; tt <= 72.2; tt += 1 / 30) {
+      const u2 = clamp((tt - 70.4) / 1.8); const p2 = seluncuran.titik(u2 * u2);
+      sampelBimo.push({ t: tt, x: p2.x, y: p2.y + 0.02, z: p2.z, dasarY: p2.y + 0.12, rampY: p2.y + 0.045 });
+    }
+    validasiJalurMeluncur("bimo meluncur", sampelBimo, 0.53, 1.06);
+  }
   validasiTanganKontak("tangan roy menekan tambal kolam", [2.85, 0.8, 3.55], [2.78, 0.5, 3.48], 0.3);
   validasiTanganKontak("tangan roy pegangan perahu", [0.45, 1.05, 1.55], [0.35, 0.95, 1.75], 0.22);
   validasiTanganKontak("tangan rania pegangan perahu", [1.15, 1.05, 1.15], [1.05, 0.95, 1.0], 0.22);
