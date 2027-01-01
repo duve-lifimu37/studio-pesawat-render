@@ -380,3 +380,34 @@ export function validasiKoridorJalurBebasPenghalang(
   }
   return [`${nama}: lulus koridor jalur bebas penghalang (${penghalang.length} penghalang)`];
 }
+
+/**
+ * DUDUK PANTAT TEMPEL KURSI (mengikat, nine 2027-01-01:
+ * "posisi duduk perbaiki salah itu pantat harus tempel di kursi").
+ * Dasar torso/pantat karakter = rootY + hipY - offsetBawah
+ * (cowok 0,05; cewek 0,14 dari profil torso lamaran) WAJIB
+ * menempel permukaan kursi/jok/bangku/kasur: tidak melayang,
+ * tidak masuk menembus. Kaki menapak lantai (footY <= 0,12).
+ * THROW = render ditolak sampai posisi duduk diperbaiki.
+ */
+export interface DudukKontak {
+  nama: string; permukaanKursiY: number; rootY: number; hipY: number;
+  female: boolean; footY: number;
+}
+export function validasiDudukPantatTempel(duduk: DudukKontak[]): string[] {
+  const masalah: string[] = [];
+  for (const d of duduk) {
+    const dasarPantat = d.rootY + d.hipY - (d.female ? 0.14 : 0.05);
+    const selisih = dasarPantat - d.permukaanKursiY;
+    if (selisih > 0.03) masalah.push(`${d.nama}: pantat MELAYANG ${selisih.toFixed(2)} m di atas kursi`);
+    if (selisih < -0.03) masalah.push(`${d.nama}: pantat TEMBUS kursi ${(-selisih).toFixed(2)} m`);
+    if (d.footY > 0.12) masalah.push(`${d.nama}: kaki melayang (footY ${d.footY.toFixed(2)} m), harus menapak`);
+  }
+  if (masalah.length) {
+    throw new Error(`DUDUK SALAH — render ditolak, pantat harus tempel kursi:\\n- ${masalah.join("\\n- ")}`);
+  }
+  return [`duduk pantat tempel kursi: lulus (${duduk.length} posisi duduk)`];
+}
+/** hipY yang membuat pantat menempel permukaan kursi (rootY=0). */
+export const hipYDudukTempel = (permukaanKursiY: number, female: boolean) =>
+  permukaanKursiY + (female ? 0.15 : 0.06);

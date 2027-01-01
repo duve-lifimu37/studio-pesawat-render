@@ -191,7 +191,6 @@ export class Character {
   private flower?: THREE.Object3D;
   private tears = new THREE.Group();
   private blushes: THREE.Mesh[] = [];
-  private blushBase = 0.12;
   private sweat = new THREE.Group();
   private hearts = new THREE.Group();
   private layers = new Map<string, THREE.Group>();
@@ -207,7 +206,7 @@ export class Character {
   private sm = {
     p: null as V3 | null, ry: 0, rx: 0, rz: 0, hipY: 0.9, lean: 0,
     head: [0, 0, 0] as V3, l: null as V3 | null, r: null as V3 | null,
-    lf: null as V3 | null, rf: null as V3 | null, lids: 0.1, brow: 0, talkAmp: 0,
+    lf: null as V3 | null, rf: null as V3 | null, lids: 0.1, brow: 0, talkAmp: 0, blush: 0,
   };
   // SPRING BERLAPIS (prinsip motion nine 2026-12-31, referensi
   // bang-motion, implementasi orisinal kita): tiap bagian tubuh
@@ -335,7 +334,7 @@ export class Character {
     const uban = s.hairStyle === "gray" || s.hairStyle === "grayTipis" || (s.keriput ?? 0) >= 2;
     const browColor = uban ? ["#6b6266", "#7d7478", "#5d5558", "#8a8286"][bv % 4]
       : new THREE.Color(s.hair).lerp(new THREE.Color("#000000"), 0.25).getStyle();
-    const blushOp = (s.female ? 0.14 : 0.06) + (mv % 4) * 0.035;
+    const blushOp = 0; // blush hanya momen malu merona sebentar, lalu hilang
     const black = std("#160c08", 0.2);
     const shine = new THREE.MeshBasicMaterial({ color: "#ffffff" });
     for (const side of [-1, 1]) {
@@ -369,11 +368,11 @@ export class Character {
       h.add(ball(0.045, std("#b96a48", 0.6), [side * 0.515, -0.04, -0.005], [0.35, 1.1, 0.8]));
       const blush = new THREE.Mesh(
         new THREE.CircleGeometry(0.075, 24),
-        new THREE.MeshBasicMaterial({ color: "#d9443a", transparent: true, opacity: blushOp, depthWrite: false }),
+        new THREE.MeshBasicMaterial({ color: "#e88a7a", transparent: true, opacity: blushOp, depthWrite: false }),
       );
       blush.position.set(side * 0.27, -0.13, surf(side * 0.27, -0.13, 0.008));
       blush.rotation.set(0.25, side * 0.62, 0);
-      h.add(blush); this.blushes.push(blush); this.blushBase = blushOp;
+      blush.visible = false; h.add(blush); this.blushes.push(blush); void blushOp;
       if (s.freckles)
         for (const [dx, dy] of [[0.25, -0.1], [0.31, -0.14], [0.27, -0.17]])
           h.add(ball(0.014, std("#c2463a", 0.5), [side * dx, dy, surf(dx, dy, 0.002)], [1, 1, 0.6]));
@@ -911,10 +910,15 @@ export class Character {
     };
     const eksPose: Partial<Pose> = eks ? EKS[eks] : {};
     o = { ...o, ...eksPose }; // ekspresi menang atas alis/mulut pose biasa
+    // Merah pipi HANYA saat malu merona sebentar (dan lembut di
+    // happy ending jatuhCinta), memudar halus lalu HILANG total.
+    // Dilarang baseline blush tampil terus (nine 2027-01-01).
+    const blushTgt = eks === "maluMerona" ? 0.38 : eks === "jatuhCinta" ? 0.28 : 0;
+    this.sm.blush = smN("blush", this.sm.blush ?? 0, blushTgt, 0.14);
     this.blushes.forEach((b) => {
-      (b.material as THREE.MeshBasicMaterial).opacity =
-        eks === "maluMerona" ? 0.62 : eks === "jatuhCinta" ? 0.5 : eks === "tertawa" ? 0.34 : this.blushBase;
-      const sc = eks === "maluMerona" || eks === "jatuhCinta" ? 1.45 : 1;
+      (b.material as THREE.MeshBasicMaterial).opacity = this.sm.blush;
+      b.visible = this.sm.blush > 0.01;
+      const sc = 1 + this.sm.blush * 0.7;
       b.scale.set(sc, sc, 1);
     });
     this.sweat.visible = eks === "gugupBerkeringat";
