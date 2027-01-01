@@ -411,7 +411,7 @@ if (MODE === "antikembar") {
     async makeScore() { return { rate: 48000, length: 0, channels: 2, duration: 0 }; },
     scoreChunk(): string { return ""; },
   };
-} else if (MODE === "lamaran-dikira") {
+} else if (MODE === "lamaran-dikira" || MODE === "lamaran-dikira-fix") {
   const film = createLamaranDikira();
   const ui = document.createElement("canvas");
   ui.width = W; ui.height = H;
@@ -420,11 +420,18 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Dikira Anak Orang Kaya, Ternyata Bukan — Mall Mewah",
     beats: DK_BEATS,
-    duration: film.duration,
+    duration: MODE === "lamaran-dikira-fix" ? 53 : film.duration,
     frame(t: number): string {
-      film.update(t);
+      // fix segmen salah saja: baju 38-52, viral Bos 103-118, CEO 222-246
+      let tt = t;
+      if (MODE === "lamaran-dikira-fix") {
+        const SEG: [number, number][] = [[38, 52], [103, 118], [222, 246]];
+        let acc = 0;
+        for (const [a, b] of SEG) { if (t < acc + (b - a)) { tt = a + (t - acc); break; } acc += b - a; }
+      }
+      film.update(tt);
       gl.renderer.render(film.scene, film.camera);
-      film.overlay(overlay, t);
+      film.overlay(overlay, tt);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
       ctx.drawImage(gl.canvas, 0, 0, W, H);
       ctx.drawImage(ui, 0, 0, W, H);

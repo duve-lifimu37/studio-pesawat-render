@@ -118,6 +118,11 @@ export function createLamaranDikira() {
 
   // ---------- MALL MEWAH seperti mall asli ----------
   const mall = makeMallMewah(); scene.add(mall.root);
+  // kamera bersih: eskalator + tanaman foreground yang menutup subjek disembunyikan
+  mall.root.children.forEach((ch) => {
+    const px = ch.position.x, pz = ch.position.z;
+    if ((px === -9.5 && pz === 3.4) || (Math.abs(px + 15) < 0.7 && Math.abs(pz) > 3)) ch.visible = false;
+  });
 
   // ---------- SET warteg + jalan ----------
   const warteg = new THREE.Group(); scene.add(warteg);
@@ -291,7 +296,7 @@ export function createLamaranDikira() {
     14: { dimas: [1.5, 0.3, -0.5, "diri"], nadia: [-0.6, 0.2, 0.5, "diri"], ibunadia: [-2.7, -1.2, 0.3, "duduk"], sopir: [3.6, 1.4, -0.65, "diri"] },
     15: { nadia: [-2.5, -1.2, 0.25, "duduk"], iburoy: [-4.9, -0.4, 0.5, "diri"] },
     16: { roy: [-1.2, 0.2, 0.5, "diri"], nadia: [0.9, 0.2, -0.5, "diri"], iburoy: [-3.9, -0.7, 0.5, "diri"], bimo: [3.0, -0.8, -0.5, "diri"] },
-    17: { roy: [-1.2, 0.2, 0.5, "diri"], nadia: [0.9, 0.2, -0.5, "diri"], iburoy: [-3.9, -0.7, 0.5, "diri"], sopir: [3.4, 1.8, -0.65, "diri"], bram: [5.1, 1.2, -0.6, "diri"], pengawal: [6.7, 0.2, -0.6, "diri"] },
+    17: { roy: [-1.2, 0.2, 0.5, "diri"], nadia: [0.9, 0.2, -0.5, "diri"], iburoy: [-3.9, -0.7, 0.5, "diri"], sopir: [2.2, 1.4, -0.65, "diri"], bram: [3.9, 0.9, -0.6, "diri"], pengawal: [5.6, -0.2, -0.6, "diri"] },
   };
   const MALL_SCENES = new Set([0, 2, 3, 4, 6, 8, 9, 10, 11, 12]);
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
@@ -309,7 +314,7 @@ export function createLamaranDikira() {
     mobil.visible = s === 1 || s === 5 || s === 17;
     if (s === 1) { mobil.position.set(2.6, 0, 3.4); mobil.rotation.y = -0.3; }
     if (s === 5) { mobil.position.set(3.4, 0, 3.2); mobil.rotation.y = -0.35; }
-    if (s === 17) { mobil.position.set(5.6, 0, 3.2); mobil.rotation.y = -0.3; }
+    if (s === 17) { mobil.position.set(8.2, 0, 3.4); mobil.rotation.y = -0.3; }
     rain.visible = s === 1 || s === 5;
     if (rain.visible) for (let i = 0; i < NP; i++) {
       rainPos[i * 3] = -8 + ((i * 37) % 160) / 10;
