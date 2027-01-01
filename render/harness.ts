@@ -387,7 +387,7 @@ if (MODE === "antikembar") {
     async makeScore() { return { rate: 48000, length: 0, channels: 2, duration: 0 }; },
     scoreChunk(): string { return ""; },
   };
-} else if (MODE === "lamaran-anakkaya") {
+} else if (MODE === "lamaran-anakkaya" || MODE === "lamaran-anakkaya-fix") {
   const film = createLamaranAnakKaya();
   const ui = document.createElement("canvas");
   ui.width = W; ui.height = H;
@@ -396,11 +396,12 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Anak Orang Kaya Memilih Tinggal — Romantis Plot Twist",
     beats: AK_BEATS,
-    duration: film.duration,
+    duration: MODE === "lamaran-anakkaya-fix" ? 9.3 : film.duration,
     frame(t: number): string {
-      film.update(t);
+      const tt = MODE === "lamaran-anakkaya-fix" ? t + 184 : t;
+      film.update(tt);
       gl.renderer.render(film.scene, film.camera);
-      film.overlay(overlay, t);
+      film.overlay(overlay, tt);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
       ctx.drawImage(gl.canvas, 0, 0, W, H);
       ctx.drawImage(ui, 0, 0, W, H);

@@ -359,7 +359,7 @@ export function createLamaranAnakKaya() {
 
     // ---------- KAMERA penuh ke pembicara, wajah utuh ----------
     const spkNama = line.speaker === "pengawal" ? "pengawal1" : line.speaker;
-    const sp = place[spkNama] ?? place.roy;
+    const sp = li === 63 ? [-2.6, -1.2, 0, "duduk"] as Place : (place[spkNama] ?? place.roy);
     const wide = li === SCENE_START[s] || li === 63;
     const vh = wide ? 5.4 : 3.35;
     const yaw = sp[0] < 0 ? 0.28 : -0.28;
