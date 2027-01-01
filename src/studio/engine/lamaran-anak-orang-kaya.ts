@@ -190,8 +190,8 @@ export function createLamaranAnakKaya() {
   rain.frustumCulled = false; scene.add(rain);
 
   // ---------- PROPERTI dipegang pas ----------
-  const gelang = mesh(new THREE.TorusGeometry(0.17, 0.045, 10, 24), mat("#f28ab2", 0.6), 0, -5, 0, scene);
-  const gelangEmas = mesh(new THREE.TorusGeometry(0.17, 0.04, 10, 24), mat("#f6c453", 0.35), 0, -5, 0, scene);
+  const gelang = mesh(new THREE.TorusGeometry(0.12, 0.035, 10, 24), mat("#f28ab2", 0.6), 0, -5, 0, scene);
+  const gelangEmas = mesh(new THREE.TorusGeometry(0.12, 0.032, 10, 24), mat("#f6c453", 0.35), 0, -5, 0, scene);
   const kotakCincin = new THREE.Group(); scene.add(kotakCincin);
   box(0.42, 0.22, 0.42, mat("#8a2f5e", 0.6), 0, 0, 0, kotakCincin);
   box(0.44, 0.08, 0.44, mat("#f6c453", 0.45), 0, 0.14, 0, kotakCincin);
@@ -237,10 +237,14 @@ export function createLamaranAnakKaya() {
   castAnti[0].spec.hairStyle = "curtain";
   castAnti[1].spec.hairStyle = "waves";
   castAnti[1].spec.hair = "#4a2d1a";
+  castAnti[2].spec.hairStyle = "gray";
+  castAnti[2].spec.hair = "#5d5558";
   castAnti[4].spec.hairStyle = "bob";
   castAnti[5].spec.hairStyle = "sanggul";
   castAnti[6].spec.hairStyle = "hijab";
   castAnti[7].spec.hairStyle = "bun";
+  castAnti[8].spec.hairStyle = "short";
+  castAnti[13].spec.hairStyle = "crew";
   validasiCastAntiKembar(castAnti);
   interface Aktor { c: Character; motif: number; nama: string }
   const aktor: Record<string, Aktor> = {};
@@ -370,7 +374,7 @@ export function createLamaranAnakKaya() {
         const ax = a.c.root.position.x, az = a.c.root.position.z;
         const u = ((ax - posT.x) * dx + (az - posT.z) * dz) / (len * len);
         const tegak = Math.abs((ax - posT.x) * dz - (az - posT.z) * dx) / len;
-        if ((u > 0.03 && u < 0.92 && tegak < 1.4) || Math.hypot(ax - posT.x, az - posT.z) < 1.2) a.c.root.visible = false;
+        if ((u > 0.03 && u < 1.7 && tegak < 2.4) || Math.hypot(ax - posT.x, az - posT.z) < 1.2) a.c.root.visible = false;
       }
       for (const p of props) {
         if (!p.visible) continue;
