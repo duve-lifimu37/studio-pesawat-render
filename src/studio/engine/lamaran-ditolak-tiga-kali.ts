@@ -204,22 +204,20 @@ export function createLamaranDitolak() {
   const castAnti = pilihCastAntiKembar([
     { nama: "roy", id: 12, motif: 9, outfit: "navy" },
     { nama: "maya", id: 44, motif: 23, outfit: "kebayaC" },
-    { nama: "ayah", id: 151, motif: 35, outfit: "jacket" },
-    { nama: "ibuMaya", id: 112, motif: 41, outfit: "kebayaM" },
-    { nama: "dimas", id: 68, motif: 14, outfit: "plaid" },
-    { nama: "sinta", id: 57, motif: 27, outfit: "kebayaC" },
-    { nama: "ibu", id: 98, motif: 48, outfit: "kebayaM" },
-    { nama: "bimo", id: 85, motif: 52, outfit: "mustard" },
-    { nama: "burt", id: 129, motif: 60, outfit: "mustard" },
-    { nama: "pengawal1", id: 24, motif: 3, outfit: "navy" },
-    { nama: "pengawal2", id: 36, motif: 18, outfit: "navy" },
-    { nama: "sopir", id: 171, motif: 31, outfit: "jacket" },
+    { nama: "ayah", id: 68, motif: 35, outfit: "jacket" },
+    { nama: "ibuMaya", id: 105, motif: 41, outfit: "kebayaM" },
+    { nama: "dimas", id: 150, motif: 14, outfit: "plaid" },
+    { nama: "sinta", id: 172, motif: 27, outfit: "kebayaC" },
+    { nama: "ibu", id: 100, motif: 48, outfit: "kebayaM" },
+    { nama: "bimo", id: 82, motif: 52, outfit: "mustard" },
+    { nama: "burt", id: 135, motif: 60, outfit: "mustard" },
+    { nama: "pengawal1", id: 18, motif: 3, outfit: "navy" },
+    { nama: "pengawal2", id: 88, motif: 18, outfit: "navy" },
+    { nama: "sopir", id: 190, motif: 31, outfit: "jacket" },
   ]);
   castAnti[0].spec.hairStyle = "quiff";
   castAnti[1].spec.hairStyle = "waves";
   castAnti[5].spec.hairStyle = "bunTinggi";
-  castAnti[6].spec.hairStyle = "sanggul";
-  castAnti[8].spec.hairStyle = "hijab";
   validasiCastAntiKembar(castAnti);
   interface Aktor { c: Character; motif: number; nama: string }
   const aktor: Record<string, Aktor> = {};
