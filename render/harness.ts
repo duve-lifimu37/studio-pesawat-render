@@ -282,11 +282,12 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Roy dan Senja di Bus Sekolah — Sinetron Romantis Sedih",
     beats: BS_BEATS,
-    duration: MODE === "lamaran-bussenja-awal" ? 14 : film.duration, // awal saja: adegan pas dipakai ulang, tidak render ulang
+    duration: MODE === "lamaran-bussenja-awal" ? 23 : film.duration, // bagian salah saja: awal 0-14 + tengah Senja turun/besok kosong 45,5-54,5; adegan pas dipakai ulang
     frame(t: number): string {
-      film.update(t);
+      const tt = MODE === "lamaran-bussenja-awal" && t >= 14 ? t + 31.5 : t;
+      film.update(tt);
       gl.renderer.render(film.scene, film.camera);
-      film.overlay(overlay, t);
+      film.overlay(overlay, tt);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
       ctx.drawImage(gl.canvas, 0, 0, W, H);
       ctx.drawImage(ui, 0, 0, W, H);

@@ -36,7 +36,7 @@ export const BS_LINES: BsLine[] = [
   { start: 36.5, dur: 3.271, speaker: "roy", text: "Oh... ini cara Senja bicara." },
   { start: 41, dur: 2.338, speaker: "guru", text: "Kamu belajar bahasa isyarat, Roy?" },
   { start: 45.5, dur: 2.8, speaker: "roy", text: "Besok aku bicara pakai isyarat buat Senja." },
-  { start: 50, dur: 3.165, speaker: "roy", text: "Senja... hari ini kamu di mana?" },
+  { start: 50, dur: 3.165, speaker: "roy", text: "Biasanya Senja sudah di sini... hari ini kamu di mana?" },
   { start: 54.5, dur: 5.585, speaker: "guru", text: "Senja pindah sekolah hari ini, Roy. Dia tidak bisa mendengar sejak kecil." },
   { start: 59, dur: 3.013, speaker: "roy", text: "Senja! Aku baru tahu... maafkan aku!" },
   { start: 63.5, dur: 3.585, speaker: "ibu", text: "Sabar ya, Nak. Kebaikanmu dia ingat." },
@@ -333,8 +333,9 @@ export function createLamaranBusSenja() {
     close(27.5, 30, -0.72, 0, 0.35, 1.9), { t0: 30, t1: 32, jenis: "objek" },
     { t0: 32, t1: 34.6, jenis: "objek" }, close(34.6, 36.5, -0.72, 0, 0.25, 1.9),
     close(36.5, 38.8, 1.55, -0.7, -0.3), close(38.8, 41, -0.6, 0.4, 0.3),
-    close(41, 43.6, -0.5, 0.2, 0.28), { t0: 43.6, t1: 45.5, jenis: "wide", x: -0.5, hy: 1.9, z: 0, vh: [4.6, 4.3], yaw: 0.15 },
-    { t0: 45.5, t1: 47.2, jenis: "busDepan" }, { t0: 47.2, t1: 48.6, jenis: "busSamping" },
+    { t0: 41, t1: 43.5, jenis: "wide", x: -0.4, hy: 1.9, z: -0.4, vh: [5.2, 4.8], yaw: 0.08 }, // Senja turun bersama Roy, pamit isyarat
+    close(43.5, 45.5, -1.15, -1.0, 0.3, 1.95), // tatapan menahan, Senja pergi, jeda hening
+    { t0: 45.5, t1: 46.8, jenis: "busDepan" }, { t0: 46.8, t1: 48.6, jenis: "wide", x: -1.15, hy: 1.9, z: -1.0, vh: [4.8, 4.5], yaw: 0.1 }, // besok halte kosong, Roy dialog
     close(48.6, 50, -0.72, 0, 0.35, 1.9),
     close(50, 53.2, 1.55, -0.7, -0.3), close(53.2, 54.5, -0.6, 0.4, 0.25),
     { t0: 54.5, t1: 56.8, jenis: "wide", x: 0, hy: 1.9, z: -2, vh: [6.4, 6.0], yaw: 0.1 },
@@ -424,9 +425,8 @@ export function createLamaranBusSenja() {
     lamp.intensity = t >= 59 && t < 68 ? 26 : 0;
     const diBus = t < 18.5 || (t >= 23 && t < 36.5) || (t >= 48.6 && t < 50) || (t >= 68 && t < 70.2);
     busInt.visible = diBus;
-    kelas.visible = (t >= 36.5 && t < 45.5) || (t >= 50 && t < 54.5) || (t >= 70.2 && t < 72.5);
-    kamar.visible = (t >= 41 && t < 45.5) || (t >= 59 && t < 68);
-    if (t >= 41 && t < 45.5) kelas.visible = false;
+    kelas.visible = (t >= 36.5 && t < 41) || (t >= 50 && t < 54.5) || (t >= 70.2 && t < 72.5);
+    kamar.visible = t >= 59 && t < 68;
     luar.visible = !diBus && !kelas.visible && !kamar.visible;
     bangku.visible = luar.visible && t >= 84.5;
     matahari.visible = luar.visible && t >= 72.5;
@@ -445,10 +445,11 @@ export function createLamaranBusSenja() {
       rainGeo.attributes.position.needsUpdate = true;
     }
     // bus eksterior: datang 45,5-48,6; menjauh 54,5-59
-    busExt.visible = (t >= 45.5 && t < 48.6) || (t >= 54.5 && t < 59);
+    busExt.visible = (t >= 41 && t < 48.6) || (t >= 54.5 && t < 59);
     if (busExt.visible) {
       const u = t < 48.6 ? clamp((t - 45.5) / 3.1) : clamp((t - 54.5) / 4.5);
-      const bx = t < 48.6 ? lerp(-13, -1.5, smooth(u)) : lerp(2.5, 17, smooth(u));
+      const bx = t < 43.5 ? -3.2 : t < 45.5 ? lerp(-3.2, 14, smooth(clamp((t - 43.5) / 2))) : t < 48.6 ? lerp(-13, -1.5, smooth(u)) : lerp(2.5, 17, smooth(u));
+      pintuBus.position.x = 3.85 + (t >= 41 && t < 43.5 ? 0.95 : 0);
       busExt.position.set(bx, Math.abs(Math.sin(t * 11)) * 0.02, 2.2);
       busExt.rotation.y = 0;
       rodaBus.forEach((w) => (w.rotation.y = -bx / 0.58));
@@ -516,13 +517,36 @@ export function createLamaranBusSenja() {
       else P0(guru, 1.55, -0.7, -0.35, { mouth: "grin", head: [0.08, -0.3, 0] }, t);
       P0(hijab, 3.0, 0.5, -0.4, { mouth: "smile", head: [0, -0.35, 0] }, t);
       buku.position.set(-0.15, 0.95, 0.95); buku.rotation.set(-0.4, 0.3, 0);
-    } else if (t < 45.5) { // niat besok, surat
-      show(roy);
-      talk(roy, -0.5, 0.2, 0.3, t, { ekspresi: "tekad", l: [0.45, 0.35, 0.5] });
-      surat.position.set(-0.05, 1.28, 0.72); surat.rotation.set(-0.7, 0.15, 0);
-      buku.position.set(-1.3, 0.92, -0.1); buku.rotation.set(-0.3, 0.4, 0);
-    } else if (t < 50) { // bus datang, kursi kosong
-      if (t >= 48.6) {
+    } else if (t < 45.5) { // Senja turun bersama Roy, pamit isyarat, soul penjiwaan
+      show(roy); show(senja);
+      if (t < 42.4) {
+        // turun dari pintu bus berurutan ke halte, langkah terlihat
+        const u = smooth(clamp((t - 41) / 1.4));
+        jalan(senja, lerp(0.65, 0.05, u), lerp(0.25, -0.95, u), -0.75, t, { mouth: "grin", head: [0.05, 0.35, 0.05] });
+        jalan(roy, lerp(0.1, -1.15, u), lerp(0.25, -1.0, u), -0.55, t, { mouth: "open", talk: 1, head: [0, -0.35, 0] });
+        senjaPos = [lerp(0.65, 0.05, u), 2.0, lerp(0.25, -0.95, u)];
+      } else if (t < 43.5) {
+        // berhadapan pamit isyarat, tatapan + jeda hening
+        isyarat(roy, -1.15, -1.0, 0.55, t, { emosi: "bahagiaHaru", mouth: "open", talk: 1, head: [0.04, 0.35, 0] });
+        isyarat(senja, 0.05, -0.95, -0.55, t, { emosi: "bahagiaHaru", mouth: "grin", head: [0.06, -0.35, 0.05] });
+        senjaPos = [0.05, 2.0, -0.95];
+      } else {
+        // Senja jalan pergi, Roy menatap menahan, bus pergi
+        const u = smooth(clamp((t - 43.5) / 2));
+        jalan(senja, lerp(0.05, 3.6, u), -0.95, 1.3, t, { mouth: "grin", l: [0.62, 0.72 + Math.sin(t * 5) * 0.08, 0.2], head: [0.05, -0.4, 0.05] });
+        P0(roy, -1.15, -1.0, 0.65, { emosi: "bahagiaHaru", tear: true, mouth: "flat", alis: "sedih", head: [0.1, 0.45, 0], lean: 0.08, l: [0.58, 0.55 + Math.sin(t * 4) * 0.07, 0.25] }, t);
+        senjaPos = [lerp(0.05, 3.6, u), 2.0, -0.95];
+      }
+      buku.position.set(senjaPos[0] + 0.43, 1.12, senjaPos[2] + 0.3); buku.rotation.set(-0.45, 0.2, 0);
+      surat.position.set(-0.72, 1.2, -0.55); surat.rotation.set(-0.6, 0.3, 0);
+    } else if (t < 50) { // besok: halte biasanya Senja ada tapi kosong, naik bus kursi kosong
+      if (t < 48.6) {
+        show(roy);
+        // Roy menunggu di tempat biasanya Senja, menoleh mencari, ekspresi menahan
+        if (t < 46.8) P0(roy, -1.15, -1.0, 0.3, { ekspresi: "sedih", alis: "sedih", mouth: "flat", head: [0.08, Math.sin(t * 1.6) * 0.55, 0], lean: 0.06 }, t);
+        else talk(roy, -1.15, -1.0, 0.35, t, { ekspresi: "sedih", emosi: "sedihDalam", tear: true, head: [0.14, -0.4, 0.04] });
+        buku.position.set(-0.72, 1.05, -0.6); buku.rotation.set(-0.5, 0.25, 0);
+      } else {
         show(roy);
         talk(roy, -0.72, 0, 0.55, t, { ekspresi: "sedih", emosi: "sedihDalam", head: [0.12, -0.65, 0.05] }, KURSI_BUS_Y, true);
         buku.position.set(0.72, 0.78, 0.25); buku.rotation.set(-0.25, 0.2, 0);

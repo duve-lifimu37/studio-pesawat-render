@@ -202,7 +202,7 @@ PY
 # video baru 0-14 dtk (awal bus + cut muka Roy) + sisa film lama dari 9,5 dtk.
 if [ "${MODE:-film}" = "lamaran-bussenja-awal" ]; then
   curl -sL -o final/film-lama.mp4 "https://github.com/duve-lifimu37/studio-pesawat-render/releases/download/render-106/roy-dan-senja-di-bus-sekolah-romantis-vertikal-30fps.mp4"
-  ffmpeg -y -i final/video.mp4 -i final/film-lama.mp4 -filter_complex "[0:v]trim=0:14,setpts=PTS-STARTPTS[v0];[1:v]trim=9.5,setpts=PTS-STARTPTS[v1];[v0][v1]concat=n=2:v=1:a=0[vout]" -map "[vout]" -c:v libx264 -pix_fmt yuv420p -r 30 -crf 18 -preset medium final/video-gabung.mp4
+  ffmpeg -y -i final/video.mp4 -i final/film-lama.mp4 -filter_complex "[0:v]trim=0:14,setpts=PTS-STARTPTS[v0];[1:v]trim=9.5:41,setpts=PTS-STARTPTS[v1];[0:v]trim=14:23,setpts=PTS-STARTPTS[v2];[1:v]trim=50,setpts=PTS-STARTPTS[v3];[v0][v1][v2][v3]concat=n=4:v=1:a=0[vout]" -map "[vout]" -c:v libx264 -pix_fmt yuv420p -r 30 -crf 18 -preset medium final/video-gabung.mp4
   mv final/video-gabung.mp4 final/video.mp4
 fi
 
