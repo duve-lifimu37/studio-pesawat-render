@@ -273,7 +273,7 @@ if (MODE === "antikembar") {
     async makeScore() { return { rate: 48000, length: 0, channels: 2, duration: 0 }; },
     scoreChunk(): string { return ""; },
   };
-} else if (MODE === "lamaran-bussenja" || MODE === "lamaran-bussenja-awal") {
+} else if (MODE === "lamaran-bussenja" || MODE === "lamaran-bussenja-awal" || MODE === "lamaran-bussenja-duduk") {
   const film = createLamaranBusSenja();
   const ui = document.createElement("canvas");
   ui.width = W; ui.height = H;
@@ -282,9 +282,12 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Roy dan Senja di Bus Sekolah — Sinetron Romantis Sedih",
     beats: BS_BEATS,
-    duration: MODE === "lamaran-bussenja-awal" ? 23 : film.duration, // bagian salah saja: awal 0-14 + tengah Senja turun/besok kosong 45,5-54,5; adegan pas dipakai ulang
+    duration: MODE === "lamaran-bussenja-awal" ? 23 : MODE === "lamaran-bussenja-duduk" ? 52.6 : film.duration, // duduk: hanya adegan bus/kasur/bangku salah saja
     frame(t: number): string {
-      const tt = MODE === "lamaran-bussenja-awal" && t >= 14 ? t + 31.5 : t;
+      const SEG: [number, number][] = [[0,23],[27.5,41],[53.1,54.5],[63.5,74.7],[89,92.5]];
+      let tt = t;
+      if (MODE === "lamaran-bussenja-awal" && t >= 14) tt = t + 31.5;
+      if (MODE === "lamaran-bussenja-duduk") { let acc = 0; for (const [a,b] of SEG) { if (t < acc + (b-a)) { tt = a + (t-acc); break; } acc += b-a; } }
       film.update(tt);
       gl.renderer.render(film.scene, film.camera);
       film.overlay(overlay, tt);

@@ -143,6 +143,7 @@ fi
 DUR=88
 if [ "${MODE:-film}" = "lamaran-mesinwaktu" ]; then DUR=92; fi
 if [ "${MODE:-film}" = "lamaran-bussenja" ] || [ "${MODE:-film}" = "lamaran-bussenja-awal" ]; then DUR=92.5; fi
+if [ "${MODE:-film}" = "lamaran-bussenja-duduk" ]; then DUR=52.6; fi
 export DUR
 # 2) Efek bunyi aksi di dalam video, disesuaikan adegan per beat
 if [ "${MODE:-film}" = "lamaran-roy" ]; then python3 render/make-sfx-roy.py;
@@ -152,7 +153,7 @@ elif [ "${MODE:-film}" = "lamaran-tahunbaru" ]; then python3 render/make-sfx-tah
 elif [ "${MODE:-film}" = "lamaran-mesinwaktu" ]; then python3 render/make-sfx-mesinwaktu.py;
 elif [ "${MODE:-film}" = "lamaran-wahanaair" ]; then python3 render/make-sfx-wahanaair.py;
 elif [ "${MODE:-film}" = "lamaran-becakkereta" ]; then python3 render/make-sfx-becakkereta.py;
-elif [ "${MODE:-film}" = "lamaran-bussenja" ] || [ "${MODE:-film}" = "lamaran-bussenja-awal" ]; then python3 render/make-sfx-bussenja.py;
+elif [ "${MODE:-film}" = "lamaran-bussenja" ] || [ "${MODE:-film}" = "lamaran-bussenja-awal" ] || [ "${MODE:-film}" = "lamaran-bussenja-duduk" ]; then python3 render/make-sfx-bussenja.py;
 else python3 render/make-sfx.py; fi
 
 # 3) Suara dialog standar Muse per beat, dialog jelas di depan
@@ -163,7 +164,7 @@ elif [ "${MODE:-film}" = "lamaran-tahunbaru" ]; then python3 render/make-voices-
 elif [ "${MODE:-film}" = "lamaran-mesinwaktu" ]; then python3 render/make-voices-mesinwaktu.py;
 elif [ "${MODE:-film}" = "lamaran-wahanaair" ]; then python3 render/make-voices-wahanaair.py;
 elif [ "${MODE:-film}" = "lamaran-becakkereta" ]; then python3 render/make-voices-becakkereta.py;
-elif [ "${MODE:-film}" = "lamaran-bussenja" ] || [ "${MODE:-film}" = "lamaran-bussenja-awal" ]; then python3 render/make-voices-bussenja.py;
+elif [ "${MODE:-film}" = "lamaran-bussenja" ] || [ "${MODE:-film}" = "lamaran-bussenja-awal" ] || [ "${MODE:-film}" = "lamaran-bussenja-duduk" ]; then python3 render/make-voices-bussenja.py;
 else python3 render/make-voices.py; fi
 python3 - <<'PY'
 import json, subprocess, os
@@ -221,7 +222,7 @@ elif [ "${MODE:-film}" = "lamaran-wahanaair" ]; then
   OUT="final/roy-buat-wahana-air-di-halaman-tutorial-vertikal-30fps.mp4"
 elif [ "${MODE:-film}" = "lamaran-becakkereta" ]; then
   OUT="final/roy-ubah-becak-tua-jadi-kereta-mini-tutorial-vertikal-30fps.mp4"
-elif [ "${MODE:-film}" = "lamaran-bussenja" ] || [ "${MODE:-film}" = "lamaran-bussenja-awal" ]; then
+elif [ "${MODE:-film}" = "lamaran-bussenja" ] || [ "${MODE:-film}" = "lamaran-bussenja-awal" ] || [ "${MODE:-film}" = "lamaran-bussenja-duduk" ]; then
   OUT="final/roy-dan-senja-di-bus-sekolah-romantis-vertikal-30fps.mp4"
 else
   IDEA=$(python3 -c "import json;print(json.load(open('merge/beats.json'))['idea'])")

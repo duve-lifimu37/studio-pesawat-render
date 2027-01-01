@@ -22,7 +22,7 @@ import { Character, type Pose } from "./lamaran-character";
 import { pilihCastAntiKembar, validasiCastAntiKembar } from "./karakter200";
 import { applyMotifBaju } from "./motif-baju";
 import { bubbleTree } from "./motor-rumah";
-import { hipYDudukTempel, validasiDudukPantatTempel, validasiJalurKameraBebasHalangan, validasiJarakAmanAdegan, validasiTanganKontak, type PenghalangKamera, type SampelKamera } from "./jarak-aman";
+import { hipYDudukTempel, validasiDudukPantatTempel, validasiJalurKameraBebasHalangan, validasiJarakAmanAdegan, validasiTanganKontak, validasiObjekDipegang, validasiPoseKontakPas, type PenghalangKamera, type SampelKamera } from "./jarak-aman";
 
 export interface BsLine { start: number; dur: number; speaker: string; text: string }
 export const BS_LINES: BsLine[] = [
@@ -87,10 +87,12 @@ export function createLamaranBusSenja() {
     }
     // kursi bus: baris Roy+Senja + baris belakang + samping
     const kursiBus = (x: number, z: number) => {
-      box(1.12, 0.18, 1.0, mat("#35708a", 0.85), x, 0.55, z, busInt);
-      box(1.12, 1.35, 0.2, mat("#2e6478", 0.85), x, 1.28, z - 0.52, busInt);
-      box(0.9, 0.5, 0.14, mat("#8ac8d8", 0.8), x, 1.62, z - 0.4, busInt);
-      box(0.12, 0.55, 0.8, mat("#3a3f48", 0.7), x, 0.27, z, busInt);
+      // DUDUK PAS (nine 2027-01-01): bantalan dangkal+rendahtop 0,56,
+      // tepi depan z+0,28; betis di depan kursi (kaki z 0,60) tidak tembus.
+      box(1.12, 0.18, 0.72, mat("#35708a", 0.85), x, 0.47, z - 0.08, busInt);
+      box(1.12, 1.35, 0.2, mat("#2e6478", 0.85), x, 1.2, z - 0.5, busInt);
+      box(0.9, 0.5, 0.14, mat("#8ac8d8", 0.8), x, 1.54, z - 0.38, busInt);
+      box(0.12, 0.42, 0.5, mat("#3a3f48", 0.7), x, 0.21, z - 0.12, busInt);
     };
     kursiBus(-0.72, 0); kursiBus(0.72, 0);
     kursiBus(-2.9, 0); kursiBus(2.9, 0);
@@ -145,7 +147,7 @@ export function createLamaranBusSenja() {
   // bangku taman (ending, hadap matahari -z)
   const bangku = new THREE.Group(); bangku.position.set(0, 0, 0); luar.add(bangku);
   {
-    box(3.4, 0.16, 0.95, mat("#8a6242", 0.8), 0, 0.58, 0, bangku);
+    box(3.4, 0.16, 0.72, mat("#8a6242", 0.8), 0, 0.5, -0.08, bangku); // top 0,58 tepi depan 0,28, betis di depan
     box(3.4, 0.14, 0.16, mat("#7a5638", 0.8), 0, 1.28, 0.52, bangku);
     box(3.4, 0.14, 0.16, mat("#7a5638", 0.8), 0, 0.95, 0.52, bangku);
     [-1.45, 1.45].forEach((x) => {
@@ -196,12 +198,13 @@ export function createLamaranBusSenja() {
     box(1.7, 2.1, 0.16, mat("#2c4a72", 0.4), 3.4, 3.0, -2.22, kamar);
     sph(0.34, mat("#f6ecd8", 0.4, "#f6ecd8", 0.8), 3.75, 3.55, -2.1, kamar, 16).scale.z = 0.3;
     // kasur lebar dua orang duduk
-    box(3.6, 0.55, 1.9, mat("#8a6242", 0.85), -0.4, 0.32, -0.5, kamar);
-    box(3.6, 0.32, 1.9, mat("#e8f0f8", 0.9), -0.4, 0.72, -0.5, kamar);
-    box(3.6, 0.18, 1.15, mat("#a8c8e8", 0.9), -0.4, 0.82, -0.05, kamar);
-    box(1.15, 0.22, 0.7, mat("#ffffff", 0.9), -1.55, 0.95, -1.05, kamar);
-    box(1.15, 0.22, 0.7, mat("#ffffff", 0.9), 0.75, 0.95, -1.05, kamar);
-    box(3.6, 1.5, 0.2, mat("#7a5638", 0.85), -0.4, 1.1, -1.5, kamar);
+    // kasur rendah: top 0,54 tepi depan z 0, betis di depan kasur tidak tembus
+    box(3.6, 0.36, 1.3, mat("#8a6242", 0.85), -0.4, 0.18, -0.65, kamar);
+    box(3.6, 0.24, 1.3, mat("#e8f0f8", 0.9), -0.4, 0.42, -0.65, kamar);
+    box(3.6, 0.12, 0.8, mat("#a8c8e8", 0.9), -0.4, 0.5, -0.35, kamar);
+    box(1.15, 0.2, 0.6, mat("#ffffff", 0.9), -1.55, 0.62, -1.0, kamar);
+    box(1.15, 0.2, 0.6, mat("#ffffff", 0.9), 0.75, 0.62, -1.0, kamar);
+    box(3.6, 1.3, 0.2, mat("#7a5638", 0.85), -0.4, 0.85, -1.35, kamar);
     // lampu meja hangat
     cyl(0.05, 0.07, 0.85, mat("#3a3f48", 0.6), 2.6, 0.85, -0.9, kamar, 10);
     const kap = cyl(0.34, 0.46, 0.55, mat("#ffd9a0", 0.7, "#ffca7a", 0.85), 2.6, 1.55, -0.9, kamar, 16);
@@ -264,29 +267,30 @@ export function createLamaranBusSenja() {
   // hipY dihitung dari permukaan kursi supaya dasar pantat
   // menempel penuh, kaki menapak lantai, paha tidak tembus.
   const FEMALE = new Set<Aktor>([senja, guru, ibu, hijab]);
-  const dudukPose = (a: Aktor, permukaanKursiY: number): Partial<Pose> => ({
+  const dudukPose = (a: Aktor, permukaanKursiY: number, footZ = 0.42): Partial<Pose> => ({
     hipY: hipYDudukTempel(permukaanKursiY, FEMALE.has(a)),
-    lf: [0.18, 0.075, 0.42], rf: [-0.18, 0.075, 0.42],
+    // kaki menapak lantai DI DEPAN tepi kursi, betis tidak tembus kursi
+    lf: [0.17, 0.075, footZ], rf: [-0.17, 0.075, footZ],
   });
   const talk = (a: Aktor, x: number, z: number, ry: number, t: number, extra: Partial<Pose> = {}, seatTop = 0, duduk = false) =>
     P0(a, x, z, ry, {
-      p: [x, 0, z], ...(duduk ? dudukPose(a, seatTop) : { hipY: 0.9 }),
+      p: [x, 0, z], ...(duduk ? dudukPose(a, seatTop, seatTop < 0.7 ? 0.6 : 0.42) : { hipY: 0.9 }),
       talk: 1, mouth: "open", alis: "senang",
       l: [0.48, 0.28 + Math.sin(t * 3.2) * 0.08, 0.32],
       r: [-0.42, 0.04 + Math.cos(t * 2.7) * 0.06, 0.24],
       lean: 0.05 + Math.sin(t * 1.7) * 0.02,
       head: [Math.sin(t * 2.2) * 0.04, Math.sin(t * 1.25) * 0.09, Math.sin(t * 1.05) * 0.03], ...extra,
     }, t);
-  const KURSI_BUS_Y = 0.64, BANGKU_Y = 0.66, KASUR_Y = 0.91; // permukaan atas kursi/bangku/kasur
+  const KURSI_BUS_Y = 0.56, BANGKU_Y = 0.58, KASUR_Y = 0.54; // permukaan atas kursi/bangku/kasur
   const dudukBus = (a: Aktor, x: number, t: number, extra: Partial<Pose> = {}) =>
     P0(a, x, 0, 0.06, {
-      p: [x, 0, 0], ...dudukPose(a, KURSI_BUS_Y), lean: 0.06,
-      l: [0.4, 0.02, 0.42], r: [-0.4, 0.02, 0.42],
+      p: [x, 0, -0.02], ...dudukPose(a, KURSI_BUS_Y, 0.6), lean: 0.06,
+      l: [0.34, 0.08, 0.38], r: [-0.34, 0.08, 0.38], // tangan di atas paha, kontak pas
       mouth: "smile", head: [0, Math.sin(t * 0.9 + x) * 0.14, 0], ...extra,
     }, t);
   const isyarat = (a: Aktor, x: number, z: number, ry: number, t: number, extra: Partial<Pose> = {}, seatTop = 0, duduk = false) =>
     P0(a, x, z, ry, {
-      p: [x, 0, z], ...(duduk ? dudukPose(a, seatTop) : { hipY: 0.9 }),
+      p: [x, 0, z], ...(duduk ? dudukPose(a, seatTop, seatTop < 0.7 ? 0.6 : 0.42) : { hipY: 0.9 }),
       mouth: "smile", alis: "senang",
       l: [0.3, 0.42 + Math.sin(t * 2.4) * 0.1, 0.48],
       r: [-0.3, 0.3 + Math.cos(t * 2.4) * 0.1, 0.5],
@@ -397,7 +401,7 @@ export function createLamaranBusSenja() {
         // duduk bersamaan di kursi bus, pantat tempel kursi
         dudukBus(roy, -0.72, t, { head: [0, -0.4, 0], mouth: "grin", alis: "senang" });
         dudukBus(senja, 0.72, t, { head: [0.04, -0.42, 0.05], mouth: "grin", alis: "senang" });
-        buku.position.set(0.72, 1.02, 0.48); buku.rotation.set(-0.5, 0.1, 0);
+        buku.position.set(0.72, 0.88, 0.42); buku.rotation.set(-0.5, 0.1, 0);
         jepit.position.set(1.06, 2.42, 0.34);
       }
       jepit.visible = true; tasSenja.visible = false; permen.position.y = -5; surat.position.y = -5;
@@ -464,7 +468,7 @@ export function createLamaranBusSenja() {
       dudukBus(senja, 0.72, t, { head: [0.04, -0.42, 0.05], mouth: "grin", alis: "senang" });
       dudukBus(teman, -2.9, t, { p: [-2.9, 0, -1.35] });
       dudukBus(hijab, 2.9, t, { p: [2.9, 0, -1.35] });
-      buku.position.set(0.72, 1.02, 0.48); buku.rotation.set(-0.5, 0.1, 0);
+      buku.position.set(0.72, 0.88, 0.42); buku.rotation.set(-0.5, 0.1, 0);
     } else if (t < 9.5) { // detail: Senja tidak menoleh
       show(roy); show(senja); show(teman); show(hijab);
       dudukBus(roy, -0.72, t, { head: [0, t < 7.2 ? 0.75 : -0.35, 0], mouth: "flat", alis: "curiga" });
@@ -472,19 +476,28 @@ export function createLamaranBusSenja() {
       if (t < 7.2) talk(teman, -2.9, -1.35, 0.3, t, { l: [0.6, 0.7, 0.3] }, KURSI_BUS_Y, true);
       else dudukBus(teman, -2.9, t, { p: [-2.9, 0, -1.35], head: [0, 0.5, 0] });
       dudukBus(hijab, 2.9, t, { p: [2.9, 0, -1.35], head: [0, -0.5, 0] });
-      buku.position.set(0.72, 1.02, 0.48); buku.rotation.set(-0.5, 0.1, 0);
+      buku.position.set(0.72, 0.88, 0.42); buku.rotation.set(-0.5, 0.1, 0);
     } else if (t < 14) { // gambar matahari
       show(roy); show(senja);
       talk(roy, -0.72, 0, 0.42, t, { ekspresi: "tertawa", head: [0.22, -0.3, 0] }, KURSI_BUS_Y, true);
       dudukBus(senja, 0.72, t, { head: [0.18, -0.35, 0.05], mouth: "grin", l: [0.42, 0.18, 0.5], r: [-0.42, 0.18, 0.5] });
-      buku.position.set(0.45, 1.12, 0.62); buku.rotation.set(-0.85, -0.25, 0);
+      buku.position.set(0.55, 0.94, 0.52); buku.rotation.set(-0.7, -0.25, 0); // dipegang dua tangan Senja
     } else if (t < 18.5) { // permen, malu merona (belum mata love)
       show(roy); show(senja);
-      const u = smooth(clamp((t - 14) / 1.6));
-      talk(roy, -0.72, 0, 0.42, t, { ekspresi: t < 16.8 ? "maluMerona" : undefined, l: [lerp(0.45, 0.78, u), 0.3, 0.5] }, KURSI_BUS_Y, true);
-      dudukBus(senja, 0.72, t, { ekspresi: t < 16.8 ? "maluMerona" : undefined, head: [0.3, -0.3, 0.06], l: [0.3, 0.16, 0.48], r: [lerp(-0.4, -0.62, u), 0.28, 0.5] });
-      permen.position.set(lerp(0.02, 0.18, u), 1.32, 0.52);
-      buku.position.set(0.85, 1.0, 0.45); buku.rotation.set(-0.5, 0.15, 0);
+      // PERMEN DIPEGANG + DIBERIKAN TANGAN KE TANGAN (nine 2027-01-01):
+      // di tangan Roy -> titik temu (0,1,05,0,30) dua tangan kontak ->
+      // dibawa tangan Senja ke pangkuan. Dilarang melayang.
+      const u1 = smooth(clamp((t - 14) / 1.8));       // Roy mengulurkan
+      const u2 = smooth(clamp((t - 16.8) / 1.2));     // Senja menerima
+      const royHand: [number, number, number] = [lerp(0.42, 0.65, u1), lerp(0.3, 0.43, u1), lerp(0.42, 0.44, u1)];
+      const senjaHand: [number, number, number] = u2 > 0
+        ? [lerp(-0.65, -0.35, u2), lerp(0.34, 0.22, u2), lerp(0.44, 0.45, u2)]
+        : [lerp(-0.34, -0.65, u1), lerp(0.08, 0.34, u1), lerp(0.38, 0.44, u1)];
+      talk(roy, -0.72, -0.02, 0.2, t, { ekspresi: t < 16.8 ? "maluMerona" : undefined, l: royHand, r: [-0.34, 0.08, 0.38] }, KURSI_BUS_Y, true);
+      dudukBus(senja, 0.72, t, { ry: -0.2, ekspresi: t < 16.8 ? "maluMerona" : undefined, head: [0.3, -0.3, 0.06], l: [0.34, 0.08, 0.38], r: senjaHand });
+      if (u2 > 0) permen.position.set(lerp(0, 0.29, u2), lerp(1.05, 0.93, u2), lerp(0.3, 0.37, u2)); // di tangan Senja
+      else permen.position.set(lerp(-0.23, 0, u1), lerp(0.92, 1.05, u1), lerp(0.33, 0.3, u1));       // di tangan Roy -> temu
+      buku.position.set(1.02, 0.62, 0.05); buku.rotation.set(-0.12, 0.15, 0); // tergeletak di bantalan kursi samping Senja
     } else if (t < 23) { // halte: kira pemalu
       show(roy); show(teman); show(senja);
       talk(roy, -1.6, -0.6, 0.4, t, {});
@@ -497,14 +510,14 @@ export function createLamaranBusSenja() {
       show(roy); show(senja);
       talk(roy, -0.72, 0, 0.45, t, { r: [-0.15, 0.75, -0.55], head: [0.05, -0.45, 0] }, KURSI_BUS_Y, true);
       dudukBus(senja, 0.72, t, { emosi: "bahagiaHaru", tear: true, head: [0.1, -0.5, 0.06], mouth: "grin" });
-      buku.position.set(0.72, 1.02, 0.48); buku.rotation.set(-0.5, 0.1, 0);
+      buku.position.set(0.72, 0.88, 0.42); buku.rotation.set(-0.5, 0.1, 0);
     } else if (t < 32) { // buku tertinggal
       show(roy); show(senja);
       talk(roy, -0.72, 0, 0.5, t, { ekspresi: "kaget", l: [0.7, 0.62, 0.45] }, KURSI_BUS_Y, true);
       const wx = lerp(1.9, 3.6, smooth(clamp((t - 27.5) / 4.5)));
       jalan(senja, wx, 1.15, 1.25, t, { head: [0.1, 0.3, 0] });
       senjaPos = [wx, 2.0, 1.15];
-      buku.position.set(0.72, 0.78, 0.25); buku.rotation.set(-0.25, 0.2, 0); // di kursi Senja
+      buku.position.set(0.72, 0.62, 0.02); buku.rotation.set(-0.25, 0.2, 0); // di kursi Senja
     } else if (t < 36.5) { // isi buku isyarat
       show(roy);
       dudukBus(roy, -0.72, t, { head: [0.42, -0.15, 0], mouth: "o", alis: "kaget", l: [0.42, 0.2, 0.52], r: [-0.42, 0.2, 0.52] });
@@ -538,7 +551,7 @@ export function createLamaranBusSenja() {
         senjaPos = [lerp(0.05, 3.6, u), 2.0, 0.35];
       }
       buku.position.set(senjaPos[0] + 0.43, 1.12, senjaPos[2] + 0.3); buku.rotation.set(-0.45, 0.2, 0);
-      surat.position.set(-0.72, 1.2, 0.8); surat.rotation.set(-0.6, 0.3, 0);
+      surat.position.y = -5; // surat di saku Roy, dilarang melayang
     } else if (t < 50) { // besok: halte biasanya Senja ada tapi kosong, naik bus kursi kosong
       if (t < 48.6) {
         show(roy);
@@ -549,7 +562,7 @@ export function createLamaranBusSenja() {
       } else {
         show(roy);
         talk(roy, -0.72, 0, 0.55, t, { ekspresi: "sedih", emosi: "sedihDalam", head: [0.12, -0.65, 0.05] }, KURSI_BUS_Y, true);
-        buku.position.set(0.72, 0.78, 0.25); buku.rotation.set(-0.25, 0.2, 0);
+        buku.position.set(0.72, 0.62, 0.02); buku.rotation.set(-0.25, 0.2, 0);
       }
     } else if (t < 54.5) { // guru: tahu terlambat
       show(roy); show(guru);
@@ -570,22 +583,22 @@ export function createLamaranBusSenja() {
     } else if (t < 68) { // kasur sedih + surat Senja
       show(roy); show(ibu);
       const dudukKasur = (a: Aktor, x: number, extra: Partial<Pose>) =>
-        P0(a, x, 0.45, 0.14, { // duduk di tepi kasur, pantat tempel, kaki menapak di luar kasur
-          p: [x, 0, 0.45], ...dudukPose(a, KASUR_Y), lean: 0.1, ...extra,
+        P0(a, x, 0.1, 0.14, { // duduk di tepi kasur, pantat tempel, kaki menapak di luar kasur
+          p: [x, 0, 0.1], ...dudukPose(a, KASUR_Y, 0.55), lean: 0.1, ...extra,
         }, t);
       if (t < 63.5) {
         dudukKasur(roy, -1.05, { ekspresi: "menangis", emosi: "sedihDalam", tear: true, head: [0.42, 0.05, 0.05], l: [0.42, 0.12, 0.5], r: [-0.42, 0.12, 0.5] });
-        talk(ibu, 0.85, 0.45, -0.35, t, { ekspresi: "sedih", alis: "sedih", l: [0.72, 0.62, 0.3], head: [0.16, -0.35, 0] }, KASUR_Y, true);
+        talk(ibu, 0.85, 0.1, -0.35, t, { ekspresi: "sedih", alis: "sedih", l: [0.72, 0.62, 0.3], head: [0.16, -0.35, 0] }, KASUR_Y, true);
       } else {
-        talk(roy, -1.05, 0.45, 0.2, t, { ekspresi: "sedih", emosi: "sedihDalam", tear: true, head: [0.38, 0, 0], l: [0.42, 0.18, 0.52], r: [-0.42, 0.18, 0.52] }, KASUR_Y, true);
+        talk(roy, -1.05, 0.1, 0.2, t, { ekspresi: "sedih", emosi: "sedihDalam", tear: true, head: [0.38, 0, 0], l: [0.42, 0.18, 0.52], r: [-0.42, 0.18, 0.52] }, KASUR_Y, true);
         dudukKasur(ibu, 0.85, { ekspresi: "sedih", head: [0.2, -0.3, 0], l: [0.66, 0.5, 0.32] });
       }
-      buku.position.set(-0.72, 1.05, 0.92); buku.rotation.set(-0.85, 0.15, 0);
+      buku.position.set(-0.72, 0.72, 0.55); // di pangkuan Roy buku.rotation.set(-0.85, 0.15, 0);
     } else if (t < 72.5) { // belajar tiap hari montase
       show(roy);
       if (t < 70.2) isyarat(roy, -0.72, 0, 0.3, t, { ekspresi: "tekad" }, KURSI_BUS_Y, true);
       else isyarat(roy, -0.6, 0.4, 0.3, t, { ekspresi: "tekad", mouth: "open", talk: 1 });
-      buku.position.set(0.72, 0.78, 0.25); buku.rotation.set(-0.25, 0.2, 0);
+      buku.position.set(0.72, 0.62, 0.02); buku.rotation.set(-0.25, 0.2, 0);
     } else if (t < 77) { // KETEMU DI JALAN BERHADAPAN, ucapan jelas
       show(roy); show(senja);
       const u = smooth(clamp((t - 72.5) / 2.1));
@@ -623,7 +636,7 @@ export function createLamaranBusSenja() {
       show(roy); show(senja);
       const dudukBangku = (a: Aktor, x: number, extra: Partial<Pose>) =>
         P0(a, x, 0, Math.PI, {
-          p: [x, 0, 0], ...dudukPose(a, BANGKU_Y), lean: 0.05, ...extra,
+          p: [x, 0, -0.02], ...dudukPose(a, BANGKU_Y, 0.6), lean: 0.05, ...extra,
         }, t);
       if (t < 85.9) {
         // wajah utuh mata love, kepala menoleh satu sama lain
@@ -640,7 +653,7 @@ export function createLamaranBusSenja() {
     jepit.visible = senja.c.root.visible;
     jepit.position.set(senjaPos[0] + 0.34, senjaPos[1] + 0.42, senjaPos[2] + 0.34);
     tasSenja.visible = senja.c.root.visible && t < 72.5;
-    tasSenja.position.set(senjaPos[0] + 0.62, 1.05, senjaPos[2] + 0.15);
+    tasSenja.position.set(senjaPos[0] + 0.52, 0.82, senjaPos[2] + 0.08); // menempel sisi badan, tali di bahu
     if (!(t >= 14 && t < 18.5)) permen.position.y = -5;
     if (!(t >= 41 && t < 45.5)) surat.position.y = -5;
     buku.visible = !(t >= 45.5 && t < 48.6);
@@ -765,6 +778,15 @@ export function createLamaranBusSenja() {
     { nama: "roy kasur", permukaanKursiY: KASUR_Y, rootY: 0, hipY: hipYDudukTempel(KASUR_Y, false), female: false, footY: 0.075 },
     { nama: "ibu kasur", permukaanKursiY: KASUR_Y, rootY: 0, hipY: hipYDudukTempel(KASUR_Y, true), female: true, footY: 0.075 },
   ]);
+  validasiPoseKontakPas([
+    { nama: "roy duduk bus", pose: "duduk", permukaanY: KURSI_BUS_Y, hipY: hipYDudukTempel(KURSI_BUS_Y, false), female: false, footY: 0.075, footZ: 0.6, tepiDepanZ: 0.28 },
+    { nama: "senja duduk bus", pose: "duduk", permukaanY: KURSI_BUS_Y, hipY: hipYDudukTempel(KURSI_BUS_Y, true), female: true, footY: 0.075, footZ: 0.6, tepiDepanZ: 0.28 },
+    { nama: "roy bangku taman", pose: "duduk", permukaanY: BANGKU_Y, hipY: hipYDudukTempel(BANGKU_Y, false), female: false, footY: 0.075, footZ: 0.6, tepiDepanZ: 0.28 },
+    { nama: "roy kasur", pose: "duduk", permukaanY: KASUR_Y, hipY: hipYDudukTempel(KASUR_Y, false), female: false, footY: 0.075, footZ: 0.65, tepiDepanZ: 0.05 },
+  ]);
+  validasiObjekDipegang("permen di tangan Roy", [-0.23, 0.92, 0.33], [-0.23, 0.92, 0.33], 0.075);
+  validasiObjekDipegang("permen titik temu dua tangan", [0, 1.05, 0.3], [0, 1.05, 0.3], 0.075);
+  validasiObjekDipegang("permen di tangan Senja", [0.29, 0.93, 0.37], [0.29, 0.93, 0.37], 0.075);
   validasiTanganKontak("tangan pegangan Roy Senja", [0, 1.05, -0.3], [0.13, 1.05, -0.3], 0.13);
   validasiTanganKontak("tangan Ibu mengelus bahu Roy", [-0.32, 1.72, -0.2], [-0.48, 1.72, -0.2], 0.16);
 

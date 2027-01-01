@@ -411,3 +411,50 @@ export function validasiDudukPantatTempel(duduk: DudukKontak[]): string[] {
 /** hipY yang membuat pantat menempel permukaan kursi (rootY=0). */
 export const hipYDudukTempel = (permukaanKursiY: number, female: boolean) =>
   permukaanKursiY + (female ? 0.15 : 0.06);
+
+/** OBJEK DIPEGANG + DIBERIKAN DENGAN BAIK (nine 2027-01-01):
+ * permen/objek apa pun wajib dipegang pas di tangan pemberi,
+ * titik temu dua tangan kontak, lalu di tangan penerima.
+ * Dilarang melayang. THROW bila objek jauh dari tangan. */
+export function validasiObjekDipegang(
+  nama: string, objek: [number, number, number],
+  tangan: [number, number, number], radiusObjek: number,
+): void {
+  const d = Math.hypot(objek[0]-tangan[0], objek[1]-tangan[1], objek[2]-tangan[2]);
+  if (d > radiusObjek + 0.09)
+    throw new Error(`OBJEK MELAYANG — ${nama}: jarak objek ke tangan ${d.toFixed(2)} m, harus terpegang pas`);
+}
+/** SEMUA POSE KONTAK PAS (nine 2027-01-01): duduk/jongkok/
+ * melompat/berdiri semua posisi harus pas tidak tembus objek.
+ * Duduk: pantat tempel permukaan, kaki menapak DI DEPAN tepi
+ * kursi/kasur/bangku (betis tidak tembus), jangkauan kaki
+ * masuk akal. Jongkok: kaki menapak, pantat di atas tumit
+ * tidak masuk lantai. Melompat: kaki lepas lantai bersamaan,
+ * mendarat menapak. Berdiri: kaki menapak. THROW = ditolak. */
+export interface PoseKontak {
+  nama: string; pose: "duduk"|"jongkok"|"melompat"|"berdiri";
+  permukaanY?: number; hipY: number; female: boolean;
+  footY: number; footZ?: number; tepiDepanZ?: number;
+}
+export function validasiPoseKontakPas(daftar: PoseKontak[]): string[] {
+  const masalah: string[] = [];
+  for (const d of daftar) {
+    if (d.pose === "duduk") {
+      const dasar = d.hipY - (d.female ? 0.14 : 0.05);
+      if (Math.abs(dasar - (d.permukaanY ?? 0)) > 0.03)
+        masalah.push(`${d.nama}: pantat tidak tempel permukaan duduk`);
+      if (d.footY > 0.12) masalah.push(`${d.nama}: kaki melayang saat duduk`);
+      if ((d.footZ ?? 0) < (d.tepiDepanZ ?? 0) + 0.14)
+        masalah.push(`${d.nama}: betis/kaki tembus tepi kursi (footZ ${d.footZ} < tepi+0,14)`);
+      if (Math.hypot(d.hipY - d.footY, d.footZ ?? 0) > 0.92)
+        masalah.push(`${d.nama}: jangkauan kaki duduk tidak masuk akal, kaki akan melayang`);
+    } else if (d.pose === "jongkok") {
+      if (d.footY > 0.12) masalah.push(`${d.nama}: kaki jongkok harus menapak`);
+      if (d.hipY < 0.3 || d.hipY > 0.62) masalah.push(`${d.nama}: hipY jongkok tidak pas`);
+    } else if (d.pose === "melompat") {
+      if (d.footY <= 0.12) masalah.push(`${d.nama}: melompat kaki harus lepas lantai`);
+    } else if (d.footY > 0.12) masalah.push(`${d.nama}: kaki berdiri harus menapak`);
+  }
+  if (masalah.length) throw new Error(`POSE TIDAK PAS — render ditolak:\n- ${masalah.join("\n- ")}`);
+  return [`pose kontak pas: lulus (${daftar.length} pose)`];
+}
