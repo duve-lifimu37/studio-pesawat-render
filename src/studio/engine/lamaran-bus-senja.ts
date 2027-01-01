@@ -26,26 +26,26 @@ import { hipYDudukTempel, validasiDudukPantatTempel, validasiJalurKameraBebasHal
 
 export interface BsLine { start: number; dur: number; speaker: string; text: string }
 export const BS_LINES: BsLine[] = [
-  { start: 0.5, dur: 3.15, speaker: "roy", text: "Pagi, Senja! Kursi ini kosong lagi buat kamu." },
-  { start: 5.0, dur: 1.575, speaker: "teman", text: "Senja, lihat ini!" },
-  { start: 9.5, dur: 2.84, speaker: "roy", text: "Kamu gambar matahari? Bagus banget." },
-  { start: 14.0, dur: 2.719, speaker: "roy", text: "Buat kamu. Manis, kayak senyummu." },
-  { start: 18.5, dur: 3.16, speaker: "roy", text: "Senja itu pemalu, tapi senyumnya hangat." },
-  { start: 23.0, dur: 2.579, speaker: "roy", text: "Lihat, hatinya buat kamu." },
-  { start: 27.5, dur: 2.495, speaker: "roy", text: "Senja, bukumu ketinggalan!" },
-  { start: 32.0, dur: 3.271, speaker: "roy", text: "Oh... ini cara Senja bicara." },
-  { start: 36.5, dur: 2.338, speaker: "guru", text: "Kamu belajar bahasa isyarat, Roy?" },
-  { start: 41.0, dur: 2.8, speaker: "roy", text: "Besok aku bicara pakai isyarat buat Senja." },
-  { start: 45.5, dur: 3.165, speaker: "roy", text: "Senja... hari ini kamu di mana?" },
-  { start: 50.0, dur: 5.585, speaker: "guru", text: "Senja pindah sekolah hari ini, Roy. Dia tidak bisa mendengar sejak kecil." },
-  { start: 54.5, dur: 3.013, speaker: "roy", text: "Senja! Aku baru tahu... maafkan aku!" },
-  { start: 59.0, dur: 3.585, speaker: "ibu", text: "Sabar ya, Nak. Kebaikanmu dia ingat." },
-  { start: 63.5, dur: 3.532, speaker: "roy", text: "Terima kasih sudah duduk di sebelahku setiap hari." },
-  { start: 68.0, dur: 4.052, speaker: "roy", text: "Aku belajar terus, biar suatu hari kita bicara beneran." },
-  { start: 72.5, dur: 3.372, speaker: "roy", text: "Senja...? Kali ini aku tidak terlambat." },
-  { start: 77.0, dur: 3.01, speaker: "roy", text: "Terima kasih... sampai kita bertemu lagi." },
-  { start: 81.5, dur: 2.636, speaker: "roy", text: "Pegang tanganku, kita ke taman." },
-  { start: 84.6, dur: 3.326, speaker: "roy", text: "Menurut kalian, Roy dan Senja duduk sebangku lagi tidak? Komentar ya." },
+  { start: 5, dur: 3.15, speaker: "roy", text: "Pagi, Senja! Kursi ini kosong lagi buat kamu." },
+  { start: 9.5, dur: 1.575, speaker: "teman", text: "Senja, lihat ini!" },
+  { start: 14, dur: 2.84, speaker: "roy", text: "Kamu gambar matahari? Bagus banget." },
+  { start: 18.5, dur: 2.719, speaker: "roy", text: "Buat kamu. Manis, kayak senyummu." },
+  { start: 23, dur: 3.16, speaker: "roy", text: "Senja itu pemalu, tapi senyumnya hangat." },
+  { start: 27.5, dur: 2.579, speaker: "roy", text: "Lihat, hatinya buat kamu." },
+  { start: 32, dur: 2.495, speaker: "roy", text: "Senja, bukumu ketinggalan!" },
+  { start: 36.5, dur: 3.271, speaker: "roy", text: "Oh... ini cara Senja bicara." },
+  { start: 41, dur: 2.338, speaker: "guru", text: "Kamu belajar bahasa isyarat, Roy?" },
+  { start: 45.5, dur: 2.8, speaker: "roy", text: "Besok aku bicara pakai isyarat buat Senja." },
+  { start: 50, dur: 3.165, speaker: "roy", text: "Senja... hari ini kamu di mana?" },
+  { start: 54.5, dur: 5.585, speaker: "guru", text: "Senja pindah sekolah hari ini, Roy. Dia tidak bisa mendengar sejak kecil." },
+  { start: 59, dur: 3.013, speaker: "roy", text: "Senja! Aku baru tahu... maafkan aku!" },
+  { start: 63.5, dur: 3.585, speaker: "ibu", text: "Sabar ya, Nak. Kebaikanmu dia ingat." },
+  { start: 68, dur: 3.532, speaker: "roy", text: "Terima kasih sudah duduk di sebelahku setiap hari." },
+  { start: 72.5, dur: 4.052, speaker: "roy", text: "Aku belajar terus, biar suatu hari kita bicara beneran." },
+  { start: 77, dur: 3.372, speaker: "roy", text: "Senja...? Kali ini aku tidak terlambat." },
+  { start: 81.5, dur: 3.01, speaker: "roy", text: "Terima kasih... sampai kita bertemu lagi." },
+  { start: 86, dur: 2.636, speaker: "roy", text: "Pegang tanganku, kita ke taman." },
+  { start: 89.1, dur: 3.326, speaker: "roy", text: "Menurut kalian, Roy dan Senja duduk sebangku lagi tidak? Komentar ya." },
 ];
 export const BS_BEATS = BS_LINES.map((l) => ({ caption: "", speaker: l.speaker, line: l.text, action: "lamaran-bussenja" }));
 
@@ -168,6 +168,9 @@ export function createLamaranBusSenja() {
       w.rotation.x = Math.PI / 2; rodaBus.push(w);
     });
   }
+
+  const pintuBus = box(1.15, 2.5, 0.12, mat("#2e6478", 0.5), 3.85, 1.65, 1.4, busExt); // pintu bus sisi halte, geser membuka saat naik
+  box(0.95, 0.9, 0.14, mat("#9ec8e8", 0.3), 3.85, 2.45, 1.42, busExt);
 
   // ---------- SET: kelas ----------
   const kelas = new THREE.Group(); scene.add(kelas);
@@ -351,7 +354,68 @@ export function createLamaranBusSenja() {
   const camVelP = new THREE.Vector3(), camVelL = new THREE.Vector3();
   let camShotT0 = -1, camLastT = -1;
 
-  const update = (t: number) => {
+  const update = (rawT: number) => {
+    // AWAL PROSES (nine 2027-01-01): bus berjalan kamera depan-samping,
+    // berhenti di halte, Roy+Senja naik, duduk bersamaan pantat tempel,
+    // baru dialog. Adegan sesudahnya yang sudah pas tidak diubah (t = rawT-4,5).
+    if (rawT < 4.5) {
+      const t = rawT;
+      scene.background && (scene.background as THREE.Color).set("#cfe4f2");
+      sun.intensity = 1.75; lamp.intensity = 0;
+      busInt.visible = t >= 3.4; luar.visible = t < 3.4;
+      kelas.visible = false; kamar.visible = false; bangku.visible = false;
+      matahari.visible = false; hatiKaca.visible = false; rain.visible = false;
+      if (sekolahG) sekolahG.visible = true;
+      if (halteG) halteG.visible = true;
+      if (gerbangG) gerbangG.visible = true;
+      busExt.visible = t < 3.4;
+      all.forEach((a) => { a.c.root.visible = false; });
+      roy.c.root.visible = true; senja.c.root.visible = true;
+      // bus berjalan datang lalu berhenti di halte (pintu di x dunia 0,65)
+      const bx = t < 2.2 ? lerp(-15, -3.2, smooth(clamp(t / 2.2))) : -3.2;
+      busExt.position.set(bx, t < 2.2 ? Math.abs(Math.sin(t * 11)) * 0.02 : 0, 2.2);
+      busExt.rotation.y = 0;
+      rodaBus.forEach((w) => (w.rotation.y = -bx / 0.58));
+      pintuBus.position.x = 3.85 + (t >= 2.2 ? smooth(clamp((t - 2.2) / 0.5)) * 0.95 : 0);
+      if (t < 2.2) {
+        // menunggu di halte
+        P0(roy, -1.5, -1.15, 0.25, { mouth: "grin", head: [0, -0.3, 0] }, t);
+        P0(senja, -0.35, -1.15, -0.15, { mouth: "grin", head: [0.05, 0.3, 0.05] }, t);
+        buku.position.set(0.08, 1.12, -0.85); buku.rotation.set(-0.45, 0.2, 0);
+        jepit.position.set(-0.01, 2.42, -0.81);
+      } else if (t < 3.4) {
+        // naik bus berurutan menuju pintu, langkah terlihat
+        const u = smooth(clamp((t - 2.2) / 1.2));
+        const rx = lerp(-1.5, 0.15, u), sx = lerp(-0.35, 0.75, u);
+        const rz = lerp(-1.15, 0.25, u), sz = lerp(-1.15, 0.25, clamp(u * 1.15));
+        jalan(roy, rx, rz, 0.85, t, { mouth: "grin", head: [0, -0.25, 0] });
+        jalan(senja, sx, sz, 0.65, t, { mouth: "grin", head: [0.05, 0.25, 0.05] });
+        buku.position.set(sx + 0.43, 1.12, sz + 0.3); buku.rotation.set(-0.45, 0.2, 0);
+        jepit.position.set(sx + 0.34, 2.42, sz + 0.34);
+      } else {
+        // duduk bersamaan di kursi bus, pantat tempel kursi
+        dudukBus(roy, -0.72, t, { head: [0, -0.4, 0], mouth: "grin", alis: "senang" });
+        dudukBus(senja, 0.72, t, { head: [0.04, -0.42, 0.05], mouth: "grin", alis: "senang" });
+        buku.position.set(0.72, 1.02, 0.48); buku.rotation.set(-0.5, 0.1, 0);
+        jepit.position.set(1.06, 2.42, 0.34);
+      }
+      jepit.visible = true; tasSenja.visible = false; permen.position.y = -5; surat.position.y = -5;
+      buku.visible = true;
+      // kamera: depan bus -> samping bus berhenti/naik -> interior duduk
+      if (t < 1.6) {
+        camera.position.set(bx + 11.5, 4.3, 8.7);
+        camera.lookAt(bx + 2.5, 2.0, 2.2);
+      } else if (t < 3.4) {
+        camera.position.set(0.4, 3.1, 13.5);
+        camera.lookAt(-1.2, 1.75, 0.6);
+      } else {
+        camera.position.set(0.15, 2.15, 6.4);
+        camera.lookAt(0, 1.62, 0);
+      }
+      camShotT0 = -99; camLastT = -99;
+      return;
+    }
+    const t = rawT - 4.5;
     const sky = skyAt(t);
     (scene.background as THREE.Color).copy(sky.c);
     (scene.fog as THREE.Fog).color.copy(sky.c);
@@ -707,5 +771,5 @@ export function createLamaranBusSenja() {
   }
 
   update(0);
-  return { scene, camera, duration: 88, update, overlay, lines: BS_LINES };
+  return { scene, camera, duration: 92.5, update, overlay, lines: BS_LINES };
 }

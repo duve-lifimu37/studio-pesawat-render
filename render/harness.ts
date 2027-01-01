@@ -273,7 +273,7 @@ if (MODE === "antikembar") {
     async makeScore() { return { rate: 48000, length: 0, channels: 2, duration: 0 }; },
     scoreChunk(): string { return ""; },
   };
-} else if (MODE === "lamaran-bussenja") {
+} else if (MODE === "lamaran-bussenja" || MODE === "lamaran-bussenja-awal") {
   const film = createLamaranBusSenja();
   const ui = document.createElement("canvas");
   ui.width = W; ui.height = H;
@@ -282,7 +282,7 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Roy dan Senja di Bus Sekolah — Sinetron Romantis Sedih",
     beats: BS_BEATS,
-    duration: film.duration,
+    duration: MODE === "lamaran-bussenja-awal" ? 14 : film.duration, // awal saja: adegan pas dipakai ulang, tidak render ulang
     frame(t: number): string {
       film.update(t);
       gl.renderer.render(film.scene, film.camera);

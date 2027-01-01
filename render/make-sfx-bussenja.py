@@ -12,7 +12,7 @@ tanpa sampel/lagu berhak cipta. Volume rendah jauh di bawah dialog.
 """
 import math, struct, wave, os
 
-rate, dur = 48000, 88
+rate, dur = 48000, 92.5
 N = rate * dur
 buf = [0.0] * N
 
@@ -51,17 +51,17 @@ Em = [40, 47, 52, 55]
 Dm = [38, 45, 50, 53]
 
 # Piano HANYA di jeda/momen ini (dialog timing dari voices-bussenja):
-phrase(16.85, [C], vol=0.070)            # sesudah permen malu merona (dialog selesai 16.72)
-phrase(25.75, [Am], vol=0.065)           # hati di embun kaca (dialog selesai 25.58)
-phrase(35.45, [F], vol=0.060)            # buku isyarat Senja (dialog selesai 35.27)
-phrase(44.00, [C], vol=0.055)            # tekad belajar isyarat (dialog selesai 43.80)
-phrase(48.85, [Am], vol=0.075)       # kursi kosong hening (dialog selesai 48.66)
-phrase(57.70, [Dm], vol=0.070)           # sesudah teriak di gerbang (dialog selesai 57.51)
-phrase(62.75, [Am], vol=0.075)           # kasur sedih dielus Ibu (dialog selesai 62.59)
-phrase(67.20, [F], vol=0.070)            # surat Senja (dialog selesai 67.03)
-phrase(76.05, [C], vol=0.065)            # berhadapan di jalan (dialog selesai 75.87)
-phrase(80.20, [G], vol=0.060)            # balas isyarat hati (dialog selesai 80.01)
-phrase(84.25, [F, C, G, C], vol=0.080)   # happy ending bangku taman matahari tenggelam
+phrase(21.35, [C], vol=0.070)            # sesudah permen malu merona (dialog selesai 16.72)
+phrase(30.25, [Am], vol=0.065)           # hati di embun kaca (dialog selesai 25.58)
+phrase(39.95, [F], vol=0.060)            # buku isyarat Senja (dialog selesai 35.27)
+phrase(48.5, [C], vol=0.055)            # tekad belajar isyarat (dialog selesai 43.80)
+phrase(53.35, [Am], vol=0.075)       # kursi kosong hening (dialog selesai 48.66)
+phrase(62.2, [Dm], vol=0.070)           # sesudah teriak di gerbang (dialog selesai 57.51)
+phrase(67.25, [Am], vol=0.075)           # kasur sedih dielus Ibu (dialog selesai 62.59)
+phrase(71.7, [F], vol=0.070)            # surat Senja (dialog selesai 67.03)
+phrase(80.55, [C], vol=0.065)            # berhadapan di jalan (dialog selesai 75.87)
+phrase(84.7, [G], vol=0.060)            # balas isyarat hati (dialog selesai 80.01)
+phrase(88.75, [F, C, G, C], vol=0.080)   # happy ending bangku taman matahari tenggelam
 # Di luar momen di atas: hening bersih, tanpa suara latar apa pun.
 
 peak = max(1e-9, max(abs(v) for v in buf))
