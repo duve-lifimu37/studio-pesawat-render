@@ -322,7 +322,7 @@ export function createLamaranBusSenja() {
     ({ t0, t1, jenis: "two", x, hy, z, vh, yaw });
   const SHOTS: Shot[] = [
     close(0, 2.6, -0.72, 0, 0.3, 1.9), close(2.6, 5, 0.72, 0, -0.25, 1.9),
-    close(5, 7.2, -2.9, -1.35, 0.2, 1.9), close(7.2, 9.5, 0.72, 0, -0.3, 1.9),
+    close(5, 7.2, -0.72, 0, 0.05, 1.9), close(7.2, 9.5, 0.72, 0, -0.3, 1.9), // cut "Senja, lihat ini" waktu di bus: muka Roy dari DEPAN zoom wajah utuh, bukan belakang bangku (nine 2027-01-01)
     close(9.5, 12, -0.72, 0, 0.3, 1.9), { t0: 12, t1: 14, jenis: "objek" },
     close(14, 16.8, 0.72, 0, -0.22, 1.85), two(16.8, 18.5, 0, 0, 0.1, 1.85),
     close(18.5, 21.2, -1.6, -0.6, 0.35), close(21.2, 23, 1.7, -0.8, -0.3),
