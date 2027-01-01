@@ -425,7 +425,7 @@ if (MODE === "antikembar") {
       // fix segmen salah saja: shot wide mall tertutup kolom/eskalator/pengunjung
       let tt = t;
       if (MODE === "lamaran-dikira-fix") {
-        const SEG: [number, number][] = [[38, 52], [103, 118], [222, 246]];
+        const SEG: [number, number][] = [[0, 5], [26, 31], [38, 43], [52, 57], [77, 82], [103, 108], [118, 123], [134, 139], [142, 147], [152, 157]];
         let acc = 0;
         for (const [a, b] of SEG) { if (t < acc + (b - a)) { tt = a + (t - acc); break; } acc += b - a; }
       }
