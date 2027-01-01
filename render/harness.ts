@@ -15,6 +15,7 @@ import { createLamaranBecakKereta, BK_BEATS } from "../src/studio/engine/lamaran
 import { createLamaranBusSenja, BS_BEATS } from "../src/studio/engine/lamaran-bus-senja";
 import { createLamaranDitolak, DT_BEATS } from "../src/studio/engine/lamaran-ditolak-tiga-kali";
 import { createLamaranAnakKaya, AK_BEATS } from "../src/studio/engine/lamaran-anak-orang-kaya";
+import { createLamaranDikira, DK_BEATS } from "../src/studio/engine/lamaran-dikira-anak-kaya";
 // Pustaka efek lamaran: sumber utama di skill adegan_lamaran/assets/efek-pustaka.ts.
 import { createEfekParadeTest } from "../src/studio/engine/efek-parade-test";
 // Pustaka aset bangunan+50 profesi: sumber utama di skill adegan_lamaran/assets/, disalin ke engine untuk render.
@@ -402,6 +403,28 @@ if (MODE === "antikembar") {
       film.update(tt);
       gl.renderer.render(film.scene, film.camera);
       film.overlay(overlay, tt);
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(gl.canvas, 0, 0, W, H);
+      ctx.drawImage(ui, 0, 0, W, H);
+      return out.toDataURL("image/jpeg", 0.87).split(",")[1];
+    },
+    async makeScore() { return { rate: 48000, length: 0, channels: 2, duration: 0 }; },
+    scoreChunk(): string { return ""; },
+  };
+} else if (MODE === "lamaran-dikira") {
+  const film = createLamaranDikira();
+  const ui = document.createElement("canvas");
+  ui.width = W; ui.height = H;
+  const overlay = ui.getContext("2d")!;
+  (window as any).__film = {
+    idea: { number: 0 },
+    title: "Dikira Anak Orang Kaya, Ternyata Bukan — Mall Mewah",
+    beats: DK_BEATS,
+    duration: film.duration,
+    frame(t: number): string {
+      film.update(t);
+      gl.renderer.render(film.scene, film.camera);
+      film.overlay(overlay, t);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
       ctx.drawImage(gl.canvas, 0, 0, W, H);
       ctx.drawImage(ui, 0, 0, W, H);

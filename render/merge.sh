@@ -146,6 +146,7 @@ if [ "${MODE:-film}" = "lamaran-bussenja" ] || [ "${MODE:-film}" = "lamaran-buss
 if [ "${MODE:-film}" = "lamaran-bussenja-duduk" ]; then DUR=52.6; fi
 if [ "${MODE:-film}" = "lamaran-ditolak" ] || [ "${MODE:-film}" = "lamaran-ditolak-fix" ]; then DUR=148; fi
 if [ "${MODE:-film}" = "lamaran-anakkaya" ] || [ "${MODE:-film}" = "lamaran-anakkaya-fix" ]; then DUR=193.3; fi
+if [ "${MODE:-film}" = "lamaran-dikira" ]; then DUR=246; fi
 export DUR
 # 2) Efek bunyi aksi di dalam video, disesuaikan adegan per beat
 if [ "${MODE:-film}" = "lamaran-roy" ]; then python3 render/make-sfx-roy.py;
@@ -158,6 +159,7 @@ elif [ "${MODE:-film}" = "lamaran-becakkereta" ]; then python3 render/make-sfx-b
 elif [ "${MODE:-film}" = "lamaran-bussenja" ] || [ "${MODE:-film}" = "lamaran-bussenja-awal" ] || [ "${MODE:-film}" = "lamaran-bussenja-duduk" ]; then python3 render/make-sfx-bussenja.py;
 elif [ "${MODE:-film}" = "lamaran-ditolak" ] || [ "${MODE:-film}" = "lamaran-ditolak-fix" ]; then python3 render/make-sfx-ditolak.py;
 elif [ "${MODE:-film}" = "lamaran-anakkaya" ] || [ "${MODE:-film}" = "lamaran-anakkaya-fix" ]; then python3 render/make-sfx-anakkaya.py;
+elif [ "${MODE:-film}" = "lamaran-dikira" ]; then python3 render/make-sfx-dikira.py;
 else python3 render/make-sfx.py; fi
 
 # 3) Suara dialog standar Muse per beat, dialog jelas di depan
@@ -171,6 +173,7 @@ elif [ "${MODE:-film}" = "lamaran-becakkereta" ]; then python3 render/make-voice
 elif [ "${MODE:-film}" = "lamaran-bussenja" ] || [ "${MODE:-film}" = "lamaran-bussenja-awal" ] || [ "${MODE:-film}" = "lamaran-bussenja-duduk" ]; then python3 render/make-voices-bussenja.py;
 elif [ "${MODE:-film}" = "lamaran-ditolak" ] || [ "${MODE:-film}" = "lamaran-ditolak-fix" ]; then python3 render/make-voices-ditolak.py;
 elif [ "${MODE:-film}" = "lamaran-anakkaya" ] || [ "${MODE:-film}" = "lamaran-anakkaya-fix" ]; then python3 render/make-voices-anakkaya.py;
+elif [ "${MODE:-film}" = "lamaran-dikira" ]; then python3 render/make-voices-dikira.py;
 else python3 render/make-voices.py; fi
 python3 - <<'PY'
 import json, subprocess, os
@@ -183,7 +186,7 @@ labels = []
 for n, t in enumerate(timing, start=1):
     ms = int(t["start"] * 1000)
     # batasi tiap suara maks 6,2 detik supaya tidak menabrak beat berikutnya
-    tempo = ",atempo=1.38" if os.environ.get("MODE") in ("lamaran-ditolak","lamaran-ditolak-fix") else ",atempo=1.42" if os.environ.get("MODE") in ("lamaran-anakkaya","lamaran-anakkaya-fix") else ""
+    tempo = ",atempo=1.38" if os.environ.get("MODE") in ("lamaran-ditolak","lamaran-ditolak-fix") else ",atempo=1.42" if os.environ.get("MODE") in ("lamaran-anakkaya","lamaran-anakkaya-fix","lamaran-dikira") else ""
     filters.append(f"[{n}:a]apad=pad_dur=0.3{tempo},atrim=0:6.2,adelay={ms}|{ms}[v{n}]")
     labels.append(f"[v{n}]")
 filters.append("".join(labels) + f"amix=inputs={len(labels)}:duration=longest:normalize=0,asplit=2[voice][sc]")
@@ -253,6 +256,8 @@ elif [ "${MODE:-film}" = "lamaran-ditolak" ] || [ "${MODE:-film}" = "lamaran-dit
   OUT="final/ditolak-tiga-kali-ternyata-bukan-aku-vertikal-30fps.mp4"
 elif [ "${MODE:-film}" = "lamaran-anakkaya" ] || [ "${MODE:-film}" = "lamaran-anakkaya-fix" ]; then
   OUT="final/anak-orang-kaya-memilih-tinggal-vertikal-30fps.mp4"
+elif [ "${MODE:-film}" = "lamaran-dikira" ]; then
+  OUT="final/dikira-anak-orang-kaya-ternyata-bukan-vertikal-30fps.mp4"
 else
   IDEA=$(python3 -c "import json;print(json.load(open('merge/beats.json'))['idea'])")
   OUT="final/studio-pesawat-ide-${IDEA}-vertikal-30fps.mp4"
