@@ -368,7 +368,7 @@ export class Character {
       h.add(ball(0.045, std("#b96a48", 0.6), [side * 0.515, -0.04, -0.005], [0.35, 1.1, 0.8]));
       const blush = new THREE.Mesh(
         new THREE.CircleGeometry(0.075, 24),
-        new THREE.MeshBasicMaterial({ color: "#e88a7a", transparent: true, opacity: blushOp, depthWrite: false }),
+        new THREE.MeshBasicMaterial({ color: "#e07868", transparent: true, opacity: blushOp, depthWrite: false }),
       );
       blush.position.set(side * 0.27, -0.13, surf(side * 0.27, -0.13, 0.008));
       blush.rotation.set(0.25, side * 0.62, 0);
@@ -913,12 +913,12 @@ export class Character {
     // Merah pipi HANYA saat malu merona sebentar (dan lembut di
     // happy ending jatuhCinta), memudar halus lalu HILANG total.
     // Dilarang baseline blush tampil terus (nine 2027-01-01).
-    const blushTgt = eks === "maluMerona" ? 0.38 : eks === "jatuhCinta" ? 0.28 : 0;
+    const blushTgt = eks === "maluMerona" ? 0.26 : eks === "jatuhCinta" ? 0.2 : 0;
     this.sm.blush = smN("blush", this.sm.blush ?? 0, blushTgt, 0.14);
     this.blushes.forEach((b) => {
       (b.material as THREE.MeshBasicMaterial).opacity = this.sm.blush;
       b.visible = this.sm.blush > 0.01;
-      const sc = 1 + this.sm.blush * 0.7;
+      const sc = 0.85 + this.sm.blush * 0.5;
       b.scale.set(sc, sc, 1);
     });
     this.sweat.visible = eks === "gugupBerkeringat";

@@ -336,8 +336,8 @@ export function createLamaranBusSenja() {
     close(50, 53.2, 1.55, -0.7, -0.3), close(53.2, 54.5, -0.6, 0.4, 0.25),
     { t0: 54.5, t1: 56.8, jenis: "wide", x: 0, hy: 1.9, z: -2, vh: [6.4, 6.0], yaw: 0.1 },
     { t0: 56.8, t1: 59, jenis: "busBelakang" },
-    two(59, 61.6, -0.1, 0.15, 0.14, 2.15, [5.3, 5.0]), // kasur two-shot lebar: wajah Roy+Ibu utuh close(61.6, 63.5, -1.05, 0.15, 0.3, 2.0),
-    { t0: 63.5, t1: 66.2, jenis: "objek" }, close(66.2, 68, -1.05, 0.15, 0.28, 2.0),
+    two(59, 61.6, -0.1, 0.45, 0.14, 2.15, [5.3, 5.0]), // kasur two-shot lebar: wajah Roy+Ibu utuh close(61.6, 63.5, -1.05, 0.45, 0.3, 2.0),
+    { t0: 63.5, t1: 66.2, jenis: "objek" }, close(66.2, 68, -1.05, 0.45, 0.28, 2.0),
     close(68, 70.2, -0.72, 0, 0.3, 1.9), close(70.2, 72.5, -0.6, 0.4, 0.3),
     { t0: 72.5, t1: 74.6, jenis: "wide", x: 0, hy: 1.9, z: -0.6, vh: [5.6, 5.2], yaw: 0.05 },
     close(74.6, 77, -0.75, -0.6, 0.42),           // Roy berhadapan, ucap jelas
@@ -482,17 +482,17 @@ export function createLamaranBusSenja() {
     } else if (t < 68) { // kasur sedih + surat Senja
       show(roy); show(ibu);
       const dudukKasur = (a: Aktor, x: number, extra: Partial<Pose>) =>
-        P0(a, x, 0.15, 0.14, { // duduk di tepi kasur, pantat tempel, kaki menapak di luar kasur
-          p: [x, 0, 0.15], ...dudukPose(a, KASUR_Y), lean: 0.1, ...extra,
+        P0(a, x, 0.45, 0.14, { // duduk di tepi kasur, pantat tempel, kaki menapak di luar kasur
+          p: [x, 0, 0.45], ...dudukPose(a, KASUR_Y), lean: 0.1, ...extra,
         }, t);
       if (t < 63.5) {
         dudukKasur(roy, -1.05, { ekspresi: "menangis", emosi: "sedihDalam", tear: true, head: [0.42, 0.05, 0.05], l: [0.42, 0.12, 0.5], r: [-0.42, 0.12, 0.5] });
-        talk(ibu, 0.85, 0.15, -0.35, t, { ekspresi: "sedih", alis: "sedih", l: [0.72, 0.62, 0.3], head: [0.16, -0.35, 0] }, KASUR_Y, true);
+        talk(ibu, 0.85, 0.45, -0.35, t, { ekspresi: "sedih", alis: "sedih", l: [0.72, 0.62, 0.3], head: [0.16, -0.35, 0] }, KASUR_Y, true);
       } else {
-        talk(roy, -1.05, 0.15, 0.2, t, { ekspresi: "sedih", emosi: "sedihDalam", tear: true, head: [0.38, 0, 0], l: [0.42, 0.18, 0.52], r: [-0.42, 0.18, 0.52] }, KASUR_Y, true);
+        talk(roy, -1.05, 0.45, 0.2, t, { ekspresi: "sedih", emosi: "sedihDalam", tear: true, head: [0.38, 0, 0], l: [0.42, 0.18, 0.52], r: [-0.42, 0.18, 0.52] }, KASUR_Y, true);
         dudukKasur(ibu, 0.85, { ekspresi: "sedih", head: [0.2, -0.3, 0], l: [0.66, 0.5, 0.32] });
       }
-      buku.position.set(-0.72, 1.05, 0.62); buku.rotation.set(-0.85, 0.15, 0);
+      buku.position.set(-0.72, 1.05, 0.92); buku.rotation.set(-0.85, 0.15, 0);
     } else if (t < 72.5) { // belajar tiap hari montase
       show(roy);
       if (t < 70.2) isyarat(roy, -0.72, 0, 0.3, t, { ekspresi: "tekad" }, KURSI_BUS_Y, true);
@@ -666,7 +666,7 @@ export function createLamaranBusSenja() {
     [{ nama: "roy", x: -0.65, z: -0.6 }, { nama: "senja", x: 0.65, z: -0.6 }],
     [], [{ a: "roy", b: "senja", min: 1.12, alasan: "berpegangan tangan terpegang pas" }]);
   validasiJarakAmanAdegan("kasur Roy Ibu",
-    [{ nama: "roy", x: -1.05, z: 0.15 }, { nama: "ibu", x: 0.85, z: 0.15 }]);
+    [{ nama: "roy", x: -1.05, z: 0.45 }, { nama: "ibu", x: 0.85, z: 0.45 }]);
   validasiJarakAmanAdegan("bangku taman sunset",
     [{ nama: "roy", x: -0.72, z: 0 }, { nama: "senja", x: 0.72, z: 0 }]);
   validasiDudukPantatTempel([
