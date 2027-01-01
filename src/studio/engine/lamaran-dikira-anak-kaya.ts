@@ -459,7 +459,7 @@ export function createLamaranDikira() {
   ]);
   validasiPoseKontakPas([
     { nama: "nadia duduk kursi mall", pose: "duduk", permukaanY: 0.5, hipY: hipYDudukTempel(0.5, true), female: true, footY: 0.075, footZ: 0.6, tepiDepanZ: 0.28 },
-    { nama: "nadia membungkuk hook", pose: "jongkok", permukaanY: 0, hipY: 0.9, female: true, footY: 0.075, footZ: 0.3, tepiDepanZ: 0.28 },
+    { nama: "nadia jongkok pungut struk", pose: "jongkok", permukaanY: 0, hipY: 0.58, female: true, footY: 0.075, footZ: 0.55, tepiDepanZ: 0.28 },
   ]);
   validasiObjekDipegang("paket Roy", [-14.3, 1.15, -3.75], [-14.3, 1.15, -3.75], 0.32);
   validasiObjekDipegang("spons stop", [-11.8, 1.18, -4.35], [-11.8, 1.18, -4.35], 0.18);
