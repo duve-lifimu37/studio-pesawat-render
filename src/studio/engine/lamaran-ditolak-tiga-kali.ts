@@ -307,7 +307,7 @@ export function createLamaranDitolak() {
     S(84.56, 87.19, -4.3, -1.8, 0.12, 2.0, [3.7, 3.5], ["ibu", "roy"]), S(87.19, 91.34, -5.0, -1.7, 0.2),
     S(91.34, 93.87, -6.9, 1.45, 0.15, 2.0, [3.9, 3.7], ["sopir", "roy"]),
     S(93.87, 97.6, 0, 1.2, 0.12, 2.0, [4.6, 4.4], ["roy"], royAntarPos),
-    S(97.6, 99.44, 2.2, 1.9, 0.18, 2.0, [3.9, 3.7], ["pengawal1", "dimas"]),
+    S(97.6, 99.44, 2.65, -1.1, 0.18, 2.0, [3.9, 3.7], ["pengawal1", "dimas"]),
     S(99.44, 101.99, 3.75, -1.55, 0.15, 2.0, [3.9, 3.7], ["dimas", "sinta"]), S(101.99, 105.05, 4.4, -1.7, -0.2, 2.0, [3.4, 3.2], ["sinta"]),
     S(105.05, 107.69, 3.35, 0.5, 0.15, 2.0, [4.1, 3.9], ["maya", "roy"]), S(107.69, 110.19, 2.55, 0.15, 0.25),
     S(110.19, 115.27, 4.0, 0.75, -0.25, 2.0, [3.4, 3.2], ["maya"]),
@@ -426,23 +426,23 @@ export function createLamaranDitolak() {
       if (t >= 84.56) P0(aktor.ibu, -3.55, -1.9, -0.35, { talk: t < 87.19 ? 1 : 0, mouth: "open", ekspresi: "sedih",
         l: [0.72, 0.62, 0.32], head: [0.16, -0.4, 0] }, t); // elus bahu Roy kontak
     } else if (t < 105.05) { // Roy antar seserahan lewat jalan+gerbang, lamaran Sinta
-      P0(aktor.ayah, 7.6, 0.9, -0.5, {}, t); P0(aktor.ibuMaya, 7.6, -0.6, -0.5, { mouth: "grin" }, t);
+      P0(aktor.ayah, 7.6, 0.9, -0.5, {}, t); P0(aktor.ibuMaya, 7.6, -1.3, -0.5, { mouth: "grin" }, t);
       P0(aktor.pengawal2, 7.6, 2.4, -0.6, { ekspresi: "tekad" }, t);
       seserahan[0].visible = true; seserahan[0].position.set(4.15, 1.0, -0.35);
       seserahan[2].visible = true; seserahan[2].position.set(5.65, 1.0, -0.35);
       duduk(aktor.sinta, 4.4, -1.7, 0.15, t, { talk: t >= 101.99 ? 1 : 0, mouth: t >= 101.99 ? "open" : "grin",
         emosi: t >= 101.99 ? "bahagiaHaru" : undefined, tear: t >= 101.99, head: [0.08, -0.25, 0.04],
         l: [0.34, 0.22, 0.48], r: [-0.34, 0.22, 0.48] });
-      P0(aktor.maya, 6.05, -0.15, -0.55, { mouth: "grin", head: [0.05, -0.45, 0.04],
+      P0(aktor.maya, 6.75, -0.15, -0.55, { mouth: "grin", head: [0.05, -0.45, 0.04],
         l: [0.34, 0.2, 0.48], r: [-0.34, 0.2, 0.48] }, t);
-      buket.visible = true; buket.position.set(5.66, 1.18, 0.08); buket.rotation.set(0.2, 0, -0.15);
+      buket.visible = true; buket.position.set(6.36, 1.18, 0.08); buket.rotation.set(0.2, 0, -0.15);
       if (t < 93.87) { // sopir serahkan seserahan ke Roy tangan ke tangan, jarak aman
         bawaDua(aktor.sopir, -7.7, 1.55, 0.7, t, { talk: 1, mouth: "open" });
         P0(aktor.roy, -6.1, 1.35, -0.6, { talk: 0, mouth: "smile", l: [0.5, 0.25, 0.5], r: [-0.5, 0.25, 0.5] }, t);
         seserahan[1].visible = true; seserahan[1].position.set(-6.9, 1.25, 1.5);
-        P0(aktor.pengawal1, 1.45, 2.95, 0.6, { ekspresi: "tekad" }, t);
-        P0(aktor.dimas, 2.95, 1.65, -0.6, { l: [0.5, 0.25, 0.5], r: [-0.5, 0.25, 0.5], mouth: "grin" }, t);
-        kotakCincin.visible = true; kotakCincin.position.set(2.2, 1.22, 2.15);
+        P0(aktor.pengawal1, 2.2, -0.6, 0.6, { ekspresi: "tekad", l: [0.34, 0.22, 0.5], r: [-0.34, 0.22, 0.5] }, t);
+        P0(aktor.dimas, 3.05, -1.65, 0.6, { l: [0.5, 0.25, 0.5], r: [-0.5, 0.25, 0.5], mouth: "grin" }, t);
+        kotakCincin.visible = true; kotakCincin.position.set(2.62, 1.22, -1.12);
       } else if (t < 97.6) { // Roy bawa jalan raya lalu masuk gerbang, letakkan di meja
         const [rx, rz] = royAntarPos(t);
         const masuk = rz < 1.5;
@@ -450,22 +450,22 @@ export function createLamaranDitolak() {
         seserahan[1].visible = true;
         seserahan[1].position.set(masuk ? rx : rx + 0.58, 1.25, masuk ? rz - 0.58 : rz);
         P0(aktor.sopir, -7.7, 1.55, 0.7, { mouth: "grin" }, t);
-        P0(aktor.pengawal1, 1.45, 2.95, 0.6, { ekspresi: "tekad" }, t);
-        P0(aktor.dimas, 2.95, 1.65, -0.6, { l: [0.5, 0.25, 0.5], r: [-0.5, 0.25, 0.5], mouth: "grin" }, t);
-        kotakCincin.visible = true; kotakCincin.position.set(2.2, 1.22, 2.15);
+        P0(aktor.pengawal1, 2.2, -0.6, 0.6, { ekspresi: "tekad", l: [0.34, 0.22, 0.5], r: [-0.34, 0.22, 0.5] }, t);
+        P0(aktor.dimas, 3.05, -1.65, 0.6, { l: [0.5, 0.25, 0.5], r: [-0.5, 0.25, 0.5], mouth: "grin" }, t);
+        kotakCincin.visible = true; kotakCincin.position.set(2.62, 1.22, -1.12);
       } else {
         seserahan[1].visible = true; seserahan[1].position.set(4.9, 1.0, -0.35); // di atas meja
         P0(aktor.sopir, -7.7, 1.55, 0.7, {}, t);
         if (t < 99.44) { // Roy menunggu di gerbang, pengawal serahkan kotak cincin ke Dimas
           P0(aktor.roy, 4.4, 0.45, -0.4, { mouth: "grin", head: [0.05, 0.4, 0] }, t);
-          bawaDua(aktor.pengawal1, 1.45, 2.35, 0.8, t, { talk: t >= 97.6 ? 1 : 0, mouth: "open", ekspresi: "tekad" });
-          P0(aktor.dimas, 2.95, 1.65, -0.6, { l: [0.5, 0.25, 0.5], r: [-0.5, 0.25, 0.5], mouth: "grin" }, t);
-          kotakCincin.visible = true; kotakCincin.position.set(2.2, 1.22, 2.05);
+          P0(aktor.pengawal1, 2.2, -0.6, 0.6, { talk: 1, mouth: "open", ekspresi: "tekad", l: [0.5, 0.25, 0.5], r: [-0.5, 0.25, 0.5] }, t);
+          P0(aktor.dimas, 3.05, -1.65, 0.6, { l: [0.5, 0.25, 0.5], r: [-0.5, 0.25, 0.5], mouth: "grin" }, t);
+          kotakCincin.visible = true; kotakCincin.position.set(2.62, 1.22, -1.12);
         } else { // Dimas berlutut di samping Sinta, tidak tembus meja, lutut kontak lantai
           const ur = smooth(clamp((t - 99.44) / 2.2));
           if (ur < 1) jalan(aktor.roy, lerp(4.4, 2.2, ur), lerp(0.45, 0.95, ur), -1.35, t, { mouth: "grin", head: [0.05, 0.4, 0] });
           else P0(aktor.roy, 2.2, 0.95, 0.7, { mouth: "grin", head: [0.05, 0.4, 0] }, t);
-          P0(aktor.pengawal1, 1.45, 2.35, 0.8, { ekspresi: "tekad" }, t);
+          P0(aktor.pengawal1, 2.2, -0.6, 0.6, { ekspresi: "tekad" }, t);
           P0(aktor.dimas, 3.05, -1.65, 1.45, { p: [3.05, 0, -1.65], hipY: 0.58, talk: t < 101.99 ? 1 : 0, mouth: "open",
             emosi: "bahagiaHaru", head: [0.02, -0.1, 0], lean: 0.08,
             lf: [0.2, 0.075, 0.55], rf: [-0.2, 0.075, -0.45],
@@ -474,7 +474,7 @@ export function createLamaranDitolak() {
         }
       }
     } else if (t < 120.07) { // bunga kering jatuh, Maya jongkok pungut, Roy pulang lewat jalan
-      P0(aktor.ayah, 7.6, 0.9, -0.5, {}, t); P0(aktor.ibuMaya, 7.6, -0.6, -0.5, { mouth: "grin" }, t);
+      P0(aktor.ayah, 7.6, 0.9, -0.5, {}, t); P0(aktor.ibuMaya, 7.6, -1.3, -0.5, { mouth: "grin" }, t);
       duduk(aktor.sinta, 4.4, -1.7, 0.15, t, { mouth: "grin", emosi: "bahagiaHaru" });
       P0(aktor.dimas, 5.85, -1.7, -0.3, { mouth: "grin", l: [0.6, 0.3, 0.3] }, t);
       seserahan[0].visible = true; seserahan[0].position.set(4.15, 1.0, -0.35);
@@ -483,7 +483,7 @@ export function createLamaranDitolak() {
       buku.visible = true; buku.position.set(3.15, 0.1, 0.95); buku.rotation.set(0.15, 0.4, 0);
       if (t < 107.69) { // Maya jalan mengelilingi meja, jongkok pungut
         const u = smooth(clamp((t - 105.05) / 1.4));
-        if (u < 1) jalan(aktor.maya, lerp(6.05, 4.0, u), lerp(-0.15, 0.75, u), -1.05, t, { talk: 1, mouth: "open", ekspresi: "kaget" });
+        if (u < 1) jalan(aktor.maya, lerp(6.75, 4.0, u), lerp(-0.15, 0.75, u), -1.05, t, { talk: 1, mouth: "open", ekspresi: "kaget" });
         else P0(aktor.maya, 4.0, 0.75, -0.7, { p: [4.0, 0, 0.75], hipY: 0.55, talk: 1, mouth: "open", ekspresi: "kaget",
           lf: [0.3, 0.075, 0.42], rf: [-0.3, 0.075, 0.42], lean: 0.35, head: [0.45, -0.3, 0.04],
           l: [0.45, -0.25, 0.55], r: [-0.2, -0.1, 0.45] }, t);
@@ -614,7 +614,7 @@ export function createLamaranDitolak() {
 
   // audit cek dulu sebelum eksekusi
   validasiJarakAmanAdegan("teras Roy Maya berhadapan", [{ nama: "roy", x: -5.0, z: -1.2 }, { nama: "maya", x: -3.55, z: -1.15 }]);
-  validasiJarakAmanAdegan("lamaran Sinta", [{ nama: "sinta", x: 4.4, z: -1.7 }, { nama: "dimas", x: 3.05, z: -1.65 }, { nama: "maya", x: 6.05, z: -0.15 }], [{ nama: "meja seserahan", x: 4.9, z: -0.35, lebar: 2.6, dalam: 1.0 }], [{ a: "sinta", b: "dimas", min: 1.12, alasan: "lamaran berlutut rapat" }]);
+  validasiJarakAmanAdegan("lamaran Sinta", [{ nama: "sinta", x: 4.4, z: -1.7 }, { nama: "dimas", x: 3.05, z: -1.65 }, { nama: "maya", x: 6.75, z: -0.15 }], [{ nama: "meja seserahan", x: 4.9, z: -0.35, lebar: 2.6, dalam: 1.0 }], [{ a: "sinta", b: "dimas", min: 1.12, alasan: "lamaran berlutut rapat" }]);
   validasiDudukPantatTempel([
     { nama: "roy kursi teras", permukaanKursiY: kursiY, rootY: 0, hipY: hipYDudukTempel(kursiY, false), female: false, footY: 0.075 },
     { nama: "maya kursi teras", permukaanKursiY: kursiY, rootY: 0, hipY: hipYDudukTempel(kursiY, true), female: true, footY: 0.075 },
