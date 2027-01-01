@@ -119,8 +119,8 @@ export function createLamaranDitolak() {
   kursi(rumah, 4.4, -1.7, "#7a9a6a"); kursi(rumah, 5.85, -1.7, "#7a9a6a");
   box(0.95, 0.1, 0.8, mat("#b98a5e", 0.85), -4.28, 0.78, -1.55, rumah);
   box(0.12, 0.78, 0.12, mat("#8a6242", 0.85), -4.28, 0.39, -1.55, rumah);
-  box(2.6, 0.12, 1.0, mat("#b98a5e", 0.85), 4.9, 0.72, -0.35, rumah); // meja seserahan, jauh dari kaki Sinta
-  [-1.1, 1.1].forEach((dx) => box(0.12, 0.72, 0.12, mat("#8a6242", 0.85), 4.9 + dx, 0.36, -0.35, rumah));
+  box(2.6, 0.12, 1.0, mat("#b98a5e", 0.85), 6.3, 0.72, -2.45, rumah); // meja seserahan dinding timur, jauh dari sorot lamaran
+  [-1.1, 1.1].forEach((dx) => box(0.12, 0.72, 0.12, mat("#8a6242", 0.85), 6.3 + dx, 0.36, -2.45, rumah));
 
   // ---------- SET kafe / hujan / taman / kerja ----------
   const kafe = new THREE.Group(); scene.add(kafe);
@@ -295,7 +295,7 @@ export function createLamaranDitolak() {
   const SHOTS: Shot[] = [
     W(0, 2.2, -3.6, 0.3, 0.12, [6.6, 6.2], ["roy", "maya"]), S(2.2, 5.53, -5.0, -1.7, 0.22),
     S(5.53, 11.14, -5.0, -1.7, 0.12, 2.0, [3.15, 2.95]),
-    S(11.14, 13.28, -3.45, 1.7, 0.25, 2.0, [3.4, 3.2], ["maya"]), S(13.28, 16.52, -4.1, 2.35, 0.2, 2.0, [3.4, 3.2], ["ayah"]),
+    S(11.14, 13.28, -4.0, 1.7, 0.25, 2.0, [3.4, 3.2], ["maya"]), S(13.28, 16.52, -4.7, 2.35, 0.2, 2.0, [3.4, 3.2], ["ayah"]),
     S(16.52, 20.39, -1.55, 0, 0.3), S(20.39, 22.77, 1.55, 0, -0.3, 2.0, [3.4, 3.15], ["maya"]), S(22.77, 25.98, -1.55, 0, 0.25),
     S(25.98, 30.69, -0.85, 0.2, 0.3), S(30.69, 34.09, 0.85, 0.2, -0.3, 2.0, [3.4, 3.15], ["maya"]), S(34.09, 38.2, -0.85, 0.2, 0.25),
     S(38.2, 41.76, -0.9, 0, 0.4), S(41.76, 44.11, 1.1, 0.2, -0.5, 2.0, [3.4, 3.15], ["maya"]), W(44.11, 48.23, 0, 0, 0.05, [4.6, 4.2]),
@@ -307,13 +307,14 @@ export function createLamaranDitolak() {
     S(84.56, 87.19, -4.3, -1.8, 0.12, 2.0, [3.7, 3.5], ["ibu", "roy"]), S(87.19, 91.34, -5.0, -1.7, 0.2),
     S(91.34, 93.87, -6.9, 1.45, 0.15, 2.0, [3.9, 3.7], ["sopir", "roy"]),
     S(93.87, 97.6, 0, 1.2, 0.12, 2.0, [4.6, 4.4], ["roy"], royAntarPos),
-    S(97.6, 99.44, 2.65, -1.1, 0.18, 2.0, [3.9, 3.7], ["pengawal1", "dimas"]),
+    S(97.6, 99.44, 2.65, -1.1, 0.55, 2.0, [3.9, 3.7], ["pengawal1", "dimas"]),
     S(99.44, 101.99, 3.75, -1.55, 0.15, 2.0, [3.9, 3.7], ["dimas", "sinta"]), S(101.99, 105.05, 4.4, -1.7, -0.2, 2.0, [3.4, 3.2], ["sinta"]),
-    S(105.05, 107.69, 3.35, 0.5, 0.15, 2.0, [4.1, 3.9], ["maya", "roy"]), S(107.69, 110.19, 2.55, 0.15, 0.25),
-    S(110.19, 115.27, 4.0, 0.75, -0.25, 2.0, [3.4, 3.2], ["maya"]),
+    S(105.05, 107.69, 3.35, 0.5, 0.55, 2.0, [4.1, 3.9], ["maya", "roy"]), S(107.69, 110.19, 2.55, 0.15, 0.65),
+    S(110.19, 115.27, 4.0, 0.75, 0.35, 2.0, [3.4, 3.2], ["maya"]),
     S(115.27, 120.07, 0, 1.0, 0.1, 2.0, [4.5, 4.3], ["roy"], royPulangPos),
     S(120.07, 122.28, 0, 1.2, 0.08, 2.05, [4.7, 4.5], ["maya"], mayaDatangPos),
-    S(122.28, 127.37, 0, 1.0, 0.12, 2.0, [3.7, 3.5], ["maya"], mayaDatangPos),
+    S(122.28, 124.3, 0, 1.0, 0.12, 2.0, [3.7, 3.5], ["maya"], mayaDatangPos),
+    S(124.3, 127.37, -4.7, -0.5, 0.15, 2.0, [4.3, 4.1], ["maya", "roy"]),
     S(127.37, 132.74, -4.28, -1.15, 0.05, 2.0, [3.7, 3.5], ["roy", "maya"]), S(132.74, 136.45, -5.0, -1.2, 0.25),
     S(136.45, 138.68, -5.45, -1.9, 0.15, 2.0, [3.9, 3.7], ["ibu", "roy"]), S(138.68, 141.16, -3.55, -1.7, -0.3, 2.0, [3.4, 3.15], ["maya"]),
     S(141.16, 143.45, -5.0, -1.7, 0.25), S(143.45, 148.01, -4.3, -1.7, 0.08, 1.95, [3.9, 3.6], ["roy", "maya"]),
@@ -336,7 +337,7 @@ export function createLamaranDitolak() {
     seserahan.forEach((s) => { s.visible = false; });
 
     if (t < 16.52) { // HOOK teras, rombongan lewat, Roy kaget lalu pede
-      const lead = lerp(-10.5, -2.6, smooth(clamp(t / 15)));
+      const lead = lerp(-8.0, -2.6, smooth(clamp(t / 15)));
       rombongan(lead, t, true);
       const pede = t >= 5.53;
       duduk(aktor.roy, -5.0, -1.7, 0.3, t, {
@@ -374,7 +375,7 @@ export function createLamaranDitolak() {
         l: [0.55, 0.95, 0.35], r: [-0.42, 0.1, 0.25], lean: 0.1 }, t);
       P0(aktor.maya, 0.85, 0.2, -0.55, { talk: t >= 30.69 && t < 34.09 ? 1 : 0, mouth: t >= 30.69 && t < 34.09 ? "open" : "smile",
         head: [0.28, 0.35, 0.05], l: [0.32, 0.28, 0.45], r: [-0.32, 0.28, 0.45] }, t);
-      payung.visible = true; payung.position.set(-0.12, 2.88, 0.52); payung.rotation.z = 0.12; // tiang di tangan Roy, tidak tembus kepala
+      payung.visible = true; payung.position.set(-0.12, 2.65, 0.52); payung.rotation.z = 0.12; // tiang di tangan Roy, tidak tembus kepala
       buku.visible = true; buku.position.set(0.85, 1.2, 0.74); buku.rotation.set(-0.45, -0.35, 0); // dipegang dua tangan Maya
     } else if (t < 48.23) { // flashback taman kursi kosong
       duduk(aktor.roy, -0.9, 0, 0.35, t, { talk: t < 41.76 || t >= 44.11 ? 1 : 0, mouth: "open",
@@ -428,8 +429,8 @@ export function createLamaranDitolak() {
     } else if (t < 105.05) { // Roy antar seserahan lewat jalan+gerbang, lamaran Sinta
       P0(aktor.ayah, 7.6, 0.9, -0.5, {}, t); P0(aktor.ibuMaya, 7.6, -1.3, -0.5, { mouth: "grin" }, t);
       P0(aktor.pengawal2, 7.6, 2.4, -0.6, { ekspresi: "tekad" }, t);
-      seserahan[0].visible = true; seserahan[0].position.set(4.15, 1.0, -0.35);
-      seserahan[2].visible = true; seserahan[2].position.set(5.65, 1.0, -0.35);
+      seserahan[0].visible = true; seserahan[0].position.set(5.55, 1.0, -2.45);
+      seserahan[2].visible = true; seserahan[2].position.set(7.05, 1.0, -2.45);
       duduk(aktor.sinta, 4.4, -1.7, 0.15, t, { talk: t >= 101.99 ? 1 : 0, mouth: t >= 101.99 ? "open" : "grin",
         emosi: t >= 101.99 ? "bahagiaHaru" : undefined, tear: t >= 101.99, head: [0.08, -0.25, 0.04],
         l: [0.34, 0.22, 0.48], r: [-0.34, 0.22, 0.48] });
@@ -454,7 +455,7 @@ export function createLamaranDitolak() {
         P0(aktor.dimas, 3.05, -1.65, 0.6, { l: [0.5, 0.25, 0.5], r: [-0.5, 0.25, 0.5], mouth: "grin" }, t);
         kotakCincin.visible = true; kotakCincin.position.set(2.62, 1.22, -1.12);
       } else {
-        seserahan[1].visible = true; seserahan[1].position.set(4.9, 1.0, -0.35); // di atas meja
+        seserahan[1].visible = true; seserahan[1].position.set(6.3, 1.0, -2.45); // di atas meja
         P0(aktor.sopir, -7.7, 1.55, 0.7, {}, t);
         if (t < 99.44) { // Roy menunggu di gerbang, pengawal serahkan kotak cincin ke Dimas
           P0(aktor.roy, 4.4, 0.45, -0.4, { mouth: "grin", head: [0.05, 0.4, 0] }, t);
@@ -477,9 +478,9 @@ export function createLamaranDitolak() {
       P0(aktor.ayah, 7.6, 0.9, -0.5, {}, t); P0(aktor.ibuMaya, 7.6, -1.3, -0.5, { mouth: "grin" }, t);
       duduk(aktor.sinta, 4.4, -1.7, 0.15, t, { mouth: "grin", emosi: "bahagiaHaru" });
       P0(aktor.dimas, 5.85, -1.7, -0.3, { mouth: "grin", l: [0.6, 0.3, 0.3] }, t);
-      seserahan[0].visible = true; seserahan[0].position.set(4.15, 1.0, -0.35);
-      seserahan[1].visible = true; seserahan[1].position.set(4.9, 1.0, -0.35);
-      seserahan[2].visible = true; seserahan[2].position.set(5.65, 1.0, -0.35);
+      seserahan[0].visible = true; seserahan[0].position.set(5.55, 1.0, -2.45);
+      seserahan[1].visible = true; seserahan[1].position.set(6.3, 1.0, -2.45);
+      seserahan[2].visible = true; seserahan[2].position.set(7.05, 1.0, -2.45);
       buku.visible = true; buku.position.set(3.15, 0.1, 0.95); buku.rotation.set(0.15, 0.4, 0);
       if (t < 107.69) { // Maya jalan mengelilingi meja, jongkok pungut
         const u = smooth(clamp((t - 105.05) / 1.4));
@@ -563,11 +564,22 @@ export function createLamaranDitolak() {
         const ax = a.c.root.position.x, az = a.c.root.position.z;
         const u = ((ax - posT.x) * dx + (az - posT.z) * dz) / (len * len);
         const tegak = Math.abs((ax - posT.x) * dz - (az - posT.z) * dx) / len;
-        if ((u > 0.03 && u < 0.92 && tegak < 1.05) || Math.hypot(ax - posT.x, az - posT.z) < 1.2)
+        if ((u > 0.03 && u < 0.92 && tegak < 1.4) || Math.hypot(ax - posT.x, az - posT.z) < 1.2)
           a.c.root.visible = false;
       }
     }
-    if (camShotT0 !== shot.t0 || t - camLastT > 0.5 || t < camLastT) {
+    if (vh < 4.8) { // properti foreground raksasa juga tembus sorot
+      const dx = lookT.x - posT.x, dz = lookT.z - posT.z;
+      const len = Math.hypot(dx, dz) || 1;
+      for (const prop of [buket, bungaKering, gelas, payung, kotakCincin, buku, tas, ...seserahan]) {
+        if (!prop.visible) continue;
+        const px = prop.position.x, pz = prop.position.z;
+        const u = ((px - posT.x) * dx + (pz - posT.z) * dz) / (len * len);
+        const tegak = Math.abs((px - posT.x) * dz - (pz - posT.z) * dx) / len;
+        if (u > 0.03 && u < 0.78 && tegak < 0.85) prop.visible = false;
+      }
+    }
+    if (shot.follow || camShotT0 !== shot.t0 || t - camLastT > 0.5 || t < camLastT) {
       camPos.copy(posT); camLook.copy(lookT); camVelP.set(0, 0, 0); camVelL.set(0, 0, 0); camShotT0 = shot.t0;
     } else {
       const dt = Math.max(0.001, t - camLastT);
@@ -614,7 +626,7 @@ export function createLamaranDitolak() {
 
   // audit cek dulu sebelum eksekusi
   validasiJarakAmanAdegan("teras Roy Maya berhadapan", [{ nama: "roy", x: -5.0, z: -1.2 }, { nama: "maya", x: -3.55, z: -1.15 }]);
-  validasiJarakAmanAdegan("lamaran Sinta", [{ nama: "sinta", x: 4.4, z: -1.7 }, { nama: "dimas", x: 3.05, z: -1.65 }, { nama: "maya", x: 6.75, z: -0.15 }], [{ nama: "meja seserahan", x: 4.9, z: -0.35, lebar: 2.6, dalam: 1.0 }], [{ a: "sinta", b: "dimas", min: 1.12, alasan: "lamaran berlutut rapat" }]);
+  validasiJarakAmanAdegan("lamaran Sinta", [{ nama: "sinta", x: 4.4, z: -1.7 }, { nama: "dimas", x: 3.05, z: -1.65 }, { nama: "maya", x: 6.75, z: -0.15 }], [{ nama: "meja seserahan", x: 6.3, z: -2.45, lebar: 2.6, dalam: 1.0 }], [{ a: "sinta", b: "dimas", min: 1.12, alasan: "lamaran berlutut rapat" }]);
   validasiDudukPantatTempel([
     { nama: "roy kursi teras", permukaanKursiY: kursiY, rootY: 0, hipY: hipYDudukTempel(kursiY, false), female: false, footY: 0.075 },
     { nama: "maya kursi teras", permukaanKursiY: kursiY, rootY: 0, hipY: hipYDudukTempel(kursiY, true), female: true, footY: 0.075 },

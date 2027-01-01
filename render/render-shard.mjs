@@ -14,7 +14,7 @@ const SHARD = Number(process.env.SHARD || 0);
 const SHARDS = Number(process.env.SHARDS || 5);
 const FPS = Number(process.env.FPS || 30);
 const MODE = process.env.MODE || "film";
-const DURATION = MODE === "motor" ? 16 : MODE === "pustaka" ? 29.5 : MODE === "motif" ? 24 : MODE === "dunia" ? 48 : MODE === "antikembar" ? 20 : MODE === "efek" ? 83.2 : MODE === "lamaran-mesinwaktu" ? 92 : MODE === "lamaran-ditolak" ? 148 : MODE === "lamaran-ditolak-fix" ? 125.21 : MODE === "lamaran-bussenja" || MODE === "lamaran-bussenja-awal" ? 92.5 : 88;
+const DURATION = MODE === "motor" ? 16 : MODE === "pustaka" ? 29.5 : MODE === "motif" ? 24 : MODE === "dunia" ? 48 : MODE === "antikembar" ? 20 : MODE === "efek" ? 83.2 : MODE === "lamaran-mesinwaktu" ? 92 : MODE === "lamaran-ditolak" ? 148 : MODE === "lamaran-ditolak-fix" ? 76.21 : MODE === "lamaran-bussenja" || MODE === "lamaran-bussenja-awal" ? 92.5 : 88;
 const TOTAL = FPS * DURATION;
 const per = Math.ceil(TOTAL / SHARDS);
 const start = SHARD * per;

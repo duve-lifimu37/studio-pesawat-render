@@ -211,11 +211,12 @@ if [ "${MODE:-film}" = "lamaran-bussenja-awal" ]; then
   mv final/video-gabung.mp4 final/video.mp4
 fi
 
-# Fix tembus/kamera Ditolak: segmen baru 0-38,2 + 48,23-59,57 +
-# 63,01-138,68 (125,21 dtk); adegan pas dipakai ulang render-118.
+# Fix tembus/kamera Ditolak putaran 2: segmen baru 0-16,52 +
+# 25,98-38,2 + 75,56-78,28 + 93,87-138,68 (76,21 dtk);
+# adegan pas dipakai ulang render-121.
 if [ "${MODE:-film}" = "lamaran-ditolak-fix" ]; then
-  curl -sL -o final/film-lama.mp4 "https://github.com/duve-lifimu37/studio-pesawat-render/releases/download/render-118/ditolak-tiga-kali-ternyata-bukan-aku-vertikal-30fps.mp4"
-  ffmpeg -y -i final/video.mp4 -i final/film-lama.mp4 -filter_complex "[0:v]trim=0:38.2,setpts=PTS-STARTPTS[v0];[1:v]trim=38.2:48.23,setpts=PTS-STARTPTS[v1];[0:v]trim=38.2:49.54,setpts=PTS-STARTPTS[v2];[1:v]trim=59.57:63.01,setpts=PTS-STARTPTS[v3];[0:v]trim=49.54:125.21,setpts=PTS-STARTPTS[v4];[1:v]trim=138.68:148,setpts=PTS-STARTPTS[v5];[v0][v1][v2][v3][v4][v5]concat=n=6:v=1:a=0[vout]" -map "[vout]" -c:v libx264 -pix_fmt yuv420p -r 30 -crf 18 -preset medium final/video-gabung.mp4
+  curl -sL -o final/film-lama.mp4 "https://github.com/duve-lifimu37/studio-pesawat-render/releases/download/render-121/ditolak-tiga-kali-ternyata-bukan-aku-vertikal-30fps.mp4"
+  ffmpeg -y -i final/video.mp4 -i final/film-lama.mp4 -filter_complex "[0:v]trim=0:16.52,setpts=PTS-STARTPTS[v0];[1:v]trim=16.52:25.98,setpts=PTS-STARTPTS[v1];[0:v]trim=16.52:28.74,setpts=PTS-STARTPTS[v2];[1:v]trim=38.2:75.56,setpts=PTS-STARTPTS[v3];[0:v]trim=28.74:31.46,setpts=PTS-STARTPTS[v4];[1:v]trim=78.28:93.87,setpts=PTS-STARTPTS[v5];[0:v]trim=31.46:76.21,setpts=PTS-STARTPTS[v6];[1:v]trim=138.68:148,setpts=PTS-STARTPTS[v7];[v0][v1][v2][v3][v4][v5][v6][v7]concat=n=8:v=1:a=0[vout]" -map "[vout]" -c:v libx264 -pix_fmt yuv420p -r 30 -crf 18 -preset medium final/video-gabung.mp4
   mv final/video-gabung.mp4 final/video.mp4
 fi
 
