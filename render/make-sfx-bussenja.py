@@ -7,7 +7,9 @@ langkah, burung, angin, kertas, isak). Tinggal:
 - alunan piano romantis ORISINAL pelan HANYA di momen tertentu
   (jeda sesudah dialog penting, momen sedih, happy ending bangku taman),
   TIDAK di semua dialog. Di luar momen itu: hening bersih.
-Piano disintesis dari nada dasar (harmonik piano lembut, decay alami),
+Piano mengikuti emosi (pola KerjaBae secara umum): pelan di awal,
+naik di puncak sedih/berhadapan/happy ending, tidak menutupi dialog
+(sidechain ducking di merge.sh). Piano disintesis dari nada dasar (harmonik piano lembut, decay alami),
 tanpa sampel/lagu berhak cipta. Volume rendah jauh di bawah dialog.
 """
 import math, struct, wave, os
@@ -54,18 +56,18 @@ Dm = [38, 45, 50, 53]
 phrase(21.35, [C], vol=0.070)            # sesudah permen malu merona (dialog selesai 16.72)
 phrase(30.25, [Am], vol=0.065)           # hati di embun kaca (dialog selesai 25.58)
 phrase(39.95, [F], vol=0.060)            # buku isyarat Senja (dialog selesai 35.27)
-phrase(48.5, [C], vol=0.055)            # tekad belajar isyarat (dialog selesai 43.80)
-phrase(53.35, [Am], vol=0.075)       # kursi kosong hening (dialog selesai 48.66)
+phrase(48.5, [Am, F], vol=0.090)  # Senja pergi, jeda penjiwaan naik            # tekad belajar isyarat (dialog selesai 43.80)
+phrase(53.35, [Am, Em], vol=0.115)  # puncak kursi kosong       # kursi kosong hening (dialog selesai 48.66)
 phrase(62.2, [Dm], vol=0.070)           # sesudah teriak di gerbang (dialog selesai 57.51)
-phrase(67.25, [Am], vol=0.075)           # kasur sedih dielus Ibu (dialog selesai 62.59)
+phrase(67.25, [Am, F], vol=0.110)  # puncak kasur sedih           # kasur sedih dielus Ibu (dialog selesai 62.59)
 phrase(71.7, [F], vol=0.070)            # surat Senja (dialog selesai 67.03)
-phrase(80.55, [C], vol=0.065)            # berhadapan di jalan (dialog selesai 75.87)
+phrase(80.55, [C, G], vol=0.105)  # puncak berhadapan            # berhadapan di jalan (dialog selesai 75.87)
 phrase(84.7, [G], vol=0.060)            # balas isyarat hati (dialog selesai 80.01)
-phrase(88.75, [F, C, G, C], vol=0.080)   # happy ending bangku taman matahari tenggelam
+phrase(88.75, [F, C, G, C], vol=0.125)  # puncak happy ending   # happy ending bangku taman matahari tenggelam
 # Di luar momen di atas: hening bersih, tanpa suara latar apa pun.
 
 peak = max(1e-9, max(abs(v) for v in buf))
-gain = min(1.0, 0.30 / peak)  # piano pelan, jauh di bawah dialog
+gain = min(1.0, 0.38 / peak)  # naik di puncak emosi, tetap di bawah dialog + ducking merge  # piano pelan, jauh di bawah dialog
 frames = [struct.pack("<hh",
                       int(max(-1, min(1, v * gain)) * 32767),
                       int(max(-1, min(1, v * gain * 0.97)) * 32767)) for v in buf]

@@ -333,9 +333,9 @@ export function createLamaranBusSenja() {
     close(27.5, 30, -0.72, 0, 0.35, 1.9), { t0: 30, t1: 32, jenis: "objek" },
     { t0: 32, t1: 34.6, jenis: "objek" }, close(34.6, 36.5, -0.72, 0, 0.25, 1.9),
     close(36.5, 38.8, 1.55, -0.7, -0.3), close(38.8, 41, -0.6, 0.4, 0.3),
-    { t0: 41, t1: 43.5, jenis: "wide", x: -0.4, hy: 1.9, z: -0.4, vh: [5.2, 4.8], yaw: 0.08 }, // Senja turun bersama Roy, pamit isyarat
-    close(43.5, 45.5, -1.15, -1.0, 0.3, 1.95), // tatapan menahan, Senja pergi, jeda hening
-    { t0: 45.5, t1: 46.8, jenis: "busDepan" }, { t0: 46.8, t1: 48.6, jenis: "wide", x: -1.15, hy: 1.9, z: -1.0, vh: [4.8, 4.5], yaw: 0.1 }, // besok halte kosong, Roy dialog
+    { t0: 41, t1: 43.5, jenis: "wide", x: -0.4, hy: 1.9, z: 0.35, vh: [5.2, 4.8], yaw: 0.08 }, // Senja turun bersama Roy, pamit isyarat
+    close(43.5, 45.5, -1.15, 0.35, 0.3, 1.95), // tatapan menahan, Senja pergi, jeda hening
+    { t0: 45.5, t1: 46.8, jenis: "busDepan" }, { t0: 46.8, t1: 48.6, jenis: "wide", x: -1.15, hy: 1.9, z: 0.35, vh: [4.8, 4.5], yaw: 0.1 }, // besok halte kosong, Roy dialog
     close(48.6, 50, -0.72, 0, 0.35, 1.9),
     close(50, 53.2, 1.55, -0.7, -0.3), close(53.2, 54.5, -0.6, 0.4, 0.25),
     { t0: 54.5, t1: 56.8, jenis: "wide", x: 0, hy: 1.9, z: -2, vh: [6.4, 6.0], yaw: 0.1 },
@@ -374,21 +374,21 @@ export function createLamaranBusSenja() {
       roy.c.root.visible = true; senja.c.root.visible = true;
       // bus berjalan datang lalu berhenti di halte (pintu di x dunia 0,65)
       const bx = t < 2.2 ? lerp(-15, -3.2, smooth(clamp(t / 2.2))) : -3.2;
-      busExt.position.set(bx, t < 2.2 ? Math.abs(Math.sin(t * 11)) * 0.02 : 0, 2.2);
+      busExt.position.set(bx, t < 2.2 ? Math.abs(Math.sin(t * 11)) * 0.02 : 0, -1.8);
       busExt.rotation.y = 0;
       rodaBus.forEach((w) => (w.rotation.y = -bx / 0.58));
       pintuBus.position.x = 3.85 + (t >= 2.2 ? smooth(clamp((t - 2.2) / 0.5)) * 0.95 : 0);
       if (t < 2.2) {
         // menunggu di halte
-        P0(roy, -1.5, -1.15, 0.25, { mouth: "grin", head: [0, -0.3, 0] }, t);
-        P0(senja, -0.35, -1.15, -0.15, { mouth: "grin", head: [0.05, 0.3, 0.05] }, t);
-        buku.position.set(0.08, 1.12, -0.85); buku.rotation.set(-0.45, 0.2, 0);
-        jepit.position.set(-0.01, 2.42, -0.81);
+        P0(roy, -1.5, 0.7, 0.25, { mouth: "grin", head: [0, -0.3, 0] }, t);
+        P0(senja, -0.35, 0.7, -0.15, { mouth: "grin", head: [0.05, 0.3, 0.05] }, t);
+        buku.position.set(0.08, 1.12, 1.0); buku.rotation.set(-0.45, 0.2, 0);
+        jepit.position.set(-0.01, 2.42, 1.04);
       } else if (t < 3.4) {
         // naik bus berurutan menuju pintu, langkah terlihat
         const u = smooth(clamp((t - 2.2) / 1.2));
         const rx = lerp(-1.5, 0.15, u), sx = lerp(-0.35, 0.75, u);
-        const rz = lerp(-1.15, 0.25, u), sz = lerp(-1.15, 0.25, clamp(u * 1.15));
+        const rz = lerp(0.7, 0.05, u), sz = lerp(0.7, 0.05, clamp(u * 1.15));
         jalan(roy, rx, rz, 0.85, t, { mouth: "grin", head: [0, -0.25, 0] });
         jalan(senja, sx, sz, 0.65, t, { mouth: "grin", head: [0.05, 0.25, 0.05] });
         buku.position.set(sx + 0.43, 1.12, sz + 0.3); buku.rotation.set(-0.45, 0.2, 0);
@@ -404,14 +404,14 @@ export function createLamaranBusSenja() {
       buku.visible = true;
       // kamera: depan bus -> samping bus berhenti/naik -> interior duduk
       if (t < 1.6) {
-        camera.position.set(bx + 11.5, 4.3, 8.7);
-        camera.lookAt(bx + 2.5, 2.0, 2.2);
+        camera.position.set(bx + 16, 5.0, 11);
+        camera.lookAt(bx + 1.0, 2.0, -1.8);
       } else if (t < 3.4) {
-        camera.position.set(0.4, 3.1, 13.5);
-        camera.lookAt(-1.2, 1.75, 0.6);
+        camera.position.set(0.4, 3.4, 17);
+        camera.lookAt(-0.8, 1.8, -0.2);
       } else {
-        camera.position.set(0.15, 2.15, 6.4);
-        camera.lookAt(0, 1.62, 0);
+        camera.position.set(0, 2.3, 8.4);
+        camera.lookAt(0, 1.6, 0);
       }
       camShotT0 = -99; camLastT = -99;
       return;
@@ -450,7 +450,7 @@ export function createLamaranBusSenja() {
       const u = t < 48.6 ? clamp((t - 45.5) / 3.1) : clamp((t - 54.5) / 4.5);
       const bx = t < 43.5 ? -3.2 : t < 45.5 ? lerp(-3.2, 14, smooth(clamp((t - 43.5) / 2))) : t < 48.6 ? lerp(-13, -1.5, smooth(u)) : lerp(2.5, 17, smooth(u));
       pintuBus.position.x = 3.85 + (t >= 41 && t < 43.5 ? 0.95 : 0);
-      busExt.position.set(bx, Math.abs(Math.sin(t * 11)) * 0.02, 2.2);
+      busExt.position.set(bx, Math.abs(Math.sin(t * 11)) * 0.02, t < 48.6 ? -1.8 : 2.2);
       busExt.rotation.y = 0;
       rodaBus.forEach((w) => (w.rotation.y = -bx / 0.58));
     }
@@ -522,30 +522,30 @@ export function createLamaranBusSenja() {
       if (t < 42.4) {
         // turun dari pintu bus berurutan ke halte, langkah terlihat
         const u = smooth(clamp((t - 41) / 1.4));
-        jalan(senja, lerp(0.65, 0.05, u), lerp(0.25, -0.95, u), -0.75, t, { mouth: "grin", head: [0.05, 0.35, 0.05] });
-        jalan(roy, lerp(0.1, -1.15, u), lerp(0.25, -1.0, u), -0.55, t, { mouth: "open", talk: 1, head: [0, -0.35, 0] });
-        senjaPos = [lerp(0.65, 0.05, u), 2.0, lerp(0.25, -0.95, u)];
+        jalan(senja, lerp(0.65, 0.05, u), lerp(0.05, 0.35, u), -0.75, t, { mouth: "grin", head: [0.05, 0.35, 0.05] });
+        jalan(roy, lerp(0.1, -1.15, u), lerp(0.05, 0.35, u), -0.55, t, { mouth: "open", talk: 1, head: [0, -0.35, 0] });
+        senjaPos = [lerp(0.65, 0.05, u), 2.0, lerp(0.05, 0.35, u)];
       } else if (t < 43.5) {
         // berhadapan pamit isyarat, tatapan + jeda hening
-        isyarat(roy, -1.15, -1.0, 0.55, t, { emosi: "bahagiaHaru", mouth: "open", talk: 1, head: [0.04, 0.35, 0] });
-        isyarat(senja, 0.05, -0.95, -0.55, t, { emosi: "bahagiaHaru", mouth: "grin", head: [0.06, -0.35, 0.05] });
-        senjaPos = [0.05, 2.0, -0.95];
+        isyarat(roy, -1.15, 0.35, 0.55, t, { emosi: "bahagiaHaru", mouth: "open", talk: 1, head: [0.04, 0.35, 0] });
+        isyarat(senja, 0.05, 0.35, -0.55, t, { emosi: "bahagiaHaru", mouth: "grin", head: [0.06, -0.35, 0.05] });
+        senjaPos = [0.05, 2.0, 0.35];
       } else {
         // Senja jalan pergi, Roy menatap menahan, bus pergi
         const u = smooth(clamp((t - 43.5) / 2));
-        jalan(senja, lerp(0.05, 3.6, u), -0.95, 1.3, t, { mouth: "grin", l: [0.62, 0.72 + Math.sin(t * 5) * 0.08, 0.2], head: [0.05, -0.4, 0.05] });
-        P0(roy, -1.15, -1.0, 0.65, { emosi: "bahagiaHaru", tear: true, mouth: "flat", alis: "sedih", head: [0.1, 0.45, 0], lean: 0.08, l: [0.58, 0.55 + Math.sin(t * 4) * 0.07, 0.25] }, t);
-        senjaPos = [lerp(0.05, 3.6, u), 2.0, -0.95];
+        jalan(senja, lerp(0.05, 3.6, u), 0.35, 1.3, t, { mouth: "grin", l: [0.62, 0.72 + Math.sin(t * 5) * 0.08, 0.2], head: [0.05, -0.4, 0.05] });
+        P0(roy, -1.15, 0.35, 0.65, { emosi: "bahagiaHaru", tear: true, mouth: "flat", alis: "sedih", head: [0.1, 0.45, 0], lean: 0.08, l: [0.58, 0.55 + Math.sin(t * 4) * 0.07, 0.25] }, t);
+        senjaPos = [lerp(0.05, 3.6, u), 2.0, 0.35];
       }
       buku.position.set(senjaPos[0] + 0.43, 1.12, senjaPos[2] + 0.3); buku.rotation.set(-0.45, 0.2, 0);
-      surat.position.set(-0.72, 1.2, -0.55); surat.rotation.set(-0.6, 0.3, 0);
+      surat.position.set(-0.72, 1.2, 0.8); surat.rotation.set(-0.6, 0.3, 0);
     } else if (t < 50) { // besok: halte biasanya Senja ada tapi kosong, naik bus kursi kosong
       if (t < 48.6) {
         show(roy);
         // Roy menunggu di tempat biasanya Senja, menoleh mencari, ekspresi menahan
-        if (t < 46.8) P0(roy, -1.15, -1.0, 0.3, { ekspresi: "sedih", alis: "sedih", mouth: "flat", head: [0.08, Math.sin(t * 1.6) * 0.55, 0], lean: 0.06 }, t);
-        else talk(roy, -1.15, -1.0, 0.35, t, { ekspresi: "sedih", emosi: "sedihDalam", tear: true, head: [0.14, -0.4, 0.04] });
-        buku.position.set(-0.72, 1.05, -0.6); buku.rotation.set(-0.5, 0.25, 0);
+        if (t < 46.8) P0(roy, -1.15, 0.35, 0.3, { ekspresi: "sedih", alis: "sedih", mouth: "flat", head: [0.08, Math.sin(t * 1.6) * 0.55, 0], lean: 0.06 }, t);
+        else talk(roy, -1.15, 0.35, 0.35, t, { ekspresi: "sedih", emosi: "sedihDalam", tear: true, head: [0.14, -0.4, 0.04] });
+        buku.position.set(-0.72, 1.05, 0.75); buku.rotation.set(-0.5, 0.25, 0);
       } else {
         show(roy);
         talk(roy, -0.72, 0, 0.55, t, { ekspresi: "sedih", emosi: "sedihDalam", head: [0.12, -0.65, 0.05] }, KURSI_BUS_Y, true);
@@ -659,8 +659,8 @@ export function createLamaranBusSenja() {
     } else if (shot.jenis === "busDepan" || shot.jenis === "busSamping" || shot.jenis === "busBelakang") {
       const bp = busExt.position.clone(); bp.y = 2.1;
       lookT = bp;
-      if (shot.jenis === "busDepan") posT = bp.clone().add(new THREE.Vector3(11.5, 2.2, 6.5));
-      else if (shot.jenis === "busSamping") posT = bp.clone().add(new THREE.Vector3(0.5, 2.0, 14.5));
+      if (shot.jenis === "busDepan") posT = bp.clone().add(new THREE.Vector3(16, 3.0, 11));
+      else if (shot.jenis === "busSamping") posT = bp.clone().add(new THREE.Vector3(0.5, 2.0, 18));
       else posT = bp.clone().add(new THREE.Vector3(-11.5, 2.4, 6.5));
     } else if (shot.jenis === "droneSunset") {
       // DRONE dari BELAKANG bangku taman ke arah matahari tenggelam
