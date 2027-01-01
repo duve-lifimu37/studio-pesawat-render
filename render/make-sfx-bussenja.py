@@ -13,7 +13,7 @@ tanpa sampel/lagu berhak cipta. Volume rendah jauh di bawah dialog.
 import math, struct, wave, os
 
 rate, dur = 48000, 92.5
-N = rate * dur
+N = int(rate * dur)
 buf = [0.0] * N
 
 def note(t0, midi, vol=0.10, length=2.6):
