@@ -277,7 +277,7 @@ export function createLamaranDikira() {
   };
 
   type Place = [number, number, number, string];
-  const M = { roy: [-14.3, -4.3, 0.45, "diri"], nadia: [-12.3, -4.7, -0.45, "diri"], bos: [-10.7, -5.7, -0.5, "diri"], pengunjung1: [-16.6, -1.8, 0.5, "diri"], pengunjung2: [-9.8, -2.2, -0.5, "diri"] } as Record<string, Place>;
+  const M = { roy: [-14.3, -4.3, 0.45, "diri"], nadia: [-12.3, -4.7, -0.45, "diri"], bos: [-10.7, -5.7, -0.5, "diri"], pengunjung1: [-17.6, -6.2, 0.5, "diri"], pengunjung2: [-8.4, -6.4, -0.5, "diri"] } as Record<string, Place>;
   const PLACE: Record<number, Record<string, Place>> = {
     0: { ...M },
     1: { roy: [0.4, 0.9, 0.5, "diri"], sopir: [2.3, 1.6, -0.6, "diri"], satpam: [-3.4, 0.9, 0.65, "diri"], nadia: [5.2, 2.6, -0.7, "diri"] },
@@ -288,7 +288,7 @@ export function createLamaranDikira() {
     6: { ...M },
     7: { roy: [-1.1, 0.2, 0.5, "diri"], nadia: [1.0, 0.2, -0.5, "diri"], ibunadia: [-2.7, -1.2, 0.3, "duduk"], bimo: [3.2, -0.7, -0.5, "diri"] },
     8: { ...M },
-    9: { roy: [-14.3, -4.3, 0.45, "diri"], nadia: [-12.3, -4.7, -0.45, "diri"], dimas: [-10.4, -4.4, -0.55, "diri"], sopir: [-8.8, -5.6, -0.6, "diri"], pengunjung1: [-16.6, -1.8, 0.5, "diri"] },
+    9: { roy: [-14.3, -4.3, 0.45, "diri"], nadia: [-12.3, -4.7, -0.45, "diri"], dimas: [-10.4, -4.4, -0.55, "diri"], sopir: [-8.8, -5.6, -0.6, "diri"], pengunjung1: [-17.6, -6.2, 0.5, "diri"] },
     10: { roy: [-14.3, -4.3, 0.45, "diri"], nadia: [-12.3, -4.7, -0.45, "diri"] },
     11: { bos: [-13.6, -4.5, 0.4, "diri"], nadia: [-11.9, -4.8, -0.45, "diri"], ibunadia: [-10.3, -5.6, -0.5, "diri"] },
     12: { roy: [-14.0, -4.6, 0.45, "diri"], nadia: [-12.1, -4.8, -0.45, "diri"], bos: [-10.2, -6.0, -0.5, "diri"] },
@@ -367,7 +367,7 @@ export function createLamaranDikira() {
     const show = (p: THREE.Object3D, x: number, y: number, z: number, rx = 0, rz = 0) => {
       p.visible = true; p.position.set(x, y, z); p.rotation.set(rx, 0, rz);
     };
-    if (s === 0) { show(paket, -14.3, 1.15, -3.75); show(nampan, -12.3, 1.12, -4.15); show(hp, -16.6, 1.3, -1.35, -0.3); }
+    if (s === 0) { show(paket, -14.3, 1.15, -3.75); show(nampan, -12.3, 1.12, -4.15); show(hp, -17.6, 1.3, -5.75, -0.3); }
     if (s === 1) { show(paket, 0.4, 1.15, 1.45); }
     if (s === 2) { show(nampan, li >= 10 ? -13.5 : -12.3, li >= 10 ? 0.82 : 1.12, li >= 10 ? -3.2 : -4.15); show(kertas, li >= 13 ? -12.0 : -13.9, 1.15, li >= 13 ? -4.25 : -3.85, -0.4); }
     if (s === 3) { show(jas, -9.8, 1.45, -4.35); show(baju, li >= 18 ? -11.4 : -11.8, 1.18, -4.05); }
@@ -375,7 +375,7 @@ export function createLamaranDikira() {
     if (s === 5) { show(payung, 1.55, 2.55, 1.1); }
     if (s === 6) { show(amplop, li === 30 ? -13.3 : -12.3, 1.2, -4.2, -0.3); }
     if (s === 7) { show(buku, -0.55, 1.2, 0.72, -0.4); }
-    if (s === 8) { show(kertas, li >= 39 ? -12.6 : -10.7, 1.2, li >= 39 ? -4.6 : -5.15, -0.4); show(hp, -16.6, 1.3, -1.35, -0.3); }
+    if (s === 8) { show(kertas, li >= 39 ? -12.6 : -10.7, 1.2, li >= 39 ? -4.6 : -5.15, -0.4); show(hp, -17.6, 1.3, -5.75, -0.3); }
     if (s === 9) { show(kertas, -11.9, 1.15, -4.25, -0.4); }
     if (s === 10) { show(kertas, -12.6, 1.05, -4.3, -0.4); }
     if (s === 11) { show(kertas, li >= 50 ? -11.6 : -13.2, 1.2, -4.35, -0.4); show(amplop, -10.3, 1.15, -5.15, -0.3); }
@@ -391,8 +391,8 @@ export function createLamaranDikira() {
     const firstOfScene = li === 0 || DK_LINES[li - 1].scene !== s;
     const sp = place[spkNama] ?? place.roy ?? place.nadia;
     const wide = firstOfScene || li === 79;
-    const vh = wide ? 5.0 : 3.35;
-    const yaw = sp[0] < -5 ? 0.22 : sp[0] < 0 ? 0.28 : -0.28;
+    const vh = wide ? (isMall ? 4.3 : 5.0) : 3.35;
+    const yaw = isMall ? (wide ? -0.42 : 0.22) : sp[0] < 0 ? 0.28 : -0.28;
     const lookT = new THREE.Vector3(sp[0], 2.0 - 0.16 * vh, sp[1]);
     const jarak = vh / (2 * Math.tan((23 / 2) * Math.PI / 180));
     const posT = new THREE.Vector3(lookT.x + Math.sin(yaw) * jarak, lookT.y + 0.12, lookT.z + Math.cos(yaw) * jarak);
@@ -474,7 +474,7 @@ export function createLamaranDikira() {
     const sp = aktor[l.speaker].c.root.position;
     const firstOfScene = i === 0 || DK_LINES[i - 1].scene !== l.scene;
     return {
-      t, shot: `line-${i}`, vh: firstOfScene || i === 79 ? 5.0 : 3.35,
+      t, shot: `line-${i}`, vh: firstOfScene || i === 79 ? (MALL_SCENES.has(l.scene) ? 4.3 : 5.0) : 3.35,
       kamera: [camera.position.x, camera.position.y, camera.position.z] as [number, number, number],
       target: [sp.x, 1.6, sp.z] as [number, number, number],
       subjek: [l.speaker],

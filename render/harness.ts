@@ -420,9 +420,9 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Dikira Anak Orang Kaya, Ternyata Bukan — Mall Mewah",
     beats: DK_BEATS,
-    duration: MODE === "lamaran-dikira-fix" ? 53 : film.duration,
+    duration: MODE === "lamaran-dikira-fix" ? 50 : film.duration,
     frame(t: number): string {
-      // fix segmen salah saja: baju 38-52, viral Bos 103-118, CEO 222-246
+      // fix segmen salah saja: shot wide mall tertutup kolom/eskalator/pengunjung
       let tt = t;
       if (MODE === "lamaran-dikira-fix") {
         const SEG: [number, number][] = [[38, 52], [103, 118], [222, 246]];

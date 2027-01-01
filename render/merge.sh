@@ -239,8 +239,8 @@ fi
 # Fix Dikira: segmen baru 38-52 + 103-118 + 222-246 (53 dtk);
 # adegan pas dipakai ulang render-128.
 if [ "${MODE:-film}" = "lamaran-dikira-fix" ]; then
-  curl -sL -o final/film-lama.mp4 "https://github.com/duve-lifimu37/studio-pesawat-render/releases/download/render-128/dikira-anak-orang-kaya-ternyata-bukan-vertikal-30fps.mp4"
-  ffmpeg -y -i final/video.mp4 -i final/film-lama.mp4 -filter_complex "[1:v]trim=0:38,setpts=PTS-STARTPTS[v0];[0:v]trim=0:14,setpts=PTS-STARTPTS[v1];[1:v]trim=52:103,setpts=PTS-STARTPTS[v2];[0:v]trim=14:29,setpts=PTS-STARTPTS[v3];[1:v]trim=118:222,setpts=PTS-STARTPTS[v4];[0:v]trim=29:53,setpts=PTS-STARTPTS[v5];[v0][v1][v2][v3][v4][v5]concat=n=6:v=1:a=0[vout]" -map "[vout]" -c:v libx264 -pix_fmt yuv420p -r 30 -crf 18 -preset medium final/video-gabung.mp4
+  curl -sL -o final/film-lama.mp4 "https://github.com/duve-lifimu37/studio-pesawat-render/releases/download/render-129/dikira-anak-orang-kaya-ternyata-bukan-vertikal-30fps.mp4"
+  ffmpeg -y -i final/video.mp4 -i final/film-lama.mp4 -filter_complex "[0:v]trim=0:5,setpts=PTS-STARTPTS[v0];[1:v]trim=5:26,setpts=PTS-STARTPTS[v1];[0:v]trim=5:10,setpts=PTS-STARTPTS[v2];[1:v]trim=31:38,setpts=PTS-STARTPTS[v3];[0:v]trim=10:15,setpts=PTS-STARTPTS[v4];[1:v]trim=43:52,setpts=PTS-STARTPTS[v5];[0:v]trim=15:20,setpts=PTS-STARTPTS[v6];[1:v]trim=57:77,setpts=PTS-STARTPTS[v7];[0:v]trim=20:25,setpts=PTS-STARTPTS[v8];[1:v]trim=82:103,setpts=PTS-STARTPTS[v9];[0:v]trim=25:30,setpts=PTS-STARTPTS[v10];[1:v]trim=108:118,setpts=PTS-STARTPTS[v11];[0:v]trim=30:35,setpts=PTS-STARTPTS[v12];[1:v]trim=123:134,setpts=PTS-STARTPTS[v13];[0:v]trim=35:40,setpts=PTS-STARTPTS[v14];[1:v]trim=139:142,setpts=PTS-STARTPTS[v15];[0:v]trim=40:45,setpts=PTS-STARTPTS[v16];[1:v]trim=147:152,setpts=PTS-STARTPTS[v17];[0:v]trim=45:50,setpts=PTS-STARTPTS[v18];[1:v]trim=157:246,setpts=PTS-STARTPTS[v19];[v0][v1][v2][v3][v4][v5][v6][v7][v8][v9][v10][v11][v12][v13][v14][v15][v16][v17][v18][v19]concat=n=20:v=1:a=0[vout]" -map "[vout]" -c:v libx264 -pix_fmt yuv420p -r 30 -crf 18 -preset medium final/video-gabung.mp4
   mv final/video-gabung.mp4 final/video.mp4
 fi
 
