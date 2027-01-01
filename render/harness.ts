@@ -71,9 +71,17 @@ if (MODE === "antikembar") {
   const overlay = ui.getContext("2d")!;
   (window as any).__film = {
     idea: { number: 0 }, title: "Parade Efek Lamaran Anti-Silau — 26 Efek (Dunia Bloxe)", beats: [],
-    duration: film.duration,
+    duration: MODE === "lamaran-ditolak-fix" ? 125.21 : film.duration,
     frame(t: number): string {
-      film.update(t);
+      // fix tembus/kamera: hanya segmen salah dirender ulang,
+      // adegan pas 38,2-48,23 / 59,57-63,01 / 138,68-148 dipakai ulang
+      let tt = t;
+      if (MODE === "lamaran-ditolak-fix") {
+        const SEG: [number, number][] = [[0, 38.2], [48.23, 59.57], [63.01, 138.68]];
+        let acc = 0;
+        for (const [a, b] of SEG) { if (t < acc + (b - a)) { tt = a + (t - acc); break; } acc += b - a; }
+      }
+      film.update(tt);
       gl.renderer.render(film.scene, film.camera);
       film.overlay(overlay, t);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
@@ -151,9 +159,17 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Kursi Geser di Rumah Calon Mertua",
     beats: KURSI_BEATS,
-    duration: film.duration,
+    duration: MODE === "lamaran-ditolak-fix" ? 125.21 : film.duration,
     frame(t: number): string {
-      film.update(t);
+      // fix tembus/kamera: hanya segmen salah dirender ulang,
+      // adegan pas 38,2-48,23 / 59,57-63,01 / 138,68-148 dipakai ulang
+      let tt = t;
+      if (MODE === "lamaran-ditolak-fix") {
+        const SEG: [number, number][] = [[0, 38.2], [48.23, 59.57], [63.01, 138.68]];
+        let acc = 0;
+        for (const [a, b] of SEG) { if (t < acc + (b - a)) { tt = a + (t - acc); break; } acc += b - a; }
+      }
+      film.update(tt);
       gl.renderer.render(film.scene, film.camera);
       film.overlay(overlay, t);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
@@ -173,9 +189,17 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Demo Nasi Kotak",
     beats: NASI_BEATS,
-    duration: film.duration,
+    duration: MODE === "lamaran-ditolak-fix" ? 125.21 : film.duration,
     frame(t: number): string {
-      film.update(t);
+      // fix tembus/kamera: hanya segmen salah dirender ulang,
+      // adegan pas 38,2-48,23 / 59,57-63,01 / 138,68-148 dipakai ulang
+      let tt = t;
+      if (MODE === "lamaran-ditolak-fix") {
+        const SEG: [number, number][] = [[0, 38.2], [48.23, 59.57], [63.01, 138.68]];
+        let acc = 0;
+        for (const [a, b] of SEG) { if (t < acc + (b - a)) { tt = a + (t - acc); break; } acc += b - a; }
+      }
+      film.update(tt);
       gl.renderer.render(film.scene, film.camera);
       film.overlay(overlay, t);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
@@ -195,9 +219,17 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Tahun Baru Roy — Mau Ayah Pulang",
     beats: TB_BEATS,
-    duration: film.duration,
+    duration: MODE === "lamaran-ditolak-fix" ? 125.21 : film.duration,
     frame(t: number): string {
-      film.update(t);
+      // fix tembus/kamera: hanya segmen salah dirender ulang,
+      // adegan pas 38,2-48,23 / 59,57-63,01 / 138,68-148 dipakai ulang
+      let tt = t;
+      if (MODE === "lamaran-ditolak-fix") {
+        const SEG: [number, number][] = [[0, 38.2], [48.23, 59.57], [63.01, 138.68]];
+        let acc = 0;
+        for (const [a, b] of SEG) { if (t < acc + (b - a)) { tt = a + (t - acc); break; } acc += b - a; }
+      }
+      film.update(tt);
       gl.renderer.render(film.scene, film.camera);
       film.overlay(overlay, t);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
@@ -217,9 +249,17 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Roy Menjemput Nadia — Mesin Waktu 30 Detik",
     beats: MW_BEATS,
-    duration: film.duration,
+    duration: MODE === "lamaran-ditolak-fix" ? 125.21 : film.duration,
     frame(t: number): string {
-      film.update(t);
+      // fix tembus/kamera: hanya segmen salah dirender ulang,
+      // adegan pas 38,2-48,23 / 59,57-63,01 / 138,68-148 dipakai ulang
+      let tt = t;
+      if (MODE === "lamaran-ditolak-fix") {
+        const SEG: [number, number][] = [[0, 38.2], [48.23, 59.57], [63.01, 138.68]];
+        let acc = 0;
+        for (const [a, b] of SEG) { if (t < acc + (b - a)) { tt = a + (t - acc); break; } acc += b - a; }
+      }
+      film.update(tt);
       gl.renderer.render(film.scene, film.camera);
       film.overlay(overlay, t);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
@@ -239,9 +279,17 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Roy Buat Wahana Air di Halaman — Tutorial",
     beats: WA_BEATS,
-    duration: film.duration,
+    duration: MODE === "lamaran-ditolak-fix" ? 125.21 : film.duration,
     frame(t: number): string {
-      film.update(t);
+      // fix tembus/kamera: hanya segmen salah dirender ulang,
+      // adegan pas 38,2-48,23 / 59,57-63,01 / 138,68-148 dipakai ulang
+      let tt = t;
+      if (MODE === "lamaran-ditolak-fix") {
+        const SEG: [number, number][] = [[0, 38.2], [48.23, 59.57], [63.01, 138.68]];
+        let acc = 0;
+        for (const [a, b] of SEG) { if (t < acc + (b - a)) { tt = a + (t - acc); break; } acc += b - a; }
+      }
+      film.update(tt);
       gl.renderer.render(film.scene, film.camera);
       film.overlay(overlay, t);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
@@ -261,9 +309,17 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Roy Ubah Becak Tua Jadi Kereta Mini Keliling Komplek — Tutorial",
     beats: BK_BEATS,
-    duration: film.duration,
+    duration: MODE === "lamaran-ditolak-fix" ? 125.21 : film.duration,
     frame(t: number): string {
-      film.update(t);
+      // fix tembus/kamera: hanya segmen salah dirender ulang,
+      // adegan pas 38,2-48,23 / 59,57-63,01 / 138,68-148 dipakai ulang
+      let tt = t;
+      if (MODE === "lamaran-ditolak-fix") {
+        const SEG: [number, number][] = [[0, 38.2], [48.23, 59.57], [63.01, 138.68]];
+        let acc = 0;
+        for (const [a, b] of SEG) { if (t < acc + (b - a)) { tt = a + (t - acc); break; } acc += b - a; }
+      }
+      film.update(tt);
       gl.renderer.render(film.scene, film.camera);
       film.overlay(overlay, t);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
@@ -300,7 +356,7 @@ if (MODE === "antikembar") {
     async makeScore() { return { rate: 48000, length: 0, channels: 2, duration: 0 }; },
     scoreChunk(): string { return ""; },
   };
-} else if (MODE === "lamaran-ditolak") {
+} else if (MODE === "lamaran-ditolak" || MODE === "lamaran-ditolak-fix") {
   const film = createLamaranDitolak();
   const ui = document.createElement("canvas");
   ui.width = W; ui.height = H;
@@ -309,11 +365,19 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Ditolak Tiga Kali, Ternyata Bukan Aku — Romantis Plot Twist",
     beats: DT_BEATS,
-    duration: film.duration,
+    duration: MODE === "lamaran-ditolak-fix" ? 125.21 : film.duration,
     frame(t: number): string {
-      film.update(t);
+      // fix tembus/kamera: hanya segmen salah dirender ulang,
+      // adegan pas 38,2-48,23 / 59,57-63,01 / 138,68-148 dipakai ulang
+      let tt = t;
+      if (MODE === "lamaran-ditolak-fix") {
+        const SEG: [number, number][] = [[0, 38.2], [48.23, 59.57], [63.01, 138.68]];
+        let acc = 0;
+        for (const [a, b] of SEG) { if (t < acc + (b - a)) { tt = a + (t - acc); break; } acc += b - a; }
+      }
+      film.update(tt);
       gl.renderer.render(film.scene, film.camera);
-      film.overlay(overlay, t);
+      film.overlay(overlay, tt);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
       ctx.drawImage(gl.canvas, 0, 0, W, H);
       ctx.drawImage(ui, 0, 0, W, H);
@@ -331,9 +395,17 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Uji Zoom Berani Dracin — Roy Laras (Dunia Bloxe)",
     beats: ZOOM_BEATS,
-    duration: film.duration,
+    duration: MODE === "lamaran-ditolak-fix" ? 125.21 : film.duration,
     frame(t: number): string {
-      film.update(t);
+      // fix tembus/kamera: hanya segmen salah dirender ulang,
+      // adegan pas 38,2-48,23 / 59,57-63,01 / 138,68-148 dipakai ulang
+      let tt = t;
+      if (MODE === "lamaran-ditolak-fix") {
+        const SEG: [number, number][] = [[0, 38.2], [48.23, 59.57], [63.01, 138.68]];
+        let acc = 0;
+        for (const [a, b] of SEG) { if (t < acc + (b - a)) { tt = a + (t - acc); break; } acc += b - a; }
+      }
+      film.update(tt);
       gl.renderer.render(film.scene, film.camera);
       film.overlay(overlay, t);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
@@ -353,9 +425,17 @@ if (MODE === "antikembar") {
     idea: { number: 0 },
     title: "Roy Anak SMA — Janji Setelah Lulus",
     beats: ROY_BEATS,
-    duration: film.duration,
+    duration: MODE === "lamaran-ditolak-fix" ? 125.21 : film.duration,
     frame(t: number): string {
-      film.update(t);
+      // fix tembus/kamera: hanya segmen salah dirender ulang,
+      // adegan pas 38,2-48,23 / 59,57-63,01 / 138,68-148 dipakai ulang
+      let tt = t;
+      if (MODE === "lamaran-ditolak-fix") {
+        const SEG: [number, number][] = [[0, 38.2], [48.23, 59.57], [63.01, 138.68]];
+        let acc = 0;
+        for (const [a, b] of SEG) { if (t < acc + (b - a)) { tt = a + (t - acc); break; } acc += b - a; }
+      }
+      film.update(tt);
       gl.renderer.render(film.scene, film.camera);
       film.overlay(overlay, t);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);

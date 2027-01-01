@@ -458,3 +458,55 @@ export function validasiPoseKontakPas(daftar: PoseKontak[]): string[] {
   if (masalah.length) throw new Error(`POSE TIDAK PAS — render ditolak:\n- ${masalah.join("\n- ")}`);
   return [`pose kontak pas: lulus (${daftar.length} pose)`];
 }
+
+/** SOROT KAMERA ANTI-TEMBUS (mengikat, nine 2027-01-01:
+ * "perbaiki tembus masih banyak, setiap karakter dilarang
+ * tembus, objek dilarang tembus, perhatikan sorot kamera juga"
+ * + "jangan tembus karena sorot kamera"). Tembus bukan hanya
+ * badan di dunia 3D: sorot kamera yang salah membuat kepala
+ * pendukung raksasa menutup pembicara, wajah terpotong/
+ * memenuhi frame, kamera masuk pagar/meja/karakter, dan shot
+ * kosong karena target bergerak tidak diikuti. Aturan:
+ * - Close-up/medium dialog visibleHeight >= 2,9 (wajah utuh,
+ *   tidak raksasa tembus frame); wide hanya establishing.
+ * - Kamera tidak boleh < 1,2 m dari karakter/objek terlihat.
+ * - Karakter bukan subjek DILARANG berada di koridor segmen
+ *   kamera->subjek (jarak tegak lurus < 1,05 m dan lebih dekat
+ *   ke kamera dari subjek): itu kepala foreground tembus.
+ *   Pendukung digeser keluar koridor atau di luar frame shot
+ *   itu, bukan dibiarkan menutup pembicara.
+ * - Subjek shot wajib terlihat dan target mengikuti subjek
+ *   yang bergerak (rombongan/jalan antar/datang sendiri),
+ *   dilarang shot kosong menatap pagar/jalan.
+ * THROW = render ditolak. Wajib sampel tiap shot sebelum
+ * eksekusi + cek frame sesudah render. */
+export interface SampelSorotKamera {
+  t: number; shot: string; vh: number;
+  kamera: [number, number, number];
+  target: [number, number, number];
+  subjek: string[];
+  aktorTerlihat: { nama: string; x: number; z: number }[];
+}
+export function validasiSorotKameraAntiTembus(nama: string, sampel: SampelSorotKamera[]): string[] {
+  const masalah: string[] = [];
+  for (const s of sampel) {
+    if (s.vh < 2.9) masalah.push(`${nama} t=${s.t.toFixed(1)} shot ${s.shot}: visibleHeight ${s.vh.toFixed(2)} < 2,9 (wajah raksasa/terpotong tembus frame)`);
+    const [cx, , cz] = s.kamera; const [tx, , tz] = s.target;
+    const dx = tx - cx, dz = tz - cz; const len = Math.hypot(dx, dz) || 1;
+    for (const sub of s.subjek)
+      if (!s.aktorTerlihat.some((a) => a.nama === sub))
+        masalah.push(`${nama} t=${s.t.toFixed(1)} shot ${s.shot}: subjek ${sub} tidak terlihat (shot kosong/salah sorot)`);
+    for (const a of s.aktorTerlihat) {
+      const dCam = Math.hypot(a.x - cx, a.z - cz);
+      if (dCam < 1.2) masalah.push(`${nama} t=${s.t.toFixed(1)} shot ${s.shot}: kamera masuk/terlalu dekat karakter ${a.nama} (${dCam.toFixed(2)} m)`);
+      if (s.subjek.includes(a.nama) || s.vh >= 4.8) continue;
+      const u = ((a.x - cx) * dx + (a.z - cz) * dz) / (len * len);
+      if (u <= 0.03 || u >= 0.92) continue;
+      const tegak = Math.abs((a.x - cx) * dz - (a.z - cz) * dx) / len;
+      if (tegak < 1.05)
+        masalah.push(`${nama} t=${s.t.toFixed(1)} shot ${s.shot}: karakter ${a.nama} tembus koridor sorot kamera menutup subjek (jarak tegak ${tegak.toFixed(2)} m)`);
+    }
+  }
+  if (masalah.length) throw new Error(`SOROT KAMERA TEMBUS — render ditolak, perbaiki sorot/posisi dulu:\n- ${masalah.slice(0, 14).join("\n- ")}`);
+  return [`${nama}: lulus sorot kamera anti-tembus (${sampel.length} sampel shot)`];
+}

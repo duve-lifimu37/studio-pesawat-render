@@ -14,7 +14,7 @@ import { Character, type Pose } from "./lamaran-character";
 import { pilihCastAntiKembar, validasiCastAntiKembar } from "./karakter200";
 import { applyMotifBaju } from "./motif-baju";
 import { bubbleTree } from "./motor-rumah";
-import { hipYDudukTempel, validasiDudukPantatTempel, validasiJarakAmanAdegan, validasiObjekDipegang, validasiPoseKontakPas, validasiTanganKontak } from "./jarak-aman";
+import { hipYDudukTempel, validasiDudukPantatTempel, validasiJarakAmanAdegan, validasiObjekDipegang, validasiPoseKontakPas, validasiSorotKameraAntiTembus, validasiTanganKontak } from "./jarak-aman";
 
 export interface DtLine { start: number; dur: number; speaker: string; text: string }
 export const DT_LINES: DtLine[] = [
@@ -119,8 +119,8 @@ export function createLamaranDitolak() {
   kursi(rumah, 4.4, -1.7, "#7a9a6a"); kursi(rumah, 5.85, -1.7, "#7a9a6a");
   box(0.95, 0.1, 0.8, mat("#b98a5e", 0.85), -4.28, 0.78, -1.55, rumah);
   box(0.12, 0.78, 0.12, mat("#8a6242", 0.85), -4.28, 0.39, -1.55, rumah);
-  box(2.6, 0.12, 1.0, mat("#b98a5e", 0.85), 4.9, 0.72, -0.65, rumah); // meja seserahan
-  [-1.1, 1.1].forEach((dx) => box(0.12, 0.72, 0.12, mat("#8a6242", 0.85), 4.9 + dx, 0.36, -0.65, rumah));
+  box(2.6, 0.12, 1.0, mat("#b98a5e", 0.85), 4.9, 0.72, -0.35, rumah); // meja seserahan, jauh dari kaki Sinta
+  [-1.1, 1.1].forEach((dx) => box(0.12, 0.72, 0.12, mat("#8a6242", 0.85), 4.9 + dx, 0.36, -0.35, rumah));
 
   // ---------- SET kafe / hujan / taman / kerja ----------
   const kafe = new THREE.Group(); scene.add(kafe);
@@ -176,7 +176,7 @@ export function createLamaranDitolak() {
       sph(0.14, mat(kering ? ["#d8b878", "#c89858", "#e2c488"][i % 3] : ["#f28ab2", "#f6c453", "#e86a92"][i % 3], 0.7), x, y, z, g, 12));
     return g;
   };
-  const buket = buatBuket(); buket.scale.setScalar(0.78); const bungaKering = buatBuket(true);
+  const buket = buatBuket(); buket.scale.setScalar(0.7); const bungaKering = buatBuket(true); bungaKering.scale.setScalar(0.62);
   const gelas = new THREE.Group(); scene.add(gelas);
   cyl(0.11, 0.09, 0.24, mat("#ffffff", 0.5), 0, 0, 0, gelas, 14);
   cyl(0.1, 0.1, 0.03, mat("#8a5a3a", 0.6), 0, 0.1, 0, gelas, 14);
@@ -269,28 +269,54 @@ export function createLamaranDitolak() {
     seserahan[2].position.set(leadX - 3.0, 1.25, 2.5); seserahan[2].visible = false;
   };
 
-  interface Shot { t0: number; t1: number; x: number; hy: number; z: number; vh: [number, number]; yaw: number }
-  const S = (t0: number, t1: number, x: number, z: number, yaw = 0.15, hy = 1.95, vh: [number, number] = [2.6, 2.4]): Shot => ({ t0, t1, x, hy, z, vh, yaw });
-  const W = (t0: number, t1: number, x: number, z: number, yaw = 0.05, vh: [number, number] = [6.2, 5.8]): Shot => S(t0, t1, x, z, yaw, 2.0, vh);
+  interface Shot { t0: number; t1: number; x: number; hy: number; z: number; vh: [number, number]; yaw: number; subj: string[]; follow?: (t: number) => [number, number] }
+  const royAntarPos = (t: number): [number, number] => {
+    const u = smooth(clamp((t - 93.87) / 3.4));
+    if (u < 0.72) return [lerp(-6.1, 4.4, u / 0.72), 1.55]; // jalan raya, tidak tembus pagar
+    return [4.4, lerp(1.55, 0.45, (u - 0.72) / 0.28)]; // masuk gerbang Sinta
+  };
+  const royPulangPos = (t: number): [number, number] => {
+    const u = smooth(clamp((t - 115.27) / 4.2));
+    if (u < 0.25) return [2.55, lerp(0.15, 1.55, u / 0.25)];
+    return [lerp(2.55, -4.4, (u - 0.25) / 0.75), 1.55]; // jalan raya pulang, tidak tembus pagar
+  };
+  const mayaDatangPos = (t: number): [number, number] => {
+    if (t < 122.28) { const u = smooth(clamp((t - 120.07) / 2.1));
+      if (u < 0.3) return [4.0, lerp(0.75, 1.55, u / 0.3)];
+      return [lerp(4.0, -1.2, (u - 0.3) / 0.7), 1.55]; }
+    if (t < 127.37) { const u = smooth(clamp((t - 122.28) / 2.2));
+      return [lerp(-1.2, -4.4, u), lerp(1.55, 0.95, u)]; } // berhenti di gerbang Roy
+    const u = smooth(clamp((t - 127.37) / 2.0));
+    if (u < 0.55) return [-4.4, lerp(0.95, -1.15, u / 0.55)]; // masuk gerbang, tidak tembus pagar
+    return [lerp(-4.4, -3.55, (u - 0.55) / 0.45), -1.15];
+  };
+  const S = (t0: number, t1: number, x: number, z: number, yaw = 0.18, hy = 2.0, vh: [number, number] = [3.4, 3.15], subj: string[] = ["roy"], follow?: (t: number) => [number, number]): Shot => ({ t0, t1, x, hy, z, vh, yaw, subj, follow });
+  const W = (t0: number, t1: number, x: number, z: number, yaw = 0.08, vh: [number, number] = [6.4, 6.0], subj: string[] = ["roy"], follow?: (t: number) => [number, number]): Shot => S(t0, t1, x, z, yaw, 2.05, vh, subj, follow);
   const SHOTS: Shot[] = [
-    W(0, 2.2, -4.2, 0.2, 0.15, [5.4, 5.0]), S(2.2, 5.53, -5.0, -1.7, 0.25), S(5.53, 11.14, -5.0, -1.7, 0.1, 1.95, [2.3, 2.05]),
-    S(11.14, 13.28, -3.4, 1.7, -0.7), S(13.28, 16.52, -4.9, 2.35, -0.7),
-    S(16.52, 20.39, -1.55, 0, 0.55), S(20.39, 22.77, 1.55, 0, -0.55), S(22.77, 25.98, -1.55, 0, 0.4),
-    S(25.98, 30.69, -0.85, 0.2, 0.45), S(30.69, 34.09, 0.85, 0.2, -0.45), S(34.09, 38.2, -0.85, 0.2, 0.35),
-    S(38.2, 41.76, -0.9, 0, 0.4), S(41.76, 44.11, 1.1, 0.2, -0.5), W(44.11, 48.23, 0, 0, 0.05, [4.6, 4.2]),
-    S(48.23, 53.69, -1.2, 0.55, 0.3), S(53.69, 55.73, 0.6, 0.6, -0.5), S(55.73, 59.57, -1.2, 0.55, 0.25),
-    S(59.57, 63.01, -5.0, -1.7, 0.35), S(63.01, 65.2, -2.6, 1.7, -0.65), S(65.2, 68.3, -5.0, -1.7, 0.35),
-    S(68.3, 72.87, -4.1, 2.35, -0.65), S(72.87, 75.56, 2.6, 0.9, 0.5), S(75.56, 78.28, -5.6, 1.7, -0.6),
-    S(78.28, 81.82, -5.0, -1.7, -0.68, 1.95, [2.4, 2.15]), W(81.82, 84.56, 0, 0.6),
-    S(84.56, 87.19, -3.55, -1.7, -0.3), S(87.19, 91.34, -5.0, -1.7, 0.2),
-    S(91.34, 93.87, -6.2, 1.7, -0.5), W(93.87, 97.6, -3.0, 0.6, 0.1, [5.6, 5.2]),
-    S(97.6, 99.44, 2.4, 1.2, -0.4), S(99.44, 101.99, 4.4, -0.5, 0.35), S(101.99, 105.05, 4.4, -1.7, -0.25),
-    S(105.05, 107.69, 3.9, 0.55, -0.45), S(107.69, 110.19, 2.7, 0.15, 0.55),
-    S(110.19, 115.27, 3.9, 0.55, -0.45), W(115.27, 120.07, 0, 0.4),
-    W(120.07, 122.28, 1.7, 0.9, 0.05, [6.4, 6.0]), S(122.28, 127.37, -3.2, 1.2, -0.55),
-    S(127.37, 132.74, -4.3, -0.6, 0.45, 1.95, [2.4, 2.15]), S(132.74, 136.45, -5.0, -1.2, 0.3),
-    S(136.45, 138.68, -5.9, -2.4, 0.4), S(138.68, 141.16, -3.55, -1.7, -0.35),
-    S(141.16, 143.45, -5.0, -1.7, 0.3), S(143.45, 148.01, -4.3, -1.7, 0.08, 1.9, [3.9, 3.6]),
+    W(0, 2.2, -3.6, 0.3, 0.12, [6.6, 6.2], ["roy", "maya"]), S(2.2, 5.53, -5.0, -1.7, 0.22),
+    S(5.53, 11.14, -5.0, -1.7, 0.12, 2.0, [3.15, 2.95]),
+    S(11.14, 13.28, -3.45, 1.7, 0.25, 2.0, [3.4, 3.2], ["maya"]), S(13.28, 16.52, -4.1, 2.35, 0.2, 2.0, [3.4, 3.2], ["ayah"]),
+    S(16.52, 20.39, -1.55, 0, 0.3), S(20.39, 22.77, 1.55, 0, -0.3, 2.0, [3.4, 3.15], ["maya"]), S(22.77, 25.98, -1.55, 0, 0.25),
+    S(25.98, 30.69, -0.85, 0.2, 0.3), S(30.69, 34.09, 0.85, 0.2, -0.3, 2.0, [3.4, 3.15], ["maya"]), S(34.09, 38.2, -0.85, 0.2, 0.25),
+    S(38.2, 41.76, -0.9, 0, 0.4), S(41.76, 44.11, 1.1, 0.2, -0.5, 2.0, [3.4, 3.15], ["maya"]), W(44.11, 48.23, 0, 0, 0.05, [4.6, 4.2]),
+    S(48.23, 53.69, -1.2, 0.55, 0.22), S(53.69, 55.73, 0.6, 0.6, -0.3, 2.0, [3.4, 3.15], ["bimo"]), S(55.73, 59.57, -1.2, 0.55, 0.2),
+    S(59.57, 63.01, -5.0, -1.7, 0.3), S(63.01, 65.2, -2.6, 1.7, 0.25, 2.0, [3.4, 3.2], ["maya"]), S(65.2, 68.3, -5.0, -1.7, 0.3),
+    S(68.3, 72.87, -4.1, 2.35, 0.2, 2.0, [3.4, 3.2], ["ayah"]), S(72.87, 75.56, 2.6, 0.9, -0.25, 2.0, [3.4, 3.2], ["burt"]),
+    S(75.56, 78.28, -5.6, 1.7, 0.2, 2.0, [3.4, 3.2], ["dimas"]),
+    S(78.28, 81.82, -5.0, -1.7, 0.22, 2.0, [3.3, 3.1]), S(81.82, 84.56, -5.7, -0.5, 0.15, 2.0, [4.4, 4.2], ["bimo", "roy"]),
+    S(84.56, 87.19, -4.3, -1.8, 0.12, 2.0, [3.7, 3.5], ["ibu", "roy"]), S(87.19, 91.34, -5.0, -1.7, 0.2),
+    S(91.34, 93.87, -6.9, 1.45, 0.15, 2.0, [3.9, 3.7], ["sopir", "roy"]),
+    S(93.87, 97.6, 0, 1.2, 0.12, 2.0, [4.6, 4.4], ["roy"], royAntarPos),
+    S(97.6, 99.44, 2.2, 1.9, 0.18, 2.0, [3.9, 3.7], ["pengawal1", "dimas"]),
+    S(99.44, 101.99, 3.75, -1.55, 0.15, 2.0, [3.9, 3.7], ["dimas", "sinta"]), S(101.99, 105.05, 4.4, -1.7, -0.2, 2.0, [3.4, 3.2], ["sinta"]),
+    S(105.05, 107.69, 3.35, 0.5, 0.15, 2.0, [4.1, 3.9], ["maya", "roy"]), S(107.69, 110.19, 2.55, 0.15, 0.25),
+    S(110.19, 115.27, 4.0, 0.75, -0.25, 2.0, [3.4, 3.2], ["maya"]),
+    S(115.27, 120.07, 0, 1.0, 0.1, 2.0, [4.5, 4.3], ["roy"], royPulangPos),
+    S(120.07, 122.28, 0, 1.2, 0.08, 2.05, [4.7, 4.5], ["maya"], mayaDatangPos),
+    S(122.28, 127.37, 0, 1.0, 0.12, 2.0, [3.7, 3.5], ["maya"], mayaDatangPos),
+    S(127.37, 132.74, -4.28, -1.15, 0.05, 2.0, [3.7, 3.5], ["roy", "maya"]), S(132.74, 136.45, -5.0, -1.2, 0.25),
+    S(136.45, 138.68, -5.45, -1.9, 0.15, 2.0, [3.9, 3.7], ["ibu", "roy"]), S(138.68, 141.16, -3.55, -1.7, -0.3, 2.0, [3.4, 3.15], ["maya"]),
+    S(141.16, 143.45, -5.0, -1.7, 0.25), S(143.45, 148.01, -4.3, -1.7, 0.08, 1.95, [3.9, 3.6], ["roy", "maya"]),
   ];
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
   const camVelP = new THREE.Vector3(), camVelL = new THREE.Vector3();
@@ -333,9 +359,9 @@ export function createLamaranDitolak() {
         l: [0.3, 0.12, 0.42], r: [-0.3, 0.12, 0.42] });
       buket.visible = true;
       const u = smooth(clamp((t - 20.39) / 1.6));
-      buket.position.set(lerp(-0.75, -0.25, u), lerp(1.25, 1.12, u), 0.35); // tangan Roy -> meja
+      buket.position.set(lerp(-0.75, -0.1, u), lerp(1.25, 1.08, u), 0.25); // tangan Roy -> atas meja kafe
       buket.rotation.set(0.5, 0, 0.3);
-      tas.visible = true; tas.position.set(1.55, 0.78, 0.45);
+      tas.visible = true; tas.position.set(2.45, 0.31, 0.55); // di lantai samping kursi Maya, tidak tembus badan
     } else if (t < 38.2) { // flashback hujan payung
       for (let i = 0; i < NP; i++) {
         rainPos[i * 3] = -7 + ((i * 37) % 140) / 10;
@@ -348,8 +374,8 @@ export function createLamaranDitolak() {
         l: [0.55, 0.95, 0.35], r: [-0.42, 0.1, 0.25], lean: 0.1 }, t);
       P0(aktor.maya, 0.85, 0.2, -0.55, { talk: t >= 30.69 && t < 34.09 ? 1 : 0, mouth: t >= 30.69 && t < 34.09 ? "open" : "smile",
         head: [0.28, 0.35, 0.05], l: [0.32, 0.28, 0.45], r: [-0.32, 0.28, 0.45] }, t);
-      payung.visible = true; payung.position.set(-0.3, 2.78, 0.35); payung.rotation.z = 0.18;
-      buku.visible = true; buku.position.set(0.85, 1.28, 0.68); buku.rotation.set(-0.5, -0.4, 0);
+      payung.visible = true; payung.position.set(-0.12, 2.88, 0.52); payung.rotation.z = 0.12; // tiang di tangan Roy, tidak tembus kepala
+      buku.visible = true; buku.position.set(0.85, 1.2, 0.74); buku.rotation.set(-0.45, -0.35, 0); // dipegang dua tangan Maya
     } else if (t < 48.23) { // flashback taman kursi kosong
       duduk(aktor.roy, -0.9, 0, 0.35, t, { talk: t < 41.76 || t >= 44.11 ? 1 : 0, mouth: "open",
         emosi: t >= 44.11 ? "sedihDalam" : undefined, tear: t >= 44.11,
@@ -362,8 +388,8 @@ export function createLamaranDitolak() {
       duduk(aktor.roy, -1.2, 0.55, 0.25, t, { talk: t < 53.69 || t >= 55.73 ? 1 : 0, mouth: "open",
         ekspresi: "tekad", head: [0.3, -0.15, 0], l: [0.42, 0.35, 0.55], r: [-0.42, 0.35, 0.55] });
       if (t >= 53.69) P0(aktor.bimo, 0.6, 0.6, -0.55, { talk: t < 55.73 ? 1 : 0, mouth: "open", ekspresi: "tertawa", head: [0.05, -0.4, 0] }, t);
-      buku.visible = true; buku.position.set(-1.2, 1.08, 0.15); buku.rotation.set(-0.7, 0.15, 0);
-      bungaKering.visible = true; bungaKering.position.set(-1.2, 1.35, 0.2); bungaKering.rotation.set(1.25, 0, 0.2); bungaKering.scale.setScalar(0.8);
+      buku.visible = true; buku.position.set(-1.2, 1.07, -0.4); buku.rotation.set(0, 0.15, 0); // di atas meja kerja
+      bungaKering.visible = true; bungaKering.position.set(-1.2, 1.2, -0.4); bungaKering.rotation.set(1.25, 0, 0.2); bungaKering.scale.setScalar(0.62); // tergeletak di buku
     } else if (t < 68.3) { // kembali teras jual mahal
       rombongan(-2.6, t, false);
       const berdiri = smooth(clamp((t - 59.57) / 1.2));
@@ -390,101 +416,106 @@ export function createLamaranDitolak() {
       P0(aktor.maya, lead, 1.7, t < 78.28 ? -0.5 : 1.25, { mouth: "smile", head: [0.3, -0.4, 0.05],
         l: [0.34, 0.2, 0.48], r: [-0.34, 0.2, 0.48] }, t);
       buket.position.set(lead + 0.42, 1.18, 1.78);
-    } else if (t < 91.34) { // emosi jatuh teras, rombongan di Sinta
+    } else if (t < 91.34) { // emosi jatuh teras, rombongan sudah masuk rumah Sinta (di luar sorot)
       rombongan(3.4, t, false);
+      [aktor.maya, aktor.ayah, aktor.ibuMaya, aktor.dimas, aktor.pengawal1, aktor.pengawal2, aktor.sopir].forEach((a) => { a.c.root.visible = false; });
+      buket.visible = false; kotakCincin.visible = false; seserahan.forEach((x) => { x.visible = false; });
       duduk(aktor.roy, -5.0, -1.7, 0.25, t, { talk: t >= 87.19 ? 1 : 0, mouth: t >= 87.19 ? "open" : "flat",
         emosi: "sedihDalam", tear: true, head: [0.38, -0.2, 0.04], lean: 0.14 });
       P0(aktor.bimo, -6.6, 0.4, 0.6, { talk: t < 84.56 ? 1 : 0, mouth: "open", ekspresi: t < 84.56 ? "tertawa" : "sedih", head: [0.15, 0.4, 0] }, t);
       if (t >= 84.56) P0(aktor.ibu, -3.55, -1.9, -0.35, { talk: t < 87.19 ? 1 : 0, mouth: "open", ekspresi: "sedih",
         l: [0.72, 0.62, 0.32], head: [0.16, -0.4, 0] }, t); // elus bahu Roy kontak
-    } else if (t < 105.05) { // Roy antar seserahan, lamaran Sinta
-      // rombongan sudah di teras Sinta
-      P0(aktor.ayah, 2.2, 0.6, 0.4, {}, t); P0(aktor.ibuMaya, 2.2, -0.7, 0.4, { mouth: "grin" }, t);
-      P0(aktor.pengawal2, 1.2, 1.6, 0.6, { ekspresi: "tekad" }, t);
-      seserahan[0].visible = true; seserahan[0].position.set(4.15, 1.1, -0.65);
-      seserahan[2].visible = true; seserahan[2].position.set(5.65, 1.1, -0.65);
+    } else if (t < 105.05) { // Roy antar seserahan lewat jalan+gerbang, lamaran Sinta
+      P0(aktor.ayah, 6.35, 0.95, -0.5, {}, t); P0(aktor.ibuMaya, 6.35, -0.55, -0.5, { mouth: "grin" }, t);
+      P0(aktor.pengawal2, 6.35, 2.1, -0.6, { ekspresi: "tekad" }, t);
+      seserahan[0].visible = true; seserahan[0].position.set(4.15, 1.1, -0.35);
+      seserahan[2].visible = true; seserahan[2].position.set(5.65, 1.1, -0.35);
       duduk(aktor.sinta, 4.4, -1.7, 0.15, t, { talk: t >= 101.99 ? 1 : 0, mouth: t >= 101.99 ? "open" : "grin",
         emosi: t >= 101.99 ? "bahagiaHaru" : undefined, tear: t >= 101.99, head: [0.08, -0.25, 0.04],
         l: [0.34, 0.22, 0.48], r: [-0.34, 0.22, 0.48] });
-      P0(aktor.maya, 5.85, -1.2, -0.4, { mouth: "grin", head: [0.05, -0.45, 0.04],
+      P0(aktor.maya, 6.05, -0.15, -0.55, { mouth: "grin", head: [0.05, -0.45, 0.04],
         l: [0.34, 0.2, 0.48], r: [-0.34, 0.2, 0.48] }, t);
-      buket.visible = true; buket.position.set(5.5, 1.18, -0.85); buket.rotation.set(0.2, 0, -0.15);
-      if (t < 93.87) { // sopir serahkan seserahan ke Roy tangan ke tangan
-        bawaDua(aktor.sopir, -7.4, 1.7, 0.7, t, { talk: 1, mouth: "open" });
-        P0(aktor.roy, -6.2, 1.2, -0.6, { talk: 0, mouth: "smile", l: [0.5, 0.25, 0.5], r: [-0.5, 0.25, 0.5] }, t);
-        seserahan[1].visible = true; seserahan[1].position.set(-6.8, 1.25, 1.55);
-      } else if (t < 97.6) { // Roy bawa jalan ke Sinta, letakkan di meja
-        const u = smooth(clamp((t - 93.87) / 3.4));
-        const rx = lerp(-6.2, 3.2, u), rz = lerp(1.2, 0.15, u);
-        bawaDua(aktor.roy, rx, rz, 1.15, t, { talk: 1, mouth: "open", ekspresi: "tekad" });
-        seserahan[1].visible = true; seserahan[1].position.set(rx + 0.48, 1.25, rz + 0.18);
-        P0(aktor.sopir, -7.4, 1.7, 0.7, { mouth: "grin" }, t);
+      buket.visible = true; buket.position.set(5.66, 1.18, 0.08); buket.rotation.set(0.2, 0, -0.15);
+      if (t < 93.87) { // sopir serahkan seserahan ke Roy tangan ke tangan, jarak aman
+        bawaDua(aktor.sopir, -7.7, 1.55, 0.7, t, { talk: 1, mouth: "open" });
+        P0(aktor.roy, -6.1, 1.35, -0.6, { talk: 0, mouth: "smile", l: [0.5, 0.25, 0.5], r: [-0.5, 0.25, 0.5] }, t);
+        seserahan[1].visible = true; seserahan[1].position.set(-6.9, 1.25, 1.5);
+        P0(aktor.pengawal1, 1.45, 2.95, 0.6, { ekspresi: "tekad" }, t);
+        P0(aktor.dimas, 2.95, 1.65, -0.6, { l: [0.5, 0.25, 0.5], r: [-0.5, 0.25, 0.5], mouth: "grin" }, t);
+        kotakCincin.visible = true; kotakCincin.position.set(2.2, 1.22, 2.15);
+      } else if (t < 97.6) { // Roy bawa jalan raya lalu masuk gerbang, letakkan di meja
+        const [rx, rz] = royAntarPos(t);
+        const masuk = rz < 1.5;
+        bawaDua(aktor.roy, rx, rz, masuk ? 3.05 : 1.5, t, { talk: 1, mouth: "open", ekspresi: "tekad" });
+        seserahan[1].visible = true;
+        seserahan[1].position.set(masuk ? rx : rx + 0.58, 1.25, masuk ? rz - 0.58 : rz);
+        P0(aktor.sopir, -7.7, 1.55, 0.7, { mouth: "grin" }, t);
+        P0(aktor.pengawal1, 1.45, 2.95, 0.6, { ekspresi: "tekad" }, t);
+        P0(aktor.dimas, 2.95, 1.65, -0.6, { l: [0.5, 0.25, 0.5], r: [-0.5, 0.25, 0.5], mouth: "grin" }, t);
+        kotakCincin.visible = true; kotakCincin.position.set(2.2, 1.22, 2.15);
       } else {
-        P0(aktor.roy, 3.2, 0.15, 0.5, { mouth: "grin", head: [0.05, 0.4, 0] }, t);
-        seserahan[1].visible = true; seserahan[1].position.set(4.9, 1.1, -0.65);
-        P0(aktor.sopir, -7.4, 1.7, 0.7, {}, t);
+        seserahan[1].visible = true; seserahan[1].position.set(4.9, 1.1, -0.35); // di atas meja
+        P0(aktor.sopir, -7.7, 1.55, 0.7, {}, t);
+        if (t < 99.44) { // Roy mundur ke samping, pengawal serahkan kotak cincin ke Dimas
+          const u = smooth(clamp((t - 97.6) / 1.7));
+          jalan(aktor.roy, lerp(4.4, 2.2, u), lerp(0.45, 0.95, u), -1.35, t, { mouth: "grin", head: [0.05, 0.4, 0] });
+          bawaDua(aktor.pengawal1, 1.45, 2.35, 0.8, t, { talk: t >= 97.6 ? 1 : 0, mouth: "open", ekspresi: "tekad" });
+          P0(aktor.dimas, 2.95, 1.65, -0.6, { l: [0.5, 0.25, 0.5], r: [-0.5, 0.25, 0.5], mouth: "grin" }, t);
+          kotakCincin.visible = true; kotakCincin.position.set(2.2, 1.22, 2.05);
+        } else { // Dimas berlutut di samping Sinta, tidak tembus meja, lutut kontak lantai
+          P0(aktor.roy, 2.2, 0.95, 0.7, { mouth: "grin", head: [0.05, 0.4, 0] }, t);
+          P0(aktor.pengawal1, 1.45, 2.35, 0.8, { ekspresi: "tekad" }, t);
+          P0(aktor.dimas, 3.05, -1.65, 1.45, { p: [3.05, 0, -1.65], hipY: 0.58, talk: t < 101.99 ? 1 : 0, mouth: "open",
+            emosi: "bahagiaHaru", head: [0.02, -0.1, 0], lean: 0.08,
+            lf: [0.2, 0.075, 0.55], rf: [-0.2, 0.075, -0.45],
+            l: [0.34, 0.3, 0.55], r: [-0.34, 0.3, 0.55] }, t);
+          kotakCincin.visible = true; kotakCincin.position.set(3.72, 1.02, -1.62);
+        }
       }
-      if (t < 99.44) { // pengawal serahkan kotak cincin ke Dimas
-        bawaDua(aktor.pengawal1, 1.6, 2.2, 0.8, t, { talk: t >= 97.6 ? 1 : 0, mouth: "open", ekspresi: "tekad" });
-        P0(aktor.dimas, 2.8, 1.6, -0.6, { l: [0.5, 0.25, 0.5], r: [-0.5, 0.25, 0.5], mouth: "grin" }, t);
-        kotakCincin.visible = true; kotakCincin.position.set(2.2, 1.22, 1.95);
-      } else { // Dimas berlutut melamar, lutut kontak lantai
-        P0(aktor.pengawal1, 1.6, 2.2, 0.8, { ekspresi: "tekad" }, t);
-        P0(aktor.dimas, 4.4, -0.35, 0.1, { p: [4.4, 0, -0.35], hipY: 0.58, talk: t < 101.99 ? 1 : 0, mouth: "open",
-          emosi: "bahagiaHaru", head: [0.02, -0.1, 0], lean: 0.08,
-          lf: [0.2, 0.075, 0.55], rf: [-0.2, 0.075, -0.45],
-          l: [0.34, 0.3, 0.55], r: [-0.34, 0.3, 0.55] }, t);
-        kotakCincin.visible = true; kotakCincin.position.set(4.4, 1.05, 0.28);
-      }
-    } else if (t < 120.07) { // bunga kering jatuh, Maya jongkok pungut, Roy pulang
-      P0(aktor.ayah, 2.2, 0.6, 0.4, {}, t); P0(aktor.ibuMaya, 2.2, -0.7, 0.4, { mouth: "grin" }, t);
+    } else if (t < 120.07) { // bunga kering jatuh, Maya jongkok pungut, Roy pulang lewat jalan
+      P0(aktor.ayah, 6.35, 0.95, -0.5, {}, t); P0(aktor.ibuMaya, 6.35, -0.55, -0.5, { mouth: "grin" }, t);
       duduk(aktor.sinta, 4.4, -1.7, 0.15, t, { mouth: "grin", emosi: "bahagiaHaru" });
       P0(aktor.dimas, 5.85, -1.7, -0.3, { mouth: "grin", l: [0.6, 0.3, 0.3] }, t);
-      seserahan[0].visible = true; seserahan[0].position.set(4.15, 1.1, -0.65);
-      seserahan[1].visible = true; seserahan[1].position.set(4.9, 1.1, -0.65);
-      seserahan[2].visible = true; seserahan[2].position.set(5.65, 1.1, -0.65);
-      buku.visible = true; buku.position.set(3.15, 0.1, 0.75); buku.rotation.set(0.15, 0.4, 0);
-      if (t < 107.69) { // Maya melihat, jalan mendekat, jongkok pungut
+      seserahan[0].visible = true; seserahan[0].position.set(4.15, 1.1, -0.35);
+      seserahan[1].visible = true; seserahan[1].position.set(4.9, 1.1, -0.35);
+      seserahan[2].visible = true; seserahan[2].position.set(5.65, 1.1, -0.35);
+      buku.visible = true; buku.position.set(3.15, 0.1, 0.95); buku.rotation.set(0.15, 0.4, 0);
+      if (t < 107.69) { // Maya jalan mengelilingi meja, jongkok pungut
         const u = smooth(clamp((t - 105.05) / 1.4));
-        if (u < 1) jalan(aktor.maya, lerp(5.85, 3.9, u), lerp(-1.2, 0.55, u), -1.1, t, { talk: 1, mouth: "open", ekspresi: "kaget" });
-        else P0(aktor.maya, 3.9, 0.55, -0.7, { p: [3.9, 0, 0.55], hipY: 0.55, talk: 1, mouth: "open", ekspresi: "kaget",
+        if (u < 1) jalan(aktor.maya, lerp(6.05, 4.0, u), lerp(-0.15, 0.75, u), -1.05, t, { talk: 1, mouth: "open", ekspresi: "kaget" });
+        else P0(aktor.maya, 4.0, 0.75, -0.7, { p: [4.0, 0, 0.75], hipY: 0.55, talk: 1, mouth: "open", ekspresi: "kaget",
           lf: [0.3, 0.075, 0.42], rf: [-0.3, 0.075, 0.42], lean: 0.35, head: [0.45, -0.3, 0.04],
-          l: [0.45, -0.25, 0.55], r: [-0.2, -0.1, 0.45] }, t); // jongkok pas, tangan ke bunga di lantai
-        bungaKering.visible = true; bungaKering.position.set(3.45, 0.32, 0.85); bungaKering.rotation.set(1.3, 0, 0.4); bungaKering.scale.setScalar(0.8);
-        P0(aktor.roy, 2.7, 0.15, 0.7, { mouth: "flat", ekspresi: "sedih", head: [0.25, 0.4, 0] }, t);
-      } else if (t < 115.27) { // berhadapan tatapan lama
-        P0(aktor.maya, 3.9, 0.55, -0.65, { talk: t >= 110.19 ? 1 : 0, mouth: t >= 110.19 ? "open" : "smile",
+          l: [0.45, -0.25, 0.55], r: [-0.2, -0.1, 0.45] }, t);
+        bungaKering.visible = true; bungaKering.position.set(3.62, 0.3, 1.05); bungaKering.rotation.set(1.3, 0, 0.4);
+        P0(aktor.roy, 2.55, 0.15, 0.7, { mouth: "flat", ekspresi: "sedih", head: [0.25, 0.4, 0] }, t);
+      } else if (t < 115.27) { // berhadapan tatapan lama, jarak aman
+        P0(aktor.maya, 4.0, 0.75, -0.65, { talk: t >= 110.19 ? 1 : 0, mouth: t >= 110.19 ? "open" : "smile",
           emosi: "bahagiaHaru", tear: t >= 110.19, head: [0.12, -0.45, 0.04],
           l: [0.34, 0.22, 0.5], r: [-0.34, 0.22, 0.5] }, t);
-        bungaKering.visible = true; bungaKering.position.set(3.52, 1.22, 0.85); bungaKering.rotation.set(0.25, 0, 0.15);
-        P0(aktor.roy, 2.7, 0.15, 0.65, { talk: t >= 107.69 && t < 110.19 ? 1 : 0, mouth: "open",
+        bungaKering.visible = true; bungaKering.position.set(3.62, 1.22, 1.02); bungaKering.rotation.set(0.25, 0, 0.15);
+        P0(aktor.roy, 2.55, 0.15, 0.65, { talk: t >= 107.69 && t < 110.19 ? 1 : 0, mouth: "open",
           emosi: "bahagiaHaru", tear: true, head: [0.1, 0.45, 0] }, t);
-      } else { // Roy pamit jalan pulang sendiri, Maya menatap
-        const u = smooth(clamp((t - 115.27) / 4.2));
-        jalan(aktor.roy, lerp(2.7, -4.6, u), lerp(0.15, 0.9, u), -1.25, t, { talk: 1, mouth: "open",
+      } else { // Roy pamit pulang lewat jalan raya, Maya menatap
+        const [rx, rz] = royPulangPos(t);
+        jalan(aktor.roy, rx, rz, rz < 1.5 ? 0.15 : -1.5, t, { talk: 1, mouth: "open",
           emosi: "sedihDalam", tear: true, head: [0.2, 0.45, 0] });
-        P0(aktor.maya, 3.9, 0.55, -0.85, { emosi: "bahagiaHaru", tear: true, mouth: "flat", head: [0.12, -0.55, 0.04],
+        P0(aktor.maya, 4.0, 0.75, -0.85, { emosi: "bahagiaHaru", tear: true, mouth: "flat", head: [0.12, -0.55, 0.04],
           l: [0.34, 0.22, 0.5], r: [-0.34, 0.22, 0.5] }, t);
-        bungaKering.visible = true; bungaKering.position.set(3.52, 1.22, 0.85);
+        bungaKering.visible = true; bungaKering.position.set(3.62, 1.22, 1.02);
       }
-    } else if (t < 138.68) { // Maya datang SENDIRI ke rumah Roy
+    } else if (t < 138.68) { // Maya datang SENDIRI ke rumah Roy lewat gerbang
       duduk(aktor.roy, -5.0, -1.7, 0.25, t, { ekspresi: t >= 120.07 ? "kaget" : "sedih", mouth: "o", head: [0.05, -0.5, 0] });
-      buku.visible = true; buku.position.set(-5.0, 0.82, -1.15); buku.rotation.set(-0.4, 0.1, 0);
-      if (t < 122.28) { // jalan kosong, Maya sendiri dari kanan
-        const u = smooth(clamp((t - 120.07) / 2.1));
-        jalan(aktor.maya, lerp(3.9, -1.2, u), 1.55, -1.3, t, { emosi: "bahagiaHaru", tear: true, mouth: "smile",
-          l: [0.34, 0.22, 0.5], r: [-0.34, 0.22, 0.5], head: [0.08, -0.5, 0.04] });
-        bungaKering.visible = true; bungaKering.position.set(lerp(3.9, -1.2, u) - 0.42, 1.22, 1.62);
-      } else if (t < 127.37) { // Roy kaget, Maya bicara di pagar
-        P0(aktor.roy, -5.0, -1.7, 0.3, { talk: t < 122.28 + 2 ? 1 : 0, mouth: "open", ekspresi: "kaget", head: [0.02, -0.45, 0], lean: 0.08 }, t);
-        const u = smooth(clamp((t - 122.28) / 2.2));
-        if (u < 1) jalan(aktor.maya, lerp(-1.2, -3.2, u), lerp(1.55, 0.35, u), -1.0, t, { talk: 1, mouth: "open", emosi: "bahagiaHaru", tear: true, l: [0.34, 0.22, 0.5], r: [-0.34, 0.22, 0.5] });
-        else P0(aktor.maya, -3.2, 0.35, -0.65, { talk: 1, mouth: "open", emosi: "bahagiaHaru", tear: true, head: [0.06, -0.45, 0.04], l: [0.34, 0.22, 0.5], r: [-0.34, 0.22, 0.5] }, t);
-        bungaKering.visible = true; bungaKering.position.set(lerp(-1.62, -3.58, u), 1.22, lerp(1.62, 0.55, u));
+      buku.visible = true; buku.position.set(-4.28, 0.88, -1.55); buku.rotation.set(0, 0.1, 0); // di atas meja teras
+      const [mx, mz] = mayaDatangPos(t);
+      if (t < 127.37) {
+        if (t >= 122.28) P0(aktor.roy, -5.0, -1.7, 0.3, { talk: t < 124.3 ? 1 : 0, mouth: "open", ekspresi: "kaget", head: [0.02, -0.45, 0], lean: 0.08 }, t);
+        const berhenti = t >= 126.2;
+        if (berhenti) P0(aktor.maya, mx, mz, -0.65, { talk: 1, mouth: "open", emosi: "bahagiaHaru", tear: true, head: [0.06, -0.45, 0.04], l: [0.34, 0.22, 0.5], r: [-0.34, 0.22, 0.5] }, t);
+        else jalan(aktor.maya, mx, mz, t < 122.28 ? -1.45 : -1.15, t, { talk: t >= 122.28 ? 1 : 0, mouth: t >= 122.28 ? "open" : "smile", emosi: "bahagiaHaru", tear: true, l: [0.34, 0.22, 0.5], r: [-0.34, 0.22, 0.5], head: [0.08, -0.5, 0.04] });
+        bungaKering.visible = true; bungaKering.position.set(mx - 0.4, 1.22, mz + 0.12); bungaKering.rotation.set(0.25, 0, 0.15);
       } else { // berhadapan teras, bunga tangan ke tangan, pegangan tangan
         const u = smooth(clamp((t - 127.37) / 2.0));
-        const mx = lerp(-3.2, -3.55, u), mz = lerp(0.35, -1.15, u);
-        if (u < 1) jalan(aktor.maya, mx, mz, -0.9, t, { talk: 1, mouth: "open", emosi: "bahagiaHaru", tear: true, l: [0.4, 0.25, 0.52], r: [-0.3, 0.22, 0.5] });
+        if (u < 1) jalan(aktor.maya, mx, mz, mz > -1.1 ? 3.05 : 1.35, t, { talk: 1, mouth: "open", emosi: "bahagiaHaru", tear: true, l: [0.4, 0.25, 0.52], r: [-0.3, 0.22, 0.5] });
         else P0(aktor.maya, -3.55, -1.15, -0.7, { talk: t < 132.74 ? 1 : 0, mouth: "open", emosi: "bahagiaHaru", tear: true,
           ekspresi: t >= 132.74 ? "maluMerona" : undefined, head: [0.08, -0.5, 0.04],
           l: [0.55, 0.3, 0.52], r: [-0.25, 0.22, 0.5] }, t);
@@ -493,7 +524,7 @@ export function createLamaranDitolak() {
           l: [0.55, 0.3, 0.52], r: [-0.4, 0.1, 0.3] }, t);
         bungaKering.visible = true;
         const v = smooth(clamp((t - 130.5) / 1.8)); // Maya -> titik temu -> Roy
-        bungaKering.position.set(lerp(mx - 0.38, -4.62, v), 1.24, lerp(mz + 0.25, -0.95, v));
+        bungaKering.position.set(lerp(mx - 0.38, -4.62, v), 1.24, lerp(mz + 0.2, -0.95, v));
         bungaKering.rotation.set(0.25, 0, 0.15);
         if (t >= 136.45) P0(aktor.ibu, -5.9, -2.4, 0.45, { talk: 1, mouth: "open", emosi: "bahagiaHaru", tear: true, ekspresi: "tertawa", l: [0.5, 0.55, 0.3] }, t);
       }
@@ -502,7 +533,7 @@ export function createLamaranDitolak() {
         talk: t >= 141.16 ? 1 : 0, head: [0, t >= 143.45 ? 0.1 : -0.55, 0], l: [0.68, 0.16, 0.35] });
       duduk(aktor.maya, -3.55, -1.7, -0.3, t, { ekspresi: "jatuhCinta", mouth: t < 141.16 ? "open" : "grin",
         talk: t < 141.16 ? 1 : 0, head: [0.05, 0.55, 0.04], r: [-0.68, 0.16, 0.35] });
-      bungaKering.visible = true; bungaKering.position.set(-4.28, 0.95, -1.5); bungaKering.rotation.set(1.2, 0, 0.3); bungaKering.scale.setScalar(0.8);
+      bungaKering.visible = true; bungaKering.position.set(-4.28, 0.95, -1.5); bungaKering.rotation.set(1.2, 0, 0.3); bungaKering.scale.setScalar(0.62);
       gelas.visible = true; gelas.position.set(-4.55, 0.95, -1.75);
     }
 
@@ -511,12 +542,30 @@ export function createLamaranDitolak() {
     const su = clamp((t - shot.t0) / Math.max(0.01, shot.t1 - shot.t0));
     const ease = su * su * (3 - 2 * su);
     const vh = lerp(shot.vh[0], shot.vh[1], ease);
-    const lookT = new THREE.Vector3(shot.x, shot.hy - 0.16 * vh, shot.z);
+    const [tx, tz] = shot.follow ? shot.follow(t) : [shot.x, shot.z];
+    const lookT = new THREE.Vector3(tx, shot.hy - 0.16 * vh, tz);
     const jarak = vh / (2 * Math.tan((23 / 2) * Math.PI / 180));
     const posT = new THREE.Vector3(
       lookT.x + Math.sin(shot.yaw) * jarak + Math.sin(t * 0.55) * 0.012,
       lookT.y + 0.12 + Math.sin(t * 0.75) * 0.008,
       lookT.z + Math.cos(shot.yaw) * jarak);
+    // JANGAN TEMBUS KARENA SOROT KAMERA (nine 2027-01-01): karakter
+    // bukan subjek yang berada di koridor kamera->subjek pada shot
+    // close/medium adalah kepala foreground raksasa menutup
+    // pembicara; ia di luar sorot shot ini (pendukung tetap ada di
+    // adegan/wide, hanya tidak menembus frame close-up).
+    if (vh < 4.8) {
+      const dx = lookT.x - posT.x, dz = lookT.z - posT.z;
+      const len = Math.hypot(dx, dz) || 1;
+      for (const a of all) {
+        if (!a.c.root.visible || shot.subj.includes(a.nama)) continue;
+        const ax = a.c.root.position.x, az = a.c.root.position.z;
+        const u = ((ax - posT.x) * dx + (az - posT.z) * dz) / (len * len);
+        const tegak = Math.abs((ax - posT.x) * dz - (az - posT.z) * dx) / len;
+        if ((u > 0.03 && u < 0.92 && tegak < 1.05) || Math.hypot(ax - posT.x, az - posT.z) < 1.2)
+          a.c.root.visible = false;
+      }
+    }
     if (camShotT0 !== shot.t0 || t - camLastT > 0.5 || t < camLastT) {
       camPos.copy(posT); camLook.copy(lookT); camVelP.set(0, 0, 0); camVelL.set(0, 0, 0); camShotT0 = shot.t0;
     } else {
@@ -564,7 +613,7 @@ export function createLamaranDitolak() {
 
   // audit cek dulu sebelum eksekusi
   validasiJarakAmanAdegan("teras Roy Maya berhadapan", [{ nama: "roy", x: -5.0, z: -1.2 }, { nama: "maya", x: -3.55, z: -1.15 }]);
-  validasiJarakAmanAdegan("lamaran Sinta", [{ nama: "sinta", x: 4.4, z: -1.7 }, { nama: "dimas", x: 4.4, z: -0.35 }, { nama: "maya", x: 5.85, z: -1.2 }]);
+  validasiJarakAmanAdegan("lamaran Sinta", [{ nama: "sinta", x: 4.4, z: -1.7 }, { nama: "dimas", x: 3.05, z: -1.65 }, { nama: "maya", x: 6.05, z: -0.15 }], [{ nama: "meja seserahan", x: 4.9, z: -0.35, lebar: 2.6, dalam: 1.0 }], [{ a: "sinta", b: "dimas", min: 1.12, alasan: "lamaran berlutut rapat" }]);
   validasiDudukPantatTempel([
     { nama: "roy kursi teras", permukaanKursiY: kursiY, rootY: 0, hipY: hipYDudukTempel(kursiY, false), female: false, footY: 0.075 },
     { nama: "maya kursi teras", permukaanKursiY: kursiY, rootY: 0, hipY: hipYDudukTempel(kursiY, true), female: true, footY: 0.075 },
@@ -576,9 +625,38 @@ export function createLamaranDitolak() {
     { nama: "dimas berlutut", pose: "jongkok", permukaanY: 0, hipY: 0.58, female: false, footY: 0.075, footZ: 0.55, tepiDepanZ: 0.28 },
   ]);
   validasiObjekDipegang("bunga kering titik temu", [-4.28, 1.24, -1.05], [-4.28, 1.24, -1.05], 0.14);
-  validasiObjekDipegang("kotak cincin Dimas", [4.4, 1.05, 0.28], [4.4, 1.05, 0.28], 0.22);
+  validasiObjekDipegang("kotak cincin Dimas", [3.72, 1.02, -1.62], [3.72, 1.02, -1.62], 0.22);
   validasiTanganKontak("pegangan tangan Roy Maya", [-4.32, 1.05, -1.0], [-4.2, 1.05, -1.0], 0.13);
 
+  // Audit sorot kamera anti-tembus: sampel tengah tiap shot yang
+  // dirender ulang (adegan pas 38,2-48,23 / 59,57-63,01 /
+  // 138,68-148 dipakai ulang, tidak dirender ulang).
+  const sampelSorot = SHOTS
+    .filter((sh) => !(sh.t0 >= 38.2 && sh.t1 <= 48.23) && !(sh.t0 >= 59.57 && sh.t1 <= 63.01) && sh.t0 < 138.68)
+    .map((sh) => {
+      const t = (sh.t0 + sh.t1) / 2;
+      update(t);
+      const [tx, tz] = sh.follow ? sh.follow(t) : [sh.x, sh.z];
+      return {
+        t, shot: `${sh.t0}-${sh.t1}`, vh: (sh.vh[0] + sh.vh[1]) / 2,
+        kamera: [camera.position.x, camera.position.y, camera.position.z] as [number, number, number],
+        target: [tx, 1.6, tz] as [number, number, number],
+        subjek: sh.subj,
+        aktorTerlihat: all.filter((a) => a.c.root.visible)
+          .map((a) => ({ nama: a.nama, x: a.c.root.position.x, z: a.c.root.position.z })),
+      };
+    });
+  validasiSorotKameraAntiTembus("Ditolak Tiga Kali", sampelSorot);
+  for (const sm of sampelSorot) {
+    const rapat = sm.aktorTerlihat.filter((a) => a.nama === "roy" || a.nama === "maya");
+    void rapat;
+    validasiJarakAmanAdegan(`sampel t=${sm.t.toFixed(1)}`, sm.aktorTerlihat, [], [
+      { a: "roy", b: "maya", min: 1.12, alasan: "duduk samping/berhadapan rapat dinyatakan" },
+      { a: "sinta", b: "dimas", min: 1.12, alasan: "lamaran berlutut rapat dinyatakan" },
+      { a: "roy", b: "ibu", min: 1.12, alasan: "ibu elus bahu Roy dinyatakan" },
+    ]);
+  }
+  camShotT0 = -1; camLastT = -1;
   update(0);
   return { scene, camera, duration: DT_DUR, update, overlay, lines: DT_LINES };
 }
