@@ -181,7 +181,7 @@ export function createLamaranFuad2() {
     else if (bangun1) place.dimas = [-2.95, -1.35, 0.35, "sofa"];
     else if (bangun2 && t < 78.1) place.dimas = [-2.7, -0.85, 0.5, "diri"];
     else if (t >= 78.1 && t < 80.94) { const u = clamp((t - 78.1) / 2.84), e = u * u * (3 - 2 * u);
-      place.dimas = [-2.7 + (6.2 + 2.7) * e, -0.85 + (-2.5 + 0.85) * e, 1.25, "lari"]; }
+      place.dimas = [-2.7 + (6.2 + 2.7) * e, 0.95 - 3.45 * e * e, 1.25, "lari"]; }
     else if (t >= 80.94 && li === 28) place.dimas = [6.2, -2.5, 0.5, "diri"];
     else if (li > 28) delete place.dimas;
 
@@ -258,10 +258,10 @@ export function createLamaranFuad2() {
     const firstOfScene = li === 0 || FU2_LINES[li - 1].scene !== s;
     const masukFuad = t >= 38.9 && t < 40.8, pingsanShot = t >= 53.9 && t < 58.4, lariShot = t >= 78.1 && t < 80.94;
     const spRaw = masukFuad ? (place.fuad ?? [1.3, -0.75]) : (pingsanShot || lariShot) ? (place.dimas ?? [-2.95, -1.5]) : (place[spk] ?? place.nadia);
-    const sp = pingsanShot ? [spRaw[0] - 0.55, spRaw[1]] : spRaw;
+    const sp = pingsanShot ? [spRaw[0] - 0.95, spRaw[1]] : spRaw;
     const wide = firstOfScene || masukFuad || pingsanShot || li === 32;
     const uKam = clamp((t - line.start) / Math.max(0.3, line.dur));
-    const vh = wide ? 5.0 - uKam * 0.8 : 3.8 - uKam * 0.85;
+    const vh = pingsanShot ? 5.7 : wide ? 5.0 - uKam * 0.8 : 3.8 - uKam * 0.85;
     const yaw = (sp[0] < -3 ? 0.34 : sp[0] > 3 ? -0.34 : sp[0] < 0 ? 0.24 : -0.24) + (uKam - 0.5) * 0.42 + Math.sin(t * 0.9) * 0.03;
     const lookT = new THREE.Vector3(sp[0] + Math.sin(t * 0.7) * 0.06, (pingsanShot ? 1.05 : 2.05 - 0.16 * vh) + Math.sin(uKam * Math.PI) * 0.08, sp[1]);
     const jarak = vh / (2 * Math.tan((23 / 2) * Math.PI / 180));
