@@ -252,7 +252,7 @@ export function createLamaranFuad() {
     const place = { ...PLACE[s] };
     // Hook: lima cewek keluar satu-satu dari pintu kamar (0-2,7 dtk)
     // sambil Ibu Kos menjerit; Fuad terakhir bawa tas.
-    const keluar = ["dina", "maya", "putri", "rina", "zahra"];
+    const keluar = ["dina", "rina", "maya", "putri", "zahra"];
     if (li === 0) keluar.forEach((n, i) => {
       const u = clamp((t - i * 0.42) / 0.55);
       const [fx, fz, fry] = CEWEK5[n];
