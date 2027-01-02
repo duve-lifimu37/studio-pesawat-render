@@ -147,7 +147,47 @@ export function poseJalanPejabatPerwira(
   fuad.pose(jalan(fuad, 0.92, 0.6, -0.18), t);
 }
 
+export const SPEC_PAK_ARKA: Spec = {
+  skin: "#b97a52", hair: "#171312", hairStyle: "parting",
+  hairVariant: 5, smileVariant: 8, mimicVariant: 11,
+  browVariant: 14, noseVariant: 9, keriput: 2,
+  outfit: "jacket", scale: 1.02,
+};
+
+/** Pak Arka — tokoh fiktif orisinal gaya foto nine: pria kurus
+ *  berwibawa, rambut hitam belah samping, wajah tenang, jas biru,
+ *  kemeja putih, dasi merah, pin dada kecil fiktif. Bukan orang asli. */
+export function makePakArka(): Character {
+  const c = new Character(SPEC_PAK_ARKA);
+  c.root.scale.set(0.92, 1.04, 0.92); // badan kurus tegap
+  const torso = grupDiY(c, 0.9);
+  const biru = mat("#174a8b", 0.48), biruGelap = mat("#123a70", 0.5);
+  // Badan jas biru menempel torso + bahu
+  const jas = cyl(0.31, 0.35, 0.72, biru, 0, 0.32, 0, torso, 36); jas.scale.z = 0.84;
+  for (const sx of [-1, 1]) {
+    const bahu = sph(0.14, biru, sx * 0.31, 0.58, 0, torso); bahu.scale.set(1, 0.85, 1);
+    // Lapel jas
+    box(0.15, 0.38, 0.035, biruGelap, sx * 0.14, 0.48, 0.255, torso).rotation.z = sx * -0.38;
+    // Saku jas + kancing
+    box(0.14, 0.035, 0.025, biruGelap, sx * 0.18, 0.08, 0.255, torso);
+  }
+  // Kemeja putih segitiga dada + kerah
+  box(0.19, 0.52, 0.03, mat("#ffffff", 0.55), 0, 0.42, 0.262, torso);
+  for (const sx of [-1, 1]) box(0.13, 0.07, 0.035, mat("#ffffff", 0.55), sx * 0.1, 0.66, 0.24, torso).rotation.z = sx * -0.45;
+  // Dasi merah: simpul + badan dasi runcing
+  box(0.09, 0.1, 0.04, mat("#d92323", 0.45), 0, 0.62, 0.285, torso);
+  box(0.085, 0.42, 0.035, mat("#d92323", 0.45), 0, 0.36, 0.29, torso);
+  const ujung = cyl(0.001, 0.055, 0.14, mat("#c41e1e", 0.45), 0, 0.09, 0.29, torso, 4); ujung.rotation.y = Math.PI / 4; ujung.scale.z = 0.35;
+  // Pin dada kecil fiktif merah-putih + medali bulat
+  box(0.045, 0.11, 0.02, mat("#ffffff", 0.5), 0.2, 0.5, 0.27, torso);
+  box(0.045, 0.055, 0.022, mat("#d92323", 0.5), 0.2, 0.53, 0.272, torso);
+  sph(0.032, emas(), 0.2, 0.42, 0.275, torso);
+  sph(0.025, biruGelap, 0, 0.02, 0.27, torso); // kancing jas
+  return c;
+}
+
 export const KARAKTER_PEJABAT_PERWIRA = [
   { id: "pak-wira", nama: "Pak Wira", peran: "pejabat tua berpeci kemeja krem kacamata hitam (fiktif)", buat: makePakWira },
   { id: "perwira-fuad", nama: "Perwira FUAD", peran: "perwira militer hijau baret kacamata hitam, kulit gelap, tinggi kekar paling tinggi (fiktif)", buat: makePerwiraFuad },
+  { id: "pak-arka", nama: "Pak Arka", peran: "pejabat fiktif kurus berwibawa rambut belah samping jas biru dasi merah", buat: makePakArka },
 ] as const;
