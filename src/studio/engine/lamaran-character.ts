@@ -145,6 +145,9 @@ function outfits(skin: THREE.Material): Record<string, Outfit> {
       // referensi, BUKAN orang asli): kemeja krem lengan panjang +
       // celana krem; seragam hijau lengan pendek (lengan bawah kulit).
       kemejaKrem: m(std("#efe6d2", 0.62), std("#e3d7bd", 0.68), std("#241a14", 0.4)),
+      blazerMerah: m(std("#c81e1e", 0.5)),
+      kemejaHitam: m(std("#1c1a20", 0.55)),
+      kemejaMerah: m(std("#c81e1e", 0.52)),
       seragamHijau: { top: std("#2e4a34", 0.62), fore: skin, bottom: std("#2a4430", 0.68), shin: std("#2a4430", 0.68), shoe: std("#17130f", 0.4) },
       casual: {
         top: std("#f1efe8", 0.6),

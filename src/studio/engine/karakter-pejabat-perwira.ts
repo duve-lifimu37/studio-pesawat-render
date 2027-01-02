@@ -202,19 +202,19 @@ export const SPEC_BU_KARTIKA: Spec = {
   skin: "#d99a6c", hair: "#171214", hairStyle: "bob",
   hairVariant: 5, smileVariant: 3, mimicVariant: 8,
   browVariant: 6, noseVariant: 11, keriput: 2,
-  outfit: "jacket", female: true, glasses: true, scale: 0.98,
+  outfit: "blazerMerah", female: true, glasses: true, scale: 0.98,
 };
 export const SPEC_PAK_DANENDRA: Spec = {
   skin: "#b97a52", hair: "#171312", hairStyle: "parting",
   hairVariant: 2, smileVariant: 14, mimicVariant: 17,
   browVariant: 11, noseVariant: 4, keriput: 2,
-  outfit: "jacket", scale: 1.03,
+  outfit: "kemejaHitam", scale: 1.03,
 };
 export const SPEC_PAK_BAGAS: Spec = {
   skin: "#c98a5e", hair: "#1b1214", hairStyle: "short",
   hairVariant: 9, smileVariant: 20, mimicVariant: 2,
   browVariant: 16, noseVariant: 18, keriput: 1,
-  outfit: "jacket", peci: true, scale: 1.0,
+  outfit: "kemejaMerah", peci: true, scale: 1.0,
 };
 
 /** Bu Kartika — ibu fiktif blazer merah atasan hitam, kacamata. */

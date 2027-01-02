@@ -25,17 +25,17 @@ export function createBertigaTest(): BertigaTest {
     update(t:number){
       const bob=Math.abs(Math.sin(t*2.2))*0.015, wave=Math.sin(t*6.5);
       // Bu Kartika kiri melambai tangan kanan (r = -x) ke atas
-      kartika.pose({p:[-1.55,0.22+bob,0],ry:0.14,lean:0.02,mouth:"smile",alis:"senang",head:[0.02,0.18,0.05],
-        l:[0.44,0.02,0.12],r:[-0.58+wave*0.13,1.28,0.18],...kaki},t);
+      kartika.pose({p:[-1.45,0.22+bob,0],ry:0.14,lean:0.02,mouth:"smile",alis:"senang",head:[0.02,0.18,0.05],
+        l:[0.44,0.02,0.12],r:[-0.55+wave*0.14,0.98,0.2],...kaki},t);
       // Pak Danendra tengah senyum tenang, angguk halus
       danendra.pose({p:[0,0.22+Math.abs(Math.sin(t*2.2+1))*0.012,0.25],ry:0,lean:0.02,mouth:"smile",alis:"senang",
         head:[0.05+Math.sin(t*1.6)*0.04,Math.sin(t*0.8)*0.1,0],l:[0.42,-0.02+Math.sin(t*2.2)*0.03,0.1],r:[-0.42,-0.02-Math.sin(t*2.2)*0.03,0.1],...kaki},t);
       // Pak Bagas kanan senyum ramah, tangan santai
-      bagas.pose({p:[1.55,0.22+Math.abs(Math.sin(t*2.2+2))*0.015,0],ry:-0.14,lean:0.02,mouth:"smile",alis:"senang",head:[0.03,-0.16,-0.04],
+      bagas.pose({p:[1.45,0.22+Math.abs(Math.sin(t*2.2+2))*0.015,0],ry:-0.14,lean:0.02,mouth:"smile",alis:"senang",head:[0.03,-0.16,-0.04],
         l:[0.44,0.05+Math.sin(t*3)*0.04,0.14],r:[-0.44,0.02,0.12],...kaki},t);
       // Kamera aktif ala dracin: arc + push-in, wajah utuh bertiga
       const u=Math.min(1,t/10), arc=Math.sin(t*0.55)*0.9;
-      camera.position.set(arc,2.15-u*0.25,8.6-u*2.1); camera.lookAt(0,1.35,0);
+      camera.position.set(arc*0.7,2.3-u*0.25,11.2-u*2.2); camera.lookAt(0,1.3,0);
     },
     overlay(c:CanvasRenderingContext2D){c.save();c.font="700 32px Arial";c.textAlign="center";c.textBaseline="middle";c.globalAlpha=0.62;c.lineWidth=6;c.strokeStyle="rgba(20,30,45,0.85)";c.strokeText("DUNIA BLOXE",360,640);c.fillStyle="#fff";c.fillText("DUNIA BLOXE",360,640);c.restore();} };
 }
