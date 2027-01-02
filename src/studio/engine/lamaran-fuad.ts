@@ -256,7 +256,7 @@ export function createLamaranFuad() {
     if (li === 0) keluar.forEach((n, i) => {
       const u = clamp((t - i * 0.42) / 0.55);
       const [fx, fz, fry] = CEWEK5[n];
-      place[n] = [-1.5 + (fx + 1.5) * u, -2.75 + (fz + 2.75) * u, fry, u < 1 ? "jalan" : "diri"];
+      place[n] = [fx, -2.75 + (fz + 2.75) * u, fry, u < 1 ? "jalan" : "diri"];
     });
     // Pos jaga: Fuad tidur di bangku (baris narasi 25)
     const fuadTidur = li === 25;
