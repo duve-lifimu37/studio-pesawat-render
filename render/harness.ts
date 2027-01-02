@@ -482,7 +482,7 @@ if (MODE === "pejabat") {
   };
   // tunggu foto bukti pos jaga termuat sebelum render dimulai
   (window as any).__ready = false;
-  const cekFoto = () => { if (fuadFotoSiap()) if (MODE !== "lamaran-fuad") (window as any).__ready = true; else setTimeout(cekFoto, 50); };
+  const cekFoto = () => { if (MODE !== "lamaran-fuad" || fuadFotoSiap()) (window as any).__ready = true; else setTimeout(cekFoto, 50); };
   cekFoto();
 } else if (MODE === "zoomberani") {
   const film = createZoomBeraniTest();
