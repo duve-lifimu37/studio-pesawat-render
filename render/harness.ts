@@ -24,6 +24,7 @@ import { createPustakaTest } from "../src/studio/engine/assets-pustaka-test";
 import { createMotifTest } from "../src/studio/engine/motif-baju-test";
 import { createDuniaTest } from "../src/studio/engine/assets-dunia-test";
 import { createAntiKembarTest } from "../src/studio/engine/parade-anti-kembar";
+import { createPejabatPerwiraTest } from "../src/studio/engine/karakter-pejabat-perwira-test";
 import { DEFAULT_FRIEND, DEFAULT_HERO, DEFAULT_VILLAIN } from "../src/studio/catalog/looks";
 import { professionByName } from "../src/studio/catalog/professions";
 import { ideaNumber } from "../src/studio/catalog/stories";
@@ -57,7 +58,23 @@ const grab = () => {
   return out.toDataURL("image/jpeg", 0.9).split(",")[1];
 };
 
-if (MODE === "antikembar") {
+if (MODE === "pejabat") {
+  const test = createPejabatPerwiraTest();
+  const ui = document.createElement("canvas"); ui.width = W; ui.height = H;
+  const overlay = ui.getContext("2d")!;
+  (window as any).__film = {
+    idea: { number: 0 }, title: "Pak Wira dan Perwira Brama (uji karakter)", beats: [],
+    duration: test.duration,
+    frame(t: number): string {
+      test.update(t); gl.renderer.render(test.scene, test.camera); test.overlay(overlay, t);
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(gl.canvas, 0, 0, W, H); ctx.drawImage(ui, 0, 0, W, H);
+      return out.toDataURL("image/jpeg", 0.9).split(",")[1];
+    },
+    async makeScore() { return { rate: 48000, length: 0, channels: 2, duration: 0 }; },
+    scoreChunk(): string { return ""; },
+  };
+} else if (MODE === "antikembar") {
   const test = createAntiKembarTest();
   (window as any).__film = {
     idea: { number: 0 }, title: "Parade Anti-Kembar Lamaran (uji)", beats: [],

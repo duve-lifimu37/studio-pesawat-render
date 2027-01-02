@@ -1,0 +1,143 @@
+// ============================================================
+// KARAKTER PEJABAT + PERWIRA FIKTIF — SKILL ADEGAN LAMARAN
+// Nine 2027-01-02 kirim gambar referensi: "buatkan karakter
+// seperti ini ya bisa". Ini versi ORISINAL gaya gambar itu —
+// tokoh fiktif, BUKAN orang asli, tanpa nama/logo/lambang asli:
+//  1. Pak Wira — pria tua berwibawa: peci hitam, kemeja krem
+//     lengan panjang dua saku dada + kancing, celana krem,
+//     kacamata hitam, keriput hangat, badan tegap.
+//  2. Perwira "BRAMA" (nama fiktif di papan nama) — perwira
+//     militer: baret hijau emblem fiktif, seragam hijau lengan
+//     pendek, kacamata hitam, kumis tipis, bintang bahu,
+//     wing + medali fiktif, sabuk gesper emas, lengan kekar.
+// Basis karakter lamaran (patokan nine): model animasi tidak
+// diganti, wajah bersih, TANPA GIGI, anti-kembar (skin/rambut/
+// alis/hidung/senyum beda), gerak GERAKAN.md (jalan searah,
+// napas, follow-through), anti-tembus aksesoris menempel pas.
+// Untuk render GitHub salin ke src/studio/engine/ (outfit
+// kemejaKrem + seragamHijau ada di lamaran-character.ts).
+// ============================================================
+import * as THREE from "three";
+import { box, cyl, mat, sph, textPlane } from "../original/util";
+import { Character, type Pose, type Spec } from "./lamaran-character";
+
+export const SPEC_PAK_WIRA: Spec = {
+  skin: "#c98a5e", hair: "#4a4245", hairStyle: "grayTipis",
+  hairVariant: 7, smileVariant: 11, mimicVariant: 5,
+  browVariant: 9, noseVariant: 13, keriput: 2,
+  outfit: "kemejaKrem", peci: true, scale: 1.05,
+};
+export const SPEC_PERWIRA_BRAMA: Spec = {
+  skin: "#b97a4c", hair: "#191211", hairStyle: "buzz",
+  hairVariant: 3, smileVariant: 17, mimicVariant: 14,
+  browVariant: 19, noseVariant: 6, keriput: 0,
+  outfit: "seragamHijau", mustache: true, scale: 1.08,
+};
+
+const hitam = () => mat("#141216", 0.35);
+const emas = () => mat("#c8a85a", 0.3, "#c8a85a", 0.25, 0.7);
+
+/** Cari grup kepala (y=1.09 di torso) / torso (y=0.9) agar
+ *  aksesoris mengikuti gerak kepala/badan, tidak melayang. */
+function grupDiY(c: Character, y: number): THREE.Object3D {
+  let found: THREE.Object3D = c.root;
+  c.root.traverse((o) => { if (Math.abs(o.position.y - y) < 0.001 && o !== c.root) found = o; });
+  return found;
+}
+
+/** Kacamata hitam gaya gambar: lensa gelap lebar + gagang ke telinga. */
+function kacamataHitam(kepala: THREE.Object3D) {
+  const g = new THREE.Group();
+  for (const sx of [-1, 1]) {
+    const lensa = sph(0.145, mat("#0d0d10", 0.12, undefined, 1, 0.4), sx * 0.175, 0.01, 0.44, g);
+    lensa.scale.set(1.15, 0.92, 0.42);
+    box(0.02, 0.03, 0.5, hitam(), sx * 0.47, 0.05, 0.2, g).rotation.y = sx * 0.32;
+  }
+  box(0.11, 0.03, 0.03, hitam(), 0, 0.045, 0.475, g);
+  kepala.add(g);
+  return g;
+}
+
+export function makePakWira(): Character {
+  const c = new Character(SPEC_PAK_WIRA);
+  const kepala = grupDiY(c, 1.09), torso = grupDiY(c, 0.9);
+  kacamataHitam(kepala); // peci hitam dari spec.peci
+  // Dua saku dada kemeja krem + kancing + kerah (menempel dada)
+  for (const sx of [-1, 1]) {
+    box(0.17, 0.19, 0.025, mat("#e7dbc2", 0.65), sx * 0.155, 0.38, 0.245, torso).rotation.x = -0.1;
+    box(0.17, 0.05, 0.03, mat("#ded0b2", 0.65), sx * 0.155, 0.49, 0.24, torso).rotation.x = -0.1;
+    sph(0.016, mat("#8a7a5c", 0.4), sx * 0.155, 0.44, 0.262, torso);
+  }
+  for (let i = 0; i < 4; i++) sph(0.018, mat("#d8c9a8", 0.4), 0, 0.52 - i * 0.15, 0.252 + (i > 1 ? 0.012 : 0), torso);
+  const kerah = cyl(0.13, 0.16, 0.09, mat("#e7dbc2", 0.65), 0, 0.66, 0.01, torso, 24);
+  kerah.scale.z = 0.85;
+  sph(0.028, emas(), 0.19, 0.56, 0.225, torso); // pin kecil fiktif
+  return c;
+}
+
+export function makePerwiraBrama(): Character {
+  const c = new Character(SPEC_PERWIRA_BRAMA);
+  const kepala = grupDiY(c, 1.09), torso = grupDiY(c, 0.9);
+  kacamataHitam(kepala);
+  // Baret hijau miring + emblem emas fiktif (bukan lambang asli)
+  const baret = new THREE.Group();
+  const topi = sph(0.5, mat("#2e5a3a", 0.8), 0, 0, 0, baret);
+  topi.scale.set(1.02, 0.34, 1.0);
+  cyl(0.47, 0.49, 0.09, mat("#274e33", 0.8), 0, -0.1, 0, baret, 36);
+  const emblem = cyl(0.075, 0.075, 0.03, emas(), 0.3, -0.02, 0.4, baret, 24);
+  emblem.rotation.x = Math.PI / 2 - 0.25; emblem.rotation.z = -0.5;
+  sph(0.035, mat("#7a2e2e", 0.5), 0.3, -0.01, 0.425, baret);
+  baret.position.set(0.05, 0.42, -0.02);
+  baret.rotation.z = -0.14; baret.rotation.x = -0.06;
+  kepala.add(baret);
+  // Papan nama fiktif + wing + medali + saku dada
+  const nama = textPlane("BRAMA", 0.24, 0.07, "#f2ead2", "#1c2a20", "bold 72px Arial, sans-serif");
+  nama.position.set(-0.16, 0.44, 0.258); nama.rotation.x = -0.1; torso.add(nama);
+  for (const sx of [-1, 1]) {
+    box(0.16, 0.18, 0.025, mat("#2a4430", 0.65), sx * 0.155, 0.26, 0.25, torso).rotation.x = -0.08;
+    // Bintang bahu di epaulet (fiktif)
+    box(0.2, 0.035, 0.13, mat("#223c28", 0.7), sx * 0.3, 0.6, 0, torso).rotation.z = sx * -0.18;
+    for (let i = 0; i < 3; i++) {
+      const bintang = sph(0.028, emas(), sx * (0.24 + i * 0.065), 0.632 - i * 0.012, 0, torso);
+      bintang.scale.set(1, 0.45, 1);
+    }
+  }
+  // Wing dada + barisan medali warna lembut (fiktif)
+  box(0.2, 0.045, 0.02, emas(), 0.16, 0.47, 0.255, torso).rotation.x = -0.1;
+  sph(0.035, emas(), 0.16, 0.47, 0.265, torso);
+  const warnaMedali = ["#8a4a3a", "#3a5a7a", "#7a6a3a", "#4a6a4a", "#6a4a6a", "#8a7a4a"];
+  warnaMedali.forEach((w, i) => box(0.055, 0.04, 0.018, mat(w, 0.55),
+    0.085 + (i % 3) * 0.062, 0.4 - Math.floor(i / 3) * 0.048, 0.256, torso).rotation.x = -0.1);
+  sph(0.045, emas(), -0.16, 0.14, 0.255, torso); // lencana saku
+  // Sabuk hitam + gesper emas besar
+  const sabuk = cyl(0.315, 0.325, 0.09, hitam(), 0, 0.02, 0, torso, 36);
+  sabuk.scale.z = 0.84;
+  box(0.14, 0.1, 0.035, emas(), 0, 0.02, 0.265, torso);
+  return c;
+}
+
+/** Pose jalan berdua searah gaya gambar (tegap, lengan ayun
+ *  berlawanan, kaki melangkah ke depan — GERAKAN.md). */
+export function poseJalanPejabatPerwira(
+  wira: Character, brama: Character, t: number, p: [number, number, number], ry = 0,
+) {
+  const jalan = (c: Character, x: number, fase: number, tegap: number): Pose => {
+    const s = Math.sin(t * 4.4 + fase), s2 = Math.sin(t * 4.4 + fase + Math.PI);
+    return {
+      p: [p[0] + x, p[1] + Math.abs(Math.cos(t * 4.4 + fase)) * 0.03, p[2]],
+      ry, lean: 0.04, mouth: "flat", alis: "netral",
+      head: [0.02, tegap, 0],
+      l: [0.44, -0.02 + s2 * 0.05, 0.05 + s2 * 0.16],
+      r: [-0.44, -0.02 + s * 0.05, 0.05 + s * 0.16],
+      lf: [0.15, 0.075 + Math.max(0, s) * 0.09, s * 0.24],
+      rf: [-0.15, 0.075 + Math.max(0, s2) * 0.09, s2 * 0.24],
+    };
+  };
+  wira.pose(jalan(wira, -0.85, 0, 0.12), t);
+  brama.pose(jalan(brama, 0.85, 0.6, -0.18), t);
+}
+
+export const KARAKTER_PEJABAT_PERWIRA = [
+  { id: "pak-wira", nama: "Pak Wira", peran: "pejabat tua berpeci kemeja krem kacamata hitam (fiktif)", buat: makePakWira },
+  { id: "perwira-brama", nama: "Perwira Brama", peran: "perwira militer hijau baret kacamata hitam (fiktif)", buat: makePerwiraBrama },
+] as const;
