@@ -194,7 +194,7 @@ export function createLamaranFuad() {
   fuadC.root.traverse((o) => { if (o.name === "kacamata-fuad") kacamata = o; });
   const setKacamataAtas = (atas: boolean) => {
     if (!kacamata) return;
-    if (atas) { kacamata.position.set(0, 0.46, 0.1); kacamata.rotation.set(-0.55, 0, 0); }
+    if (atas) { kacamata.position.set(0, 0.4, 0.16); kacamata.rotation.set(-0.38, 0, 0); }
     else { kacamata.position.set(0, 0, 0); kacamata.rotation.set(0, 0, 0); }
   };
   const P0 = (a: Aktor, x: number, z: number, ry: number, extra: Partial<Pose>, t: number) => {
@@ -396,8 +396,10 @@ export function createLamaranFuad() {
     // dialog berikutnya mulai (dialog kelar dulu, baru ganti adegan) ----------
     const spk = line.speaker === "ibuibu" ? "ibukos" : line.speaker;
     const firstOfScene = li === 0 || FU_LINES[li - 1].scene !== s;
-    const sp = fuadTidur && spk === "fuad" ? [7.6, -0.6] : (place[spk] ?? place.fuad);
-    const wide = firstOfScene || li === 41;
+    const reaksiSapu = li === 3 && t - line.start > 0.9;
+    const sp = li === 0 ? [-1.7, -1.35] : reaksiSapu ? (place.fuad ?? [-1.45, -0.55])
+      : fuadTidur && spk === "fuad" ? [7.6, -0.6] : (place[spk] ?? place.fuad);
+    const wide = firstOfScene || li === 41 || reaksiSapu;
     const uKam = clamp((t - line.start) / Math.max(0.3, line.dur));
     const vh = wide ? 5.1 - uKam * 0.85 : 3.85 - uKam * 0.9; // push-in dalam dracin ke wajah pembicara
     const yaw = (sp[0] < -3 ? 0.34 : sp[0] > 3 ? -0.34 : sp[0] < 0 ? 0.24 : -0.24) + (uKam - 0.5) * 0.42 + Math.sin(t * 0.9) * 0.03; // arc aktif mengelilingi pembicara
@@ -472,7 +474,7 @@ export function createLamaranFuad() {
   const sampel = FU_LINES.map((l, i) => {
     const t = l.start + l.dur / 2;
     update(t);
-    const spk = l.speaker === "ibuibu" ? "ibukos" : l.speaker;
+    const spk = i === 0 ? "fuad" : l.speaker === "ibuibu" ? "ibukos" : l.speaker;
     const sp = aktor[spk].c.root.position;
     const firstOfScene = i === 0 || FU_LINES[i - 1].scene !== l.scene;
     return {
