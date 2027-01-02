@@ -86,10 +86,10 @@ export function createLamaranFuad3() {
     [-2.6, 2.6].forEach((x) => { cyl(0.42, 0.5, 0.6, mat("#a86a4a", 0.9), x, 0.3, -3.9, g, 14); sph(0.62, mat("#5f9a68", 0.9), x, 1.15, -3.9, g);
       ["#f2a8c0", "#fdf0f4", "#f6d878"].forEach((w, i) => sph(0.13, mat(w, 0.85), x + Math.cos(i * 2.1) * 0.45, 1.35 + (i % 2) * 0.2, -3.55, g)); });
     if (plang) { // plang Dunia Bloxe pilar gerbang, tersorot sebentar saat mobil masuk
-      box(0.85, 3.4, 0.85, mat("#e8d8bc", 0.9), -6.4, 1.7, -2.9, g);
+      box(0.85, 3.4, 0.85, mat("#e8d8bc", 0.9), -3.9, 1.7, -3.6, g);
       const p = textPlane(plang, 1.9, 0.55, "#ffffff", "#2e6a8a", "bold 64px Arial, sans-serif");
-      p.position.set(-6.4, 2.55, -2.44); g.add(p);
-      sph(0.2, mat("#f6e8b8", 0.4, "#f6d878", 0.8), -6.4, 3.65, -2.9, g);
+      p.position.set(-3.9, 2.55, -3.14); g.add(p);
+      sph(0.2, mat("#f6e8b8", 0.4, "#f6d878", 0.8), -3.9, 3.65, -3.6, g);
     }
     return g;
   }
@@ -123,15 +123,16 @@ export function createLamaranFuad3() {
   // ---------- MOBIL PENGANTIN bisa dinaiki anti-tembus ----------
   const car = new THREE.Group(); scene.add(car);
   const pearl = mat("#f4efe6", 0.35), tosca = mat("#2e8a8a", 0.5), kaca = mat("#a8cce0", 0.25), jokM = mat("#b98a5e", 0.9);
+  const kacaPintu = new THREE.MeshStandardMaterial({ color: "#b8d8ea", transparent: true, opacity: 0.32, roughness: 0.25 });
   box(5.1, 0.78, 1.92, pearl, 0, 0.78, 0, car); // bodi bawah
   box(5.15, 0.2, 1.96, tosca, 0, 0.42, 0, car); // lis tosca
   box(1.15, 0.5, 1.8, pearl, 2.15, 1.28, 0, car); // kap depan
   box(0.9, 0.45, 1.8, pearl, -2.25, 1.25, 0, car); // bagasi
   // kabin terbuka sisi kamera: atap, pilar, sisi belakang, kaca depan/belakang
-  box(3.1, 0.16, 1.85, pearl, -0.2, 2.52, 0, car);
+  box(3.1, 0.16, 1.85, pearl, -0.2, 2.8, 0, car);
   box(3.1, 1.3, 0.12, pearl, -0.2, 1.85, -0.9, car); // sisi jauh
   box(2.9, 0.85, 0.1, kaca, -0.2, 2.0, -0.88, car);
-  [[-1.68, 0.88], [-0.38, 0.88], [1.22, 0.88], [-1.68, -0.88], [1.22, -0.88]].forEach(([x, z]) => box(0.16, 1.35, 0.16, pearl, x, 1.85, z, car));
+  [[-1.68, 0.88], [-0.38, 0.88], [1.22, 0.88], [-1.68, -0.88], [1.22, -0.88]].forEach(([x, z]) => box(0.16, 1.65, 0.16, pearl, x, 1.98, z, car));
   const kacaDepan = box(0.1, 1.25, 1.7, kaca, 1.42, 1.92, 0, car); kacaDepan.rotation.z = -0.28;
   const kacaBelakang = box(0.1, 1.15, 1.7, kaca, -1.85, 1.9, 0, car); kacaBelakang.rotation.z = 0.3;
   // jok: belakang + depan, dudukan y0,95 pantat tempel, sandaran
@@ -145,8 +146,8 @@ export function createLamaranFuad3() {
   function pintu(hingeX: number, lebar: number, stiker: boolean) {
     const h = new THREE.Group(); h.position.set(hingeX, 0, 0.97); car.add(h);
     box(lebar, 0.95, 0.1, pearl, lebar / 2, 1.05, 0, h);
-    box(lebar - 0.14, 0.72, 0.08, kaca, lebar / 2, 1.98, 0, h);
-    box(lebar, 0.12, 0.11, pearl, lebar / 2, 2.4, 0, h);
+    box(lebar - 0.14, 1.0, 0.08, kacaPintu, lebar / 2, 2.12, 0, h);
+    box(lebar, 0.12, 0.11, pearl, lebar / 2, 2.68, 0, h);
     box(0.34, 0.09, 0.09, mat("#c8a85a", 0.35), lebar - 0.28, 1.42, 0.09, h); // gagang
     if (stiker) { const s = textPlane("Dunia Bloxe", 0.95, 0.3, "#ffffff", "#2e6a8a", "bold 64px Arial, sans-serif");
       s.position.set(lebar / 2, 0.95, 0.07); h.add(s); }
@@ -197,7 +198,7 @@ export function createLamaranFuad3() {
     { nama: "butini", id: 103, motif: 48, outfit: "kebayaM" },
     { nama: "sopir", id: 67, motif: 38, outfit: "plaid" },
   ]);
-  const hairFix: Record<string, string> = { ratna: "sanggul", dewi: "long", arman: "sidePart", bimo: "curly", roy: "fringe", ibukos: "hijab", burt: "hijabSegi", butini: "bun", sopir: "buzz" };
+  const hairFix: Record<string, string> = { ratna: "sanggul", dewi: "long", arman: "swoop", bimo: "curly", roy: "fringe", ibukos: "hijab", burt: "hijabSegi", butini: "bun", sopir: "buzz" };
   castAnti.forEach((ca) => { (ca.spec as any).hairStyle = hairFix[ca.nama]; });
   const CEWEK = new Set(["ratna", "dewi", "ibukos", "burt", "butini"]);
   castAnti.forEach((ca) => { if (CEWEK.has(ca.nama)) { ca.spec.female = true; ca.spec.mustache = false; ca.spec.peci = false; } });
@@ -346,6 +347,8 @@ export function createLamaranFuad3() {
         if ((nama === "ratna" || nama === "dewi")) { gl = [0.3, 0.36, 0.45]; gr = [-0.3, 0.36, 0.45]; }
         if (nama === "fuad") { glean = 0.02; ghead = [0.05, yawDengar * 0.6, 0]; }
         if (nama === "sopir") { gr = [-0.15, 0.85 + Math.sin(t * 3) * 0.06, 0.2]; ghead = [0.25, 0.3, 0]; } // garuk kepala
+        if (nama === "roy" && li === 17) { gr = [-0.34, 0.52, 0.46]; ghead = [0.28, -0.2, 0]; } // pegang HP dengar Dewi
+        if (nama === "ibukos" && li === 28) { gl = [0.34, 0.52, 0.46]; gr = [-0.34, 0.52, 0.46]; } // pegang HP memotret
       }
       if (pose === "bisik" && !speaking) { const bob = Math.sin(t * 3.4 + x * 2.1);
         glean = 0.18 + bob * 0.05; ghead = [0.24, -0.45 + bob * 0.28, 0.12];
@@ -373,8 +376,8 @@ export function createLamaranFuad3() {
     if (place.ratna) show(buketRatna, place.ratna[0] + Math.sin(place.ratna[2]) * 0.45, place.ratna[3] === "dudukmobil" ? 1.45 : 1.15, place.ratna[1] + Math.cos(place.ratna[2]) * 0.45);
     if (place.dewi) show(buketDewi, place.dewi[0] + Math.sin(place.dewi[2]) * 0.45, place.dewi[3] === "dudukmobil" ? 1.45 : 1.15, place.dewi[1] + Math.cos(place.dewi[2]) * 0.45);
     if (li >= 6 && li <= 8 && place.roy) show(catatan, place.roy[0] + 0.1, 1.45, place.roy[1] + 0.55, -0.25, -0.2);
-    if ((li === 17 || li === 28) && place.roy) show(hp, place.roy[0] + 0.35, 1.5, place.roy[1] + 0.4, -0.35);
-    if (li === 28 && place.ibukos) show(hp, place.ibukos[0] - 0.3, 1.38, place.ibukos[1] + 0.42, -0.35);
+    if (li === 17 && place.roy) show(hp, place.roy[0] - 0.18, 1.52, place.roy[1] + 0.5, -0.3, -0.3);
+    if (li === 28 && place.ibukos) show(hp, place.ibukos[0] - 0.05, 1.52, place.ibukos[1] + 0.5, -0.3, -0.55);
 
     // kamera aktif dracin penuh ke pembicara; shot mobil lebar sebentar
     const spk = line.speaker === "ibuibu" ? "ibukos" : li === 17 ? "roy" : line.speaker; // suara Dewi dari HP Roy
