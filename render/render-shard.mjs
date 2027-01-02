@@ -14,7 +14,7 @@ const SHARD = Number(process.env.SHARD || 0);
 const SHARDS = Number(process.env.SHARDS || 5);
 const FPS = Number(process.env.FPS || 30);
 const MODE = process.env.MODE || "film";
-const DURATION = MODE === "pejabat" ? 10 : MODE === "motor" ? 16 : MODE === "pustaka" ? 29.5 : MODE === "motif" ? 24 : MODE === "dunia" ? 48 : MODE === "antikembar" ? 20 : MODE === "efek" ? 83.2 : MODE === "lamaran-fuad" ? 95 : MODE === "lamaran-mesinwaktu" ? 92 : MODE === "lamaran-ditolak" ? 148 : MODE === "lamaran-dikira" ? 246 : MODE === "lamaran-dikira-fix" ? 50 : MODE === "lamaran-anakkaya" ? 193.3 : MODE === "lamaran-anakkaya-fix" ? 9.3 : MODE === "lamaran-ditolak-fix" ? 76.21 : MODE === "lamaran-bussenja" || MODE === "lamaran-bussenja-awal" ? 92.5 : 88;
+const DURATION = MODE === "pejabat" || MODE === "jasbiru" ? 10 : MODE === "motor" ? 16 : MODE === "pustaka" ? 29.5 : MODE === "motif" ? 24 : MODE === "dunia" ? 48 : MODE === "antikembar" ? 20 : MODE === "efek" ? 83.2 : MODE === "lamaran-fuad" ? 95 : MODE === "lamaran-mesinwaktu" ? 92 : MODE === "lamaran-ditolak" ? 148 : MODE === "lamaran-dikira" ? 246 : MODE === "lamaran-dikira-fix" ? 50 : MODE === "lamaran-anakkaya" ? 193.3 : MODE === "lamaran-anakkaya-fix" ? 9.3 : MODE === "lamaran-ditolak-fix" ? 76.21 : MODE === "lamaran-bussenja" || MODE === "lamaran-bussenja-awal" ? 92.5 : 88;
 const TOTAL = FPS * DURATION;
 const per = Math.ceil(TOTAL / SHARDS);
 const start = SHARD * per;
@@ -58,7 +58,7 @@ fs.mkdirSync("frames", { recursive: true });
 if (SHARD === 0) {
   const beats = await page.evaluate(() => window.__film.beats);
   fs.writeFileSync("out/beats.json", JSON.stringify({ idea: info.number, title: info.title, mode: MODE, beats }, null, 2));
-  if (MODE === "pejabat" || MODE === "motor" || MODE === "pustaka" || MODE === "motif" || MODE === "dunia" || MODE === "antikembar" || MODE === "efek") {
+  if (MODE === "pejabat" || MODE === "jasbiru" || MODE === "motor" || MODE === "pustaka" || MODE === "motif" || MODE === "dunia" || MODE === "antikembar" || MODE === "efek") {
     fs.writeFileSync("out/score.f32", Buffer.alloc(0));
     fs.writeFileSync("out/score.json", JSON.stringify({ rate: 48000, length: 0, channels: 2, duration: 0 }));
     console.log(`mode ${MODE}: tanpa skor/dialog, efek bunyi dibuat di merge`);
