@@ -86,10 +86,16 @@ export function createLamaranFuad() {
     box(30, 0.09, 3.4, mat("#e3d5ba", 0.9), 0, 0.02, 0.6, kos); // teras ubin
     box(15, 5.2, 0.45, mat("#f4e4c2", 0.9), -1.5, 2.6, -3.4, kos);
     const at = box(16, 0.3, 3.4, mat("#a86a5c", 0.85), -1.5, 5.45, -2.5, kos); at.rotation.x = 0.13;
-    // pintu kamar Fuad tengah + papan aturan kos terbaca
-    box(1.35, 2.85, 0.18, mat("#7a5638", 0.8), -1.5, 1.43, -3.12, kos);
-    box(1.05, 2.5, 0.1, mat("#9a7448", 0.8), -1.5, 1.28, -3.02, kos);
-    sph(0.07, mat("#c8a85a", 0.35), -1.02, 1.3, -2.94, kos);
+    // pintu kamar Fuad TERBUKA lebar: lubang pintu kosong gelap hangat,
+    // daun pintu menempel dinding kiri, tokoh keluar lewat lubang
+    // tanpa menembus daun/kusen (nine: dilarang tembus).
+    box(1.5, 2.95, 0.14, mat("#4a3828", 0.95), -1.5, 1.48, -3.34, kos); // interior kamar
+    box(0.16, 2.95, 0.22, mat("#7a5638", 0.8), -2.28, 1.48, -3.12, kos); // kusen kiri
+    box(0.16, 2.95, 0.22, mat("#7a5638", 0.8), -0.72, 1.48, -3.12, kos); // kusen kanan
+    box(1.72, 0.18, 0.22, mat("#7a5638", 0.8), -1.5, 3.02, -3.12, kos); // kusen atas
+    const daunPintu = box(1.28, 2.72, 0.09, mat("#9a7448", 0.8), -2.92, 1.36, -2.96, kos);
+    daunPintu.rotation.y = 0.1; // terbuka menempel dinding, jauh dari jalur keluar x=-1.5
+    sph(0.07, mat("#c8a85a", 0.35), -2.38, 1.3, -2.88, kos);
     const papan = textPlane("ATURAN KOS: PEREMPUAN DILARANG MENGINAP", 2.6, 0.62, "#3a2e22", "#fdf3d8", "bold 44px Arial, sans-serif");
     papan.position.set(1.15, 3.15, -3.14); kos.add(papan);
     const papan2 = textPlane("KOS BU HAJI MARNI", 2.2, 0.5, "#ffffff", "#2e6a4a", "bold 56px Arial, sans-serif");
@@ -149,6 +155,8 @@ export function createLamaranFuad() {
   const sapu = new THREE.Group(); scene.add(sapu);
   cyl(0.035, 0.035, 1.5, mat("#a87f52", 0.85), 0, 0.55, 0, sapu, 8);
   mesh(new THREE.ConeGeometry(0.24, 0.55, 12), mat("#d8b878", 0.95), 0, -0.42, 0, sapu);
+  const debuSapu = new THREE.Group(); scene.add(debuSapu);
+  [[0,0,0,0.22],[0.28,0.08,0.08,0.16],[-0.26,0.06,-0.04,0.15],[0.08,0.2,-0.1,0.13]].forEach(([x,y,z,r])=>sph(r,mat("#e8dcc4",0.95),x,y,z,debuSapu));
   const koper = new THREE.Group(); scene.add(koper);
   box(0.72, 0.95, 0.3, mat("#4a6a8a", 0.7), 0, 0.48, 0, koper);
   box(0.4, 0.08, 0.08, mat("#2e3a4a", 0.6), 0, 1.02, 0, koper);
@@ -158,7 +166,7 @@ export function createLamaranFuad() {
   box(0.05, 0.3, 0.03, mat("#c8a85a", 0.35), 0, -0.24, 0, kunci);
   const amplop = new THREE.Group(); scene.add(amplop);
   for (let i = 0; i < 5; i++) box(0.55, 0.36, 0.04, mat(i % 2 ? "#f6e8c8" : "#ffffff", 0.9), (i - 2) * 0.13, i * 0.045, i * 0.02, amplop).rotation.z = (i - 2) * 0.14;
-  const props = [tasCewek, sapu, koper, hp, kunci, amplop];
+  const props = [tasCewek, sapu, debuSapu, koper, hp, kunci, amplop];
 
   // ---------- CAST ----------
   const castAnti = pilihCastAntiKembar([
@@ -255,17 +263,22 @@ export function createLamaranFuad() {
     const place = { ...PLACE[s] };
     // Hook: lima cewek keluar satu-satu dari pintu kamar (0-2,7 dtk)
     // sambil Ibu Kos menjerit; Fuad terakhir bawa tas.
-    const keluar = ["dina", "rina", "maya", "putri", "zahra"];
+    const keluar = ["zahra", "putri", "maya", "rina", "dina"];
     if (li === 0) {
-      // HOOK: lima gadis keluar kamar satu-satu, FUAD terakhir keluar
-      // dari pintu kamarnya bersama mereka, jalan ke depan teras.
-      keluar.forEach((n, i) => {
-        const u = clamp((t - i * 0.3) / 0.5);
-        const [fx, fz, fry] = CEWEK5[n];
-        place[n] = [-1.5 + (fx + 1.5) * u, -2.75 + (fz + 2.75) * u, fry, u < 1 ? "jalan" : "diri"];
-      });
-      const uf = clamp((t - 1.15) / 0.8);
-      place.fuad = [-1.5 + 0.05 * uf, -2.75 + 2.2 * uf, 0.32, uf < 1 ? "jalan" : "diri"];
+      // HOOK anti-tembus: pintu terbuka, lima gadis keluar SATU-SATU
+      // lewat tengah lubang pintu (x=-1.5), jalan lurus ke teras dulu
+      // baru menyebar ke posisi akhir; jarak antar tokoh selalu aman,
+      // tidak saling menembus dan tidak menembus kusen/daun pintu.
+      // Fuad terakhir keluar sesudah Dina jelas di luar.
+      const jalurKeluar = (mulai: number, fx: number, fz: number, fry: number): Place => {
+        const u = clamp((t - mulai) / 0.72);
+        const e = u * u * (3 - 2 * u);
+        if (e < 0.45) { const v = e / 0.45; return [-1.5, -3.05 + 1.45 * v, 0, "jalan"]; }
+        const v = (e - 0.45) / 0.55;
+        return [-1.5 + (fx + 1.5) * v, -1.6 + (fz + 1.6) * v, fry * v, u < 1 ? "jalan" : "diri"];
+      };
+      keluar.forEach((n, i) => { const [fx, fz, fry] = CEWEK5[n]; place[n] = jalurKeluar(0.08 + i * 0.34, fx, fz, fry); });
+      place.fuad = jalurKeluar(1.82, -1.45, -0.55, 0.32);
     }
     // Pos jaga: Fuad tidur di bangku (baris narasi 25)
     const fuadTidur = li === 25;
@@ -351,7 +364,19 @@ export function createLamaranFuad() {
         gr = [-0.15, 0.54 + bob * 0.04, 0.42]; gl = [0.42, 0.08, 0.3];
         gx += bob * 0.04;  extra.alis = "curiga";
       }
-      if (nama === "fuad" && li === 3) { const uH = clamp((t - line.start - 0.75) / 0.55); const hindar = Math.sin(uH * Math.PI);
+      if (nama === "ibukos" && li === 3) { // detail lempar sapu: pegang dua tangan, angkat ke atas kepala, ayun lempar, badan ikut berputar
+        const uL = clamp((t - line.start - 0.25) / 0.9);
+        const angkatSapu = Math.sin(Math.min(1, uL / 0.45) * Math.PI * 0.5);
+        const ayunSapu = uL < 0.45 ? 0 : Math.sin((uL - 0.45) / 0.55 * Math.PI);
+        gx += Math.sin(ry) * 0.28 * angkatSapu; gz += Math.cos(ry) * 0.28 * angkatSapu;
+        gry = ry - ayunSapu * 0.55; glean = 0.08 + ayunSapu * 0.24;
+        ghead = [-0.16 * angkatSapu + ayunSapu * 0.18, -0.35 * ayunSapu, 0.12 * ayunSapu];
+        gl = [0.34, 0.35 + angkatSapu * 0.72 - ayunSapu * 0.55, 0.38];
+        gr = [-0.3, 0.42 + angkatSapu * 0.82 - ayunSapu * 0.72, 0.42];
+        ghip = 0.9 + angkatSapu * 0.035 - ayunSapu * 0.025;
+        extra.ekspresi = "galak"; extra.alis = "marah"; extra.hidung = "kembang";
+      }
+      if (nama === "fuad" && li === 3) { const uH = clamp((t - line.start - 0.95) / 0.6); const hindar = Math.sin(uH * Math.PI);
         gx -= hindar * 0.55; ghip = 0.9 - hindar * 0.34; glean = 0.32 * hindar; ghead = [0.42 * hindar, 0.5 * hindar, 0.3 * hindar];
         gl = [0.5, 0.72, 0.3]; gr = [-0.5, 0.72, 0.3]; extra.ekspresi = "kaget"; }
       if (nama === "fuad" && li === 20) { glean = 0.34; ghead = [0.3, 0, 0]; gl = [0.34, 0.3, 0.44]; gr = [-0.34, 0.3, 0.44]; }
@@ -380,11 +405,19 @@ export function createLamaranFuad() {
     const show = (p: THREE.Object3D, x: number, y: number, z: number, rx = 0, rz = 0) => { p.visible = true; p.position.set(x, y, z); p.rotation.set(rx, 0, rz); };
     if (!malam) {
       // tas cewek DIHAPUS: mengganggu sekali (nine 2027-01-02)
-      if (li <= 2) show(sapu, 3.85, 0.72, 0.65, 0, 0.55); // di tangan Ibu Kos, samping tidak menghadang
-      else if (li === 3) { // Ibu Kos MELEMPAR sapu ke Fuad, sapu berputar melayang lewat
-        const uS = clamp((t - line.start - 0.55) / 0.75);
-        show(sapu, 3.95 + (-2.6 - 3.95) * uS, 1.05 + Math.sin(uS * Math.PI) * 0.95 - uS * 0.75, 1.05 + (-0.5 - 1.05) * uS, uS * 9, 0.6 + uS * 7); // jalur samping-depan, tidak menghadang wajah pembicara
-      } else if (li === 4) show(sapu, -2.75, 0.28, -0.55, 0, 1.35); // sapu jatuh di teras sesudah Fuad menghindar // sapu jatuh hook
+      if (li <= 2) show(sapu, 3.42, 0.78, 0.18, 0.08, 0.42); // gagang di tangan Ibu Kos, samping badan tidak menghadang wajah
+      else if (li === 3) { // detail lucu: sapu diangkat di atas kepala Ibu Kos, dilempar berputar, Fuad merunduk menghindar, sapu lewat lalu jatuh memantul + debu kecil
+        const uAngkat = clamp((t - line.start - 0.25) / 0.6);
+        const uS = clamp((t - line.start - 0.85) / 0.78);
+        if (uS <= 0) {
+          const e = uAngkat * uAngkat * (3 - 2 * uAngkat);
+          show(sapu, 3.42 - e * 0.35, 0.78 + e * 1.55, 0.18 + e * 0.3, e * 1.7, 0.42 + e * 1.15);
+        } else {
+          const pantul = uS > 0.82 ? Math.sin((uS - 0.82) / 0.18 * Math.PI) * 0.22 : 0;
+          show(sapu, 3.07 + (-2.75 - 3.07) * uS, 2.33 + Math.sin(uS * Math.PI) * 0.72 - uS * 2.05 + pantul, 0.48 + (-0.55 - 0.48) * uS, 1.7 + uS * 10.5, 1.57 + uS * 7.5);
+          if (uS > 0.84) { const ud = clamp((uS - 0.84) / 0.16); debuSapu.visible = true; debuSapu.position.set(-2.75, 0.18 + ud * 0.12, -0.55); debuSapu.scale.setScalar(0.55 + ud * 0.9); }
+        }
+      } else if (li === 4) { show(sapu, -2.75, 0.28, -0.55, 0, 1.35); if (t - line.start < 0.45) { debuSapu.visible = true; debuSapu.position.set(-2.75, 0.3, -0.55); debuSapu.scale.setScalar(1.45); } }
       if (li >= 15 && li <= 36) show(koper, 2.35, 0.02, 1.15); // di lantai samping, tidak menghadang
       if (li >= 5) show(hp, 4.95, 1.35, -0.25, -0.35); // HP Bu RT di tangannya, samping wajah // Bu RT memotret grup WA
       if (li >= 40) show(amplop, -2.05, 1.02, 0.12); // amplop rendah di pinggang Fuad, wajah bebas

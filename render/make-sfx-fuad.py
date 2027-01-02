@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""FUAD Ep1: piano lucu/haru tipis hanya momen tertentu, hilang di
-hook/twist/kalimat kunci. Hujan pelan sebab terlihat di flashback."""
+"""FUAD Ep1: piano lucu/haru tipis + suara latar lucu sebab terlihat
+(pintu, langkah keluar satu-satu, sapu dilempar), di bawah dialog. Hujan pelan sebab terlihat di flashback."""
 import math, struct, wave, os, random
 rate, dur = 48000, 95.0
 N = int(rate*dur); buf=[0.0]*N
@@ -24,6 +24,37 @@ phrase(48.2,[Am,Em],vol=0.065)  # flashback korban calo sedih
 phrase(54.0,[F,C],vol=0.07)     # kunci kamar haru
 phrase(77.3,[C,G],vol=0.07)     # ibu-ibu malu lega
 phrase(88.8,[F],vol=0.05)       # tawa penutup
+# --- Suara latar LUCU sebab terlihat, pelan di bawah dialog ---
+def sweep(t0,f0,f1,vol=0.05,length=0.55):
+    s=int(t0*rate);n=int(length*rate);phase=0.0
+    for i in range(n):
+        j=s+i
+        if not(0<=j<N):continue
+        u=i/max(1,n);f=f0+(f1-f0)*u;phase+=2*math.pi*f/rate
+        buf[j]+=math.sin(phase)*math.sin(math.pi*u)*vol
+def pop(t0,vol=0.045):
+    s=int(t0*rate);n=int(0.09*rate)
+    for i in range(n):
+        j=s+i;t=i/rate
+        if 0<=j<N:buf[j]+=math.sin(2*math.pi*(520-2600*t)*t)*math.exp(-38*t)*vol
+def boing(t0,vol=0.055):
+    s=int(t0*rate);n=int(0.42*rate);phase=0.0
+    for i in range(n):
+        j=s+i;t=i/rate;u=i/max(1,n);f=210-130*u+28*math.sin(2*math.pi*9*t)
+        phase+=2*math.pi*f/rate
+        if 0<=j<N:buf[j]+=math.sin(phase)*math.exp(-5.5*t)*vol
+# pintu terbuka + lima gadis keluar satu-satu: pluck naik lucu tipis
+sweep(0.08,180,330,vol=0.026,length=0.42)
+for i,midi in enumerate([60,62,64,67,69]):note(0.18+i*0.34,midi,vol=0.032,length=0.55);pop(0.16+i*0.34,vol=0.026)
+note(1.92,72,vol=0.04,length=0.7)  # Fuad terakhir keluar
+# Ibu Kos angkat + lempar sapu (baris 9.344): whoosh naik, siulan turun,
+# Fuad merunduk boing, sapu jatuh gedebuk + pantul kecil
+sweep(9.72,260,720,vol=0.04,length=0.48)
+sweep(10.19,980,340,vol=0.052,length=0.72)
+boing(10.42,vol=0.05)
+pop(10.96,vol=0.07);boing(11.02,vol=0.034)
+# ibu-ibu bisik-bisik/PLEIBOI: pluck komedi sangat tipis
+for t0,midi in [(14.7,64),(15.25,62),(15.8,60),(19.62,72),(19.82,67)]:note(t0,midi,vol=0.03,length=0.5)
 random.seed(7); lp=0.0
 for i in range(int(40.2*rate), int(60.4*rate)):  # hujan flashback pelan di bawah dialog
     lp=lp*0.82+random.uniform(-1,1)*0.18; buf[i]+=lp*0.028
