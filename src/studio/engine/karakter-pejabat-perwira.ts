@@ -49,7 +49,7 @@ function grupDiY(c: Character, y: number): THREE.Object3D {
 
 /** Kacamata hitam gaya gambar: lensa gelap lebar + gagang ke telinga. */
 function kacamataHitam(kepala: THREE.Object3D) {
-  const g = new THREE.Group();
+  const g = new THREE.Group(); g.name = "kacamata-fuad";
   for (const sx of [-1, 1]) {
     const lensa = sph(0.145, mat("#0d0d10", 0.12, undefined, 1, 0.4), sx * 0.175, 0.01, 0.44, g);
     lensa.scale.set(1.15, 0.92, 0.42);
