@@ -216,7 +216,7 @@ export function createLamaranFuad() {
   };
   const CEWEK5: Record<string, Place> = {
     dina: [-0.15, -1.15, 0.3, "diri"], maya: [-2.75, -1.3, 0.42, "diri"], putri: [-4.4, -0.6, 0.5, "diri"],
-    rina: [1.35, -1.95, 0.18, "diri"], zahra: [-4.0, -2.3, 0.45, "diri"],
+    rina: [1.35, -1.95, 0.18, "diri"], zahra: [-5.6, -2.0, 0.45, "diri"],
   };
   const PLACE: Record<number, Record<string, Place>> = {
     0: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, kirana: [7.3, 0.4, -0.75, "diri"], roy: [-6.2, 0.2, 0.62, "diri"] },
