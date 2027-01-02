@@ -12,11 +12,12 @@ cat concat.txt
 ffmpeg -y -f concat -safe 0 -i concat.txt -c copy final/video.mp4
 
 # Mode klip uji karakter Pak Wira + Perwira FUAD (10 detik): efek bunyi saja.
-if [ "${MODE:-film}" = "pejabat" ] || [ "${MODE:-film}" = "jasbiru" ]; then
+if [ "${MODE:-film}" = "pejabat" ] || [ "${MODE:-film}" = "jasbiru" ] || [ "${MODE:-film}" = "bertiga" ]; then
   python3 render/make-motif-sfx.py
   ffmpeg -y -i final/sfx.wav -af "loudnorm=I=-14:TP=-1:LRA=11,aresample=48000" -ar 48000 -t 10 -c:a pcm_s16le final/audio.wav
   OUT="final/pak-arka-jas-biru-dasi-merah-uji-vertikal-30fps.mp4"
   if [ "${MODE:-film}" = "pejabat" ]; then OUT="final/pak-wira-perwira-fuad-uji-vertikal-30fps.mp4"; fi
+  if [ "${MODE:-film}" = "bertiga" ]; then OUT="final/karakter-bertiga-kartika-danendra-bagas-uji-vertikal-30fps.mp4"; fi
   ffmpeg -y -i final/video.mp4 -i final/audio.wav \
     -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -ar 48000 -ac 2 \
     -movflags +faststart -t 10 "$OUT"

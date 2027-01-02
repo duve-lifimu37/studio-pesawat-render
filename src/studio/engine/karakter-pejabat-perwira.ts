@@ -184,8 +184,102 @@ export function makePakArka(): Character {
   return c;
 }
 
+// ============================================================
+// TIGA KARAKTER BERTIGA FIKTIF (nine 2027-01-02 kirim foto
+// bertiga: "ini bisa muse jadi karakter"). Versi ORISINAL gaya
+// foto itu — tokoh fiktif, BUKAN orang asli, tanpa nama/logo/
+// lambang asli:
+//  1. Bu Kartika — ibu tua berwibawa: rambut hitam bob pendek,
+//     kacamata, blazer merah, atasan hitam, kalung, melambai.
+//  2. Pak Danendra — pria kurus tenang: rambut hitam belah
+//     samping, kemeja hitam lengan panjang, pin dada kecil.
+//  3. Pak Bagas — pria ramah: peci hitam, kemeja merah lengan
+//     panjang, papan nama fiktif "BAGAS", pin bulat kecil.
+// Anti-kembar: skin/rambut/alis/hidung/senyum beda, cewek tanpa
+// kumis, cowok celana panjang bukan rok, tanpa gigi.
+// ============================================================
+export const SPEC_BU_KARTIKA: Spec = {
+  skin: "#d99a6c", hair: "#171214", hairStyle: "bob",
+  hairVariant: 5, smileVariant: 3, mimicVariant: 8,
+  browVariant: 6, noseVariant: 11, keriput: 2,
+  outfit: "jacket", female: true, glasses: true, scale: 0.98,
+};
+export const SPEC_PAK_DANENDRA: Spec = {
+  skin: "#b97a52", hair: "#171312", hairStyle: "parting",
+  hairVariant: 2, smileVariant: 14, mimicVariant: 17,
+  browVariant: 11, noseVariant: 4, keriput: 2,
+  outfit: "jacket", scale: 1.03,
+};
+export const SPEC_PAK_BAGAS: Spec = {
+  skin: "#c98a5e", hair: "#1b1214", hairStyle: "short",
+  hairVariant: 9, smileVariant: 20, mimicVariant: 2,
+  browVariant: 16, noseVariant: 18, keriput: 1,
+  outfit: "jacket", peci: true, scale: 1.0,
+};
+
+/** Bu Kartika — ibu fiktif blazer merah atasan hitam, kacamata. */
+export function makeBuKartika(): Character {
+  const c = new Character(SPEC_BU_KARTIKA);
+  const torso = grupDiY(c, 0.9);
+  const merah = mat("#c81e1e", 0.5), merahGelap = mat("#a31414", 0.52);
+  const blazer = cyl(0.32, 0.37, 0.74, merah, 0, 0.3, 0, torso, 36); blazer.scale.z = 0.84;
+  for (const sx of [-1, 1]) {
+    box(0.16, 0.42, 0.035, merahGelap, sx * 0.16, 0.46, 0.25, torso).rotation.z = sx * -0.34; // lapel
+    box(0.15, 0.035, 0.025, merahGelap, sx * 0.19, 0.05, 0.255, torso); // saku
+    const bahu = sph(0.13, merah, sx * 0.31, 0.56, 0, torso); bahu.scale.set(1, 0.9, 1);
+  }
+  box(0.17, 0.56, 0.03, mat("#16141a", 0.55), 0, 0.4, 0.262, torso); // atasan hitam
+  // Kalung manik kecil di leher + liontin
+  for (let i = 0; i < 9; i++) {
+    const a = Math.PI * (0.15 + 0.7 * (i / 8));
+    sph(0.02, mat("#2a2a30", 0.35), Math.cos(a) * 0.13, 0.62 - Math.sin(a) * 0.1, 0.26, torso);
+  }
+  sph(0.035, emas(), 0, 0.5, 0.285, torso);
+  sph(0.025, merahGelap, 0, -0.02, 0.27, torso); // kancing blazer
+  return c;
+}
+
+/** Pak Danendra — pria fiktif kurus kemeja hitam, pin dada kecil. */
+export function makePakDanendra(): Character {
+  const c = new Character(SPEC_PAK_DANENDRA);
+  c.root.scale.set(0.92, 1.05, 0.92); // kurus tegap
+  const torso = grupDiY(c, 0.9);
+  const hitamKemeja = mat("#1c1a20", 0.55);
+  const kemeja = cyl(0.31, 0.34, 0.74, hitamKemeja, 0, 0.31, 0, torso, 36); kemeja.scale.z = 0.84;
+  for (const sx of [-1, 1]) {
+    box(0.15, 0.18, 0.025, mat("#26242c", 0.6), sx * 0.155, 0.34, 0.255, torso).rotation.x = -0.08; // saku dada
+    box(0.12, 0.06, 0.03, hitamKemeja, sx * 0.09, 0.68, 0.22, torso).rotation.z = sx * -0.4; // kerah
+  }
+  for (let i = 0; i < 5; i++) sph(0.016, mat("#3a3842", 0.4), 0, 0.58 - i * 0.14, 0.272, torso); // kancing
+  box(0.04, 0.1, 0.02, mat("#ffffff", 0.5), 0.2, 0.52, 0.262, torso); // pin fiktif
+  box(0.04, 0.05, 0.022, mat("#d92323", 0.5), 0.2, 0.545, 0.264, torso);
+  return c;
+}
+
+/** Pak Bagas — pria fiktif peci hitam kemeja merah, papan nama BAGAS. */
+export function makePakBagas(): Character {
+  const c = new Character(SPEC_PAK_BAGAS);
+  const torso = grupDiY(c, 0.9);
+  const merah = mat("#c81e1e", 0.52);
+  const kemeja = cyl(0.33, 0.36, 0.74, merah, 0, 0.31, 0, torso, 36); kemeja.scale.z = 0.85;
+  for (const sx of [-1, 1]) {
+    box(0.15, 0.17, 0.025, mat("#ad1616", 0.58), sx * 0.16, 0.3, 0.26, torso).rotation.x = -0.08;
+    box(0.12, 0.06, 0.03, merah, sx * 0.09, 0.68, 0.23, torso).rotation.z = sx * -0.4;
+  }
+  for (let i = 0; i < 5; i++) sph(0.016, mat("#7a0f0f", 0.4), 0, 0.58 - i * 0.14, 0.28, torso);
+  const nama = textPlane("BAGAS", 0.22, 0.065, "#ffffff", "#8a1010", "bold 72px Arial, sans-serif");
+  nama.position.set(-0.16, 0.47, 0.278); nama.rotation.x = -0.08; torso.add(nama);
+  const pin = cyl(0.05, 0.05, 0.02, mat("#ffffff", 0.45), 0.2, 0.47, 0.272, torso, 24);
+  pin.rotation.x = Math.PI / 2 - 0.08;
+  sph(0.028, mat("#c81e1e", 0.45), 0.2, 0.47, 0.285, torso);
+  return c;
+}
+
 export const KARAKTER_PEJABAT_PERWIRA = [
   { id: "pak-wira", nama: "Pak Wira", peran: "pejabat tua berpeci kemeja krem kacamata hitam (fiktif)", buat: makePakWira },
   { id: "perwira-fuad", nama: "Perwira FUAD", peran: "perwira militer hijau baret kacamata hitam, kulit gelap, tinggi kekar paling tinggi (fiktif)", buat: makePerwiraFuad },
   { id: "pak-arka", nama: "Pak Arka", peran: "pejabat fiktif kurus berwibawa rambut belah samping jas biru dasi merah", buat: makePakArka },
+  { id: "bu-kartika", nama: "Bu Kartika", peran: "ibu fiktif tua berwibawa rambut bob kacamata blazer merah atasan hitam melambai", buat: makeBuKartika },
+  { id: "pak-danendra", nama: "Pak Danendra", peran: "pria fiktif kurus tenang rambut belah samping kemeja hitam pin dada kecil", buat: makePakDanendra },
+  { id: "pak-bagas", nama: "Pak Bagas", peran: "pria fiktif ramah peci hitam kemeja merah papan nama BAGAS", buat: makePakBagas },
 ] as const;

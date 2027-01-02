@@ -27,6 +27,7 @@ import { createDuniaTest } from "../src/studio/engine/assets-dunia-test";
 import { createAntiKembarTest } from "../src/studio/engine/parade-anti-kembar";
 import { createPejabatPerwiraTest } from "../src/studio/engine/karakter-pejabat-perwira-test";
 import { createJasBiruTest } from "../src/studio/engine/karakter-jas-biru-test";
+import { createBertigaTest } from "../src/studio/engine/karakter-bertiga-test";
 import { DEFAULT_FRIEND, DEFAULT_HERO, DEFAULT_VILLAIN } from "../src/studio/catalog/looks";
 import { professionByName } from "../src/studio/catalog/professions";
 import { ideaNumber } from "../src/studio/catalog/stories";
@@ -60,12 +61,12 @@ const grab = () => {
   return out.toDataURL("image/jpeg", 0.9).split(",")[1];
 };
 
-if (MODE === "pejabat" || MODE === "jasbiru") {
-  const test = MODE === "jasbiru" ? createJasBiruTest() : createPejabatPerwiraTest();
+if (MODE === "pejabat" || MODE === "jasbiru" || MODE === "bertiga") {
+  const test = MODE === "bertiga" ? createBertigaTest() : MODE === "jasbiru" ? createJasBiruTest() : createPejabatPerwiraTest();
   const ui = document.createElement("canvas"); ui.width = W; ui.height = H;
   const overlay = ui.getContext("2d")!;
   (window as any).__film = {
-    idea: { number: 0 }, title: MODE === "jasbiru" ? "Pak Arka Jas Biru Dasi Merah (uji karakter)" : "Pak Wira dan Perwira FUAD (uji karakter)", beats: [],
+    idea: { number: 0 }, title: MODE === "bertiga" ? "Bu Kartika Pak Danendra Pak Bagas (uji karakter bertiga)" : MODE === "jasbiru" ? "Pak Arka Jas Biru Dasi Merah (uji karakter)" : "Pak Wira dan Perwira FUAD (uji karakter)", beats: [],
     duration: test.duration,
     frame(t: number): string {
       test.update(t); gl.renderer.render(test.scene, test.camera); test.overlay(overlay, t);
