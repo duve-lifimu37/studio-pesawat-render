@@ -233,7 +233,7 @@ export function createLamaranFuad3() {
   const GEDUNG: Record<string, Place> = { fuad: [-1.95, 0.4, 0.35, "diri"], ratna: [-0.55, 0.4, 0.25, "diri"], arman: [1.65, -0.25, -0.35, "diri"], pakwira: [3.0, -2.1, -0.4, "diri"], ...IBU };
   const PLACE: Record<number, Record<string, Place>> = {
     0: { ...GEDUNG },
-    1: { ...GEDUNG, roy: [0.85, 0.6, -0.3, "diri"], arman: [2.25, -0.35, -0.4, "diri"] },
+    1: { ...GEDUNG, roy: [0.85, 0.6, -0.3, "diri"], arman: [2.05, -0.6, -0.4, "diri"] },
     2: { ratna: [2.7, -1.6, -0.7, "diri"], sopir: [4.1, -2.3, 0.5, "diri"], fuad: [-0.2, -0.1, 0.6, "diri"] },
     3: { ...GEDUNG, roy: [0.85, 0.6, -0.3, "diri"] },
     4: { fuad: [-1.95, 0.4, 0.35, "diri"], dewi: [-0.55, 0.4, 0.25, "diri"], arman: [1.65, -0.25, -0.35, "diri"], pakwira: [3.0, -2.1, -0.4, "diri"], ...IBU },
@@ -296,7 +296,7 @@ export function createLamaranFuad3() {
     }
     if (s === 3 && t < 63.6) { // Ratna naik lagi, proses terlihat
       place.ratna = t < 61.5 ? campur([-0.55, 0.4, 0.25, "jalan"], dudukB, (t - 57.3) / 4.2) : dudukB;
-      place.fuad = t < 62.9 ? [-1.95, 0.4, 0.35, "diri"] : dudukD;
+      place.fuad = t < 62.9 ? [-2.45, 0.35, 0.5, "diri"] : dudukD;
       delete place.arman; delete place.pakwira; delete place.ibukos; delete place.burt; delete place.butini;
     }
     if (diSeruni) {
@@ -374,10 +374,10 @@ export function createLamaranFuad3() {
     if (place.dewi) show(buketDewi, place.dewi[0] + Math.sin(place.dewi[2]) * 0.45, place.dewi[3] === "dudukmobil" ? 1.45 : 1.15, place.dewi[1] + Math.cos(place.dewi[2]) * 0.45);
     if (li >= 6 && li <= 8 && place.roy) show(catatan, place.roy[0] + 0.1, 1.45, place.roy[1] + 0.55, -0.25, -0.2);
     if ((li === 17 || li === 28) && place.roy) show(hp, place.roy[0] + 0.35, 1.5, place.roy[1] + 0.4, -0.35);
-    if (li === 28 && place.ibukos) show(hp, place.ibukos[0] - 0.35, 1.55, place.ibukos[1] + 0.4, -0.35);
+    if (li === 28 && place.ibukos) show(hp, place.ibukos[0] - 0.3, 1.38, place.ibukos[1] + 0.42, -0.35);
 
     // kamera aktif dracin penuh ke pembicara; shot mobil lebar sebentar
-    const spk = line.speaker === "ibuibu" ? "ibukos" : line.speaker;
+    const spk = line.speaker === "ibuibu" ? "ibukos" : li === 17 ? "roy" : line.speaker; // suara Dewi dari HP Roy
     const shotMobil = t < 2.6 || (s === 2 && t < 40.2) || (s === 2 && t >= 49.5) || (t >= 63.3 && t < 64.8) || (diDewi && t >= 74.5) || (s === 4 && t < 78.2);
     const spRaw = shotMobil ? [carX, -1.4] : (place[spk] ?? place.fuad ?? [0, 0]);
     const firstOfScene = li === 0 || FU3_LINES[li - 1].scene !== s;
@@ -439,7 +439,7 @@ export function createLamaranFuad3() {
 
   const sampel = FU3_LINES.map((l, i) => {
     const t = l.start + l.dur / 2; update(t);
-    const spk = l.speaker === "ibuibu" ? "ibukos" : l.speaker;
+    const spk = l.speaker === "ibuibu" ? "ibukos" : i === 17 ? "roy" : l.speaker;
     const sp = aktor[spk].c.root.position;
     const firstOfScene = i === 0 || FU3_LINES[i - 1].scene !== l.scene;
     return { t, shot: `line-${i}`, vh: firstOfScene ? 4.6 : 3.35,
