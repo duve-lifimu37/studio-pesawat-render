@@ -399,7 +399,7 @@ export function createLamaranFuad() {
       // kaki melangkah kecil saat badan bergeser maju/mundur (tidak meluncur)
       const langkah = speaking ? Math.sin(t * 7.5 + x) * 0.1 * (1 - u) : 0;
       if (pose === "jongkok") P0(a, ax2, az2, ry, { lf: [0.2, 0.075, 0.42], rf: [-0.2, 0.075, 0.42], ...extra }, t);
-      else if (pose === "jalan") jalan(a, ax2, az2, ry, t, extra);
+      else if (pose === "jalan") jalan(a, ax2, az2, ry, t, li === 0 && FEMALE.has(nama) ? { ...extra, lf: [0.16, 0.06, Math.sin(t * 5.2) * 0.1], rf: [-0.16, 0.06, -Math.sin(t * 5.2) * 0.1] } : extra);
       else P0(a, ax2, az2, ry, { lf: [0.17, 0.075 + Math.max(0, langkah) * 0.4, langkah], rf: [-0.17, 0.075 + Math.max(0, -langkah) * 0.4, -langkah], ...extra }, t);
     }
     if (li === 0) { // yang belum giliran keluar masih di dalam kamar, tidak terlihat menumpuk/tembus di pintu
@@ -409,19 +409,19 @@ export function createLamaranFuad() {
     const show = (p: THREE.Object3D, x: number, y: number, z: number, rx = 0, rz = 0) => { p.visible = true; p.position.set(x, y, z); p.rotation.set(rx, 0, rz); };
     if (!malam) {
       // tas cewek DIHAPUS: mengganggu sekali (nine 2027-01-02)
-      if (li <= 2) show(sapu, 3.42, 0.78, 0.18, 0.08, 0.42); // gagang di tangan Ibu Kos, samping badan tidak menghadang wajah
+      if (li <= 2) show(sapu, 3.78, 0.78, 0.55, 0.08, 0.42); // gagang di tangan Ibu Kos, samping badan tidak menghadang wajah
       else if (li === 3) { // detail lucu: sapu diangkat di atas kepala Ibu Kos, dilempar berputar, Fuad merunduk menghindar, sapu lewat lalu jatuh memantul + debu kecil
         const uAngkat = clamp((t - line.start - 0.25) / 0.6);
         const uS = clamp((t - line.start - 0.85) / 0.78);
         if (uS <= 0) {
           const e = uAngkat * uAngkat * (3 - 2 * uAngkat);
-          show(sapu, 3.42 - e * 0.35, 0.78 + e * 1.55, 0.18 + e * 0.3, e * 1.7, 0.42 + e * 1.15);
+          show(sapu, 3.78 - e * 0.28, 0.78 + e * 1.72, 0.55 + e * 0.18, e * 1.7, 0.42 + e * 1.15);
         } else {
           const pantul = uS > 0.82 ? Math.sin((uS - 0.82) / 0.18 * Math.PI) * 0.22 : 0;
-          show(sapu, 3.07 + (-2.75 - 3.07) * uS, 2.33 + Math.sin(uS * Math.PI) * 0.72 - uS * 2.05 + pantul, 0.48 + (-0.55 - 0.48) * uS, 1.7 + uS * 10.5, 1.57 + uS * 7.5);
-          if (uS > 0.84) { const ud = clamp((uS - 0.84) / 0.16); debuSapu.visible = true; debuSapu.position.set(-2.75, 0.18 + ud * 0.12, -0.55); debuSapu.scale.setScalar(0.55 + ud * 0.9); }
+          show(sapu, 3.5 + (-3.05 - 3.5) * uS, 2.5 + Math.sin(uS * Math.PI) * 0.62 - uS * 2.22 + pantul, 0.73 - uS * 0.35, 1.7 + uS * 10.5, 1.57 + uS * 7.5);
+          if (uS > 0.84) { const ud = clamp((uS - 0.84) / 0.16); debuSapu.visible = true; debuSapu.position.set(-3.05, 0.18 + ud * 0.12, 0.38); debuSapu.scale.setScalar(0.55 + ud * 0.9); }
         }
-      } else if (li === 4) { show(sapu, -2.75, 0.28, -0.55, 0, 1.35); if (t - line.start < 0.45) { debuSapu.visible = true; debuSapu.position.set(-2.75, 0.3, -0.55); debuSapu.scale.setScalar(1.45); } }
+      } else if (li === 4) { show(sapu, -3.05, 0.28, 0.38, 0, 1.35); if (t - line.start < 0.45) { debuSapu.visible = true; debuSapu.position.set(-3.05, 0.3, 0.38); debuSapu.scale.setScalar(1.45); } }
       if (li >= 15 && li <= 36) show(koper, 2.35, 0.02, 1.15); // di lantai samping, tidak menghadang
       if (li >= 5) show(hp, 4.95, 1.35, -0.25, -0.35); // HP Bu RT di tangannya, samping wajah // Bu RT memotret grup WA
       if (li >= 40) show(amplop, -2.05, 1.02, 0.12); // amplop rendah di pinggang Fuad, wajah bebas
