@@ -221,11 +221,11 @@ export function createLamaranFuad() {
   const PLACE: Record<number, Record<string, Place>> = {
     0: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, kirana: [7.3, 0.4, -0.75, "diri"], roy: [-6.2, 0.2, 0.62, "diri"] },
     1: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, kirana: [1.55, 0.55, -0.35, "diri"], roy: [-6.2, 0.2, 0.62, "diri"] },
-    2: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, wira: [-5.6, -0.5, 0.58, "diri"], kirana: [1.55, 0.55, -0.35, "diri"], roy: [-7.2, 0.6, 0.68, "diri"] },
+    2: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, wira: [-6.1, -0.3, 0.58, "diri"], kirana: [1.55, 0.55, -0.35, "diri"], roy: [-7.2, 0.6, 0.68, "diri"] },
     3: { roy: [-4.6, 0.7, 0.55, "diri"], fuad: [-2.4, -0.3, 0.4, "diri"], dina: [-0.7, -1.5, 0.25, "jongkok"], maya: [-2.2, -2.0, 0.35, "jongkok"], putri: [0.55, -2.05, 0.1, "jongkok"], rina: [-3.4, -1.7, 0.45, "jongkok"], zahra: [1.5, -1.55, -0.05, "jongkok"], calo: [3.4, -2.4, -0.9, "jalan"] },
-    4: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, wira: [-5.6, -0.5, 0.58, "diri"], kirana: [1.55, 0.55, -0.35, "diri"], roy: [-7.2, 0.6, 0.68, "diri"] },
-    5: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, wira: [-5.6, -0.5, 0.58, "diri"], kirana: [1.55, 0.55, -0.35, "diri"], roy: [-4.3, 0.75, 0.5, "diri"] },
-    6: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, wira: [-5.6, -0.5, 0.58, "diri"], kirana: [0.75, -0.35, -0.2, "diri"], roy: [-4.3, 0.75, 0.5, "diri"] },
+    4: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, wira: [-6.1, -0.3, 0.58, "diri"], kirana: [1.55, 0.55, -0.35, "diri"], roy: [-7.2, 0.6, 0.68, "diri"] },
+    5: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, wira: [-6.1, -0.3, 0.58, "diri"], kirana: [1.55, 0.55, -0.35, "diri"], roy: [-4.3, 0.75, 0.5, "diri"] },
+    6: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, wira: [-6.1, -0.3, 0.58, "diri"], kirana: [0.75, -0.35, -0.2, "diri"], roy: [-4.3, 0.75, 0.5, "diri"] },
     7: { fuad: [-1.45, -0.55, 0.32, "diri"], ...IBU, kirana: [1.55, 0.55, -0.35, "diri"], roy: [-4.3, 0.75, 0.5, "diri"], dina: [-3.6, -0.9, 0.5, "diri"], maya: [-5.0, -1.4, 0.55, "diri"] },
   };
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
