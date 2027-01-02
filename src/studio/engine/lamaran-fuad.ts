@@ -402,6 +402,10 @@ export function createLamaranFuad() {
       else if (pose === "jalan") jalan(a, ax2, az2, ry, t, extra);
       else P0(a, ax2, az2, ry, { lf: [0.17, 0.075 + Math.max(0, langkah) * 0.4, langkah], rf: [-0.17, 0.075 + Math.max(0, -langkah) * 0.4, -langkah], ...extra }, t);
     }
+    if (li === 0) { // yang belum giliran keluar masih di dalam kamar, tidak terlihat menumpuk/tembus di pintu
+      keluar.forEach((n, i) => { if (t < 0.08 + i * 0.34) aktor[n].c.root.visible = false; });
+      if (t < 1.82) aktor.fuad.c.root.visible = false;
+    }
     const show = (p: THREE.Object3D, x: number, y: number, z: number, rx = 0, rz = 0) => { p.visible = true; p.position.set(x, y, z); p.rotation.set(rx, 0, rz); };
     if (!malam) {
       // tas cewek DIHAPUS: mengganggu sekali (nine 2027-01-02)
