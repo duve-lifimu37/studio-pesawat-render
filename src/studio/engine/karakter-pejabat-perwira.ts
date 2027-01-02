@@ -6,7 +6,7 @@
 //  1. Pak Wira — pria tua berwibawa: peci hitam, kemeja krem
 //     lengan panjang dua saku dada + kancing, celana krem,
 //     kacamata hitam, keriput hangat, badan tegap.
-//  2. Perwira "BRAMA" (nama fiktif di papan nama) — perwira
+//  2. Perwira "FUAD" (nama fiktif di papan nama) — perwira
 //     militer: baret hijau emblem fiktif, seragam hijau lengan
 //     pendek, kacamata hitam, kumis tipis, bintang bahu,
 //     wing + medali fiktif, sabuk gesper emas, lengan kekar.
@@ -27,11 +27,11 @@ export const SPEC_PAK_WIRA: Spec = {
   browVariant: 9, noseVariant: 13, keriput: 2,
   outfit: "kemejaKrem", peci: true, scale: 1.05,
 };
-export const SPEC_PERWIRA_BRAMA: Spec = {
-  skin: "#b97a4c", hair: "#191211", hairStyle: "buzz",
+export const SPEC_PERWIRA_FUAD: Spec = {
+  skin: "#6e4023", hair: "#191211", hairStyle: "buzz",
   hairVariant: 3, smileVariant: 17, mimicVariant: 14,
   browVariant: 19, noseVariant: 6, keriput: 0,
-  outfit: "seragamHijau", mustache: true, scale: 1.08,
+  outfit: "seragamHijau", mustache: true, scale: 1.08, // tinggi kekar diatur di makePerwiraFuad
 };
 
 const hitam = () => mat("#141216", 0.35);
@@ -77,10 +77,18 @@ export function makePakWira(): Character {
   return c;
 }
 
-export function makePerwiraBrama(): Character {
-  const c = new Character(SPEC_PERWIRA_BRAMA);
+export function makePerwiraFuad(): Character {
+  const c = new Character(SPEC_PERWIRA_FUAD);
   const kepala = grupDiY(c, 1.09), torso = grupDiY(c, 0.9);
+  // FUAD tinggi kekar, lebih tinggi dari karakter lain (nine):
+  // skala tegak 1.26 (Pak Wira 1.05) + lebar 1.16 badan kekar.
+  c.root.scale.set(1.16, 1.26, 1.16);
   kacamataHitam(kepala);
+  // Bahu/deltoid kekar seragam hijau menempel torso
+  for (const sx of [-1, 1]) {
+    const bahu = sph(0.145, mat("#2e4a34", 0.62), sx * 0.32, 0.52, 0, torso);
+    bahu.scale.set(1.05, 1.25, 1.05);
+  }
   // Baret hijau miring + emblem emas fiktif (bukan lambang asli)
   const baret = new THREE.Group();
   const topi = sph(0.5, mat("#2e5a3a", 0.8), 0, 0, 0, baret);
@@ -93,7 +101,7 @@ export function makePerwiraBrama(): Character {
   baret.rotation.z = -0.14; baret.rotation.x = -0.06;
   kepala.add(baret);
   // Papan nama fiktif + wing + medali + saku dada
-  const nama = textPlane("BRAMA", 0.24, 0.07, "#f2ead2", "#1c2a20", "bold 72px Arial, sans-serif");
+  const nama = textPlane("FUAD", 0.24, 0.07, "#f2ead2", "#1c2a20", "bold 72px Arial, sans-serif");
   nama.position.set(-0.16, 0.44, 0.285); nama.rotation.x = -0.1; torso.add(nama);
   for (const sx of [-1, 1]) {
     box(0.16, 0.18, 0.025, mat("#2a4430", 0.65), sx * 0.155, 0.26, 0.25, torso).rotation.x = -0.08;
@@ -121,7 +129,7 @@ export function makePerwiraBrama(): Character {
 /** Pose jalan berdua searah gaya gambar (tegap, lengan ayun
  *  berlawanan, kaki melangkah ke depan — GERAKAN.md). */
 export function poseJalanPejabatPerwira(
-  wira: Character, brama: Character, t: number, p: [number, number, number], ry = 0,
+  wira: Character, fuad: Character, t: number, p: [number, number, number], ry = 0,
 ) {
   const jalan = (c: Character, x: number, fase: number, tegap: number): Pose => {
     const s = Math.sin(t * 4.4 + fase), s2 = Math.sin(t * 4.4 + fase + Math.PI);
@@ -136,10 +144,10 @@ export function poseJalanPejabatPerwira(
     };
   };
   wira.pose(jalan(wira, -0.85, 0, 0.12), t);
-  brama.pose(jalan(brama, 0.85, 0.6, -0.18), t);
+  fuad.pose(jalan(fuad, 0.92, 0.6, -0.18), t);
 }
 
 export const KARAKTER_PEJABAT_PERWIRA = [
   { id: "pak-wira", nama: "Pak Wira", peran: "pejabat tua berpeci kemeja krem kacamata hitam (fiktif)", buat: makePakWira },
-  { id: "perwira-brama", nama: "Perwira Brama", peran: "perwira militer hijau baret kacamata hitam (fiktif)", buat: makePerwiraBrama },
+  { id: "perwira-fuad", nama: "Perwira FUAD", peran: "perwira militer hijau baret kacamata hitam, kulit gelap, tinggi kekar paling tinggi (fiktif)", buat: makePerwiraFuad },
 ] as const;
