@@ -15,7 +15,7 @@ import { validasiJarakAmanAdegan, validasiSorotKameraAntiTembus } from "./jarak-
 
 export interface FuLine { start: number; dur: number; speaker: string; scene: number; text: string }
 export const FU_LINES: FuLine[] = [
-  { start: 0.25, dur: 2.522, speaker: "ibukos", scene: 0, text: "FUAD! Lima perempuan keluar dari kamarmu?!" },
+  { start: 0.15, dur: 2.873, speaker: "ibukos", scene: 0, text: "Fuad! Lima perempuan keluar dari kamarmu?!" },
   { start: 2.992, dur: 3.15, speaker: "fuad", scene: 0, text: "Aturan kos: perempuan dilarang menginap di kamar laki-laki." },
   { start: 6.362, dur: 2.763, speaker: "ibukos", scene: 0, text: "Ibu yang jadi korban! Nama kos Ibu rusak!" },
   { start: 9.344, dur: 2.187, speaker: "ibukos", scene: 0, text: "Hari ini juga kamu Ibu usir!" },
@@ -54,9 +54,9 @@ export const FU_LINES: FuLine[] = [
   { start: 81.91, dur: 2.507, speaker: "fuad", scene: 6, text: "Tidak apa-apa. Nolong orang, saya yang dituduh." },
   { start: 84.637, dur: 2.038, speaker: "ibukos", scene: 6, text: "Koper masuk lagi. Bilang dulu!" },
   { start: 86.895, dur: 1.724, speaker: "fuad", scene: 6, text: "Siap, Bu. Besok saya bilang dulu." },
-  { start: 88.839, dur: 0.949, speaker: "ibukos", scene: 6, text: "FUAD!" },
+  { start: 88.839, dur: 0.974, speaker: "ibukos", scene: 6, text: "Fuad!" },
   { start: 90.408, dur: 2.382, speaker: "ibukos", scene: 7, text: "TUH KAN! Amplop dari perempuan!" },
-  { start: 93.01, dur: 1.87, speaker: "fuad", scene: 7, text: "Kok gue lagi? Besok kujelaskan." }
+  { start: 92.95, dur: 1.551, speaker: "fuad", scene: 7, text: "Besok gue jelaskan." }
 ];
 export const FU_BEATS = FU_LINES.map((l) => ({ caption: "", speaker: l.speaker, line: l.text, action: "fuad-ep1" }));
 export const FU_DUR = 95.0;
