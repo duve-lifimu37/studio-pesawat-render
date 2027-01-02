@@ -236,8 +236,7 @@ export function createLamaranFuad2() {
       if (pose === "pingsan" || pose === "jatuh") {
         const uJ = pose === "jatuh" ? clamp((t - 53.9) / 1.3) : 1;
         a.c.root.visible = true;
-        a.c.root.position.set(gx, 0.68 * uJ, gz); a.c.root.rotation.set(0, ry, 1.28 * uJ);
-        a.c.pose({ p: [0, 0, 0], ry: 0, hipY: 0.9, mouth: "flat", ekspresi: "tidur", head: [0.3, 0, 0], l: [0.34, 0.1, 0.3], r: [-0.34, 0.1, 0.3] }, t);
+        a.c.pose({ p: [gx, 0.68 * uJ, gz], ry, rz: 1.28 * uJ, hipY: 0.9, mouth: "flat", ekspresi: "tidur", head: [0.3, 0, 0], l: [0.34, 0.1, 0.3], r: [-0.34, 0.1, 0.3] }, t);
         continue;
       }
       if (pose === "duduk" || pose === "sofa") {
