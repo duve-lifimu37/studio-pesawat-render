@@ -148,8 +148,8 @@ export function poseJalanPejabatPerwira(
 }
 
 export const SPEC_PAK_ARKA: Spec = {
-  skin: "#b97a52", hair: "#171312", hairStyle: "short",
-  hairVariant: 5, smileVariant: 8, mimicVariant: 11,
+  skin: "#b97a52", hair: "#171312", hairStyle: "crew",
+  hairVariant: 0, smileVariant: 8, mimicVariant: 11,
   browVariant: 14, noseVariant: 9, keriput: 2,
   outfit: "jacket", scale: 1.02,
 };
@@ -176,7 +176,6 @@ export function makePakArka(): Character {
   // Dasi merah: simpul + badan dasi runcing
   box(0.09, 0.1, 0.04, mat("#d92323", 0.45), 0, 0.62, 0.285, torso);
   box(0.085, 0.5, 0.035, mat("#d92323", 0.45), 0, 0.34, 0.29, torso);
-  const ujung = cyl(0.001, 0.055, 0.14, mat("#c41e1e", 0.45), 0, 0.04, 0.29, torso, 4); ujung.rotation.y = Math.PI / 4; ujung.scale.z = 0.35;
   // Pin dada kecil fiktif merah-putih + medali bulat
   box(0.045, 0.11, 0.02, mat("#ffffff", 0.5), 0.2, 0.5, 0.27, torso);
   box(0.045, 0.055, 0.022, mat("#d92323", 0.5), 0.2, 0.53, 0.272, torso);
