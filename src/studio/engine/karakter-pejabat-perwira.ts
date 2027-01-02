@@ -22,7 +22,7 @@ import { box, cyl, mat, sph, textPlane } from "../original/util";
 import { Character, type Pose, type Spec } from "./lamaran-character";
 
 export const SPEC_PAK_WIRA: Spec = {
-  skin: "#c98a5e", hair: "#4a4245", hairStyle: "none",
+  skin: "#c98a5e", hair: "#4a4245", hairStyle: "short",
   hairVariant: 7, smileVariant: 11, mimicVariant: 5,
   browVariant: 9, noseVariant: 13, keriput: 2,
   outfit: "kemejaKrem", peci: true, scale: 1.05,
