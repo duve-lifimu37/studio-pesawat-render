@@ -1,8 +1,8 @@
-// Klip uji singkat Pak Wira + Perwira Brama dari file skill.
+// Klip uji singkat Pak Wira + Perwira FUAD dari file skill.
 // Jalan berdua tegap ke arah kamera, latar terang, wajah utuh.
 import * as THREE from "three";
 import { box, mat, mesh, sky } from "../original/util";
-import { makePakWira, makePerwiraBrama, poseJalanPejabatPerwira } from "./karakter-pejabat-perwira";
+import { makePakWira, makePerwiraFuad, poseJalanPejabatPerwira } from "./karakter-pejabat-perwira";
 import { bubbleTree } from "./motor-rumah";
 
 export interface PejabatTest {
@@ -40,14 +40,14 @@ export function createPejabatPerwiraTest(): PejabatTest {
   }
 
   const wira = makePakWira(); scene.add(wira.root);
-  const brama = makePerwiraBrama(); scene.add(brama.root);
+  const fuad = makePerwiraFuad(); scene.add(fuad.root);
 
   return {
     scene, camera, duration: 10,
     update(t: number) {
       const u = Math.min(1, t / 10);
       const z = -2.6 + u * 3.1; // jalan mendekat, tetap utuh dalam frame
-      poseJalanPejabatPerwira(wira, brama, t, [0, 0, z], 0);
+      poseJalanPejabatPerwira(wira, fuad, t, [0, 0, z], 0);
       const push = t < 6 ? t / 6 : 1;
       camera.position.set(Math.sin(t * 0.45) * 0.3, 1.95 - push * 0.1, 7.9 - push * 1.3);
       camera.lookAt(0, 1.18, z * 0.55);
