@@ -351,6 +351,9 @@ export function createLamaranFuad() {
         gr = [-0.15, 0.54 + bob * 0.04, 0.42]; gl = [0.42, 0.08, 0.3];
         gx += bob * 0.04;  extra.alis = "curiga";
       }
+      if (nama === "fuad" && li === 3) { const uH = clamp((t - line.start - 0.75) / 0.55); const hindar = Math.sin(uH * Math.PI);
+        gx -= hindar * 0.55; ghip = 0.9 - hindar * 0.34; glean = 0.32 * hindar; ghead = [0.42 * hindar, 0.5 * hindar, 0.3 * hindar];
+        gl = [0.5, 0.72, 0.3]; gr = [-0.5, 0.72, 0.3]; extra.ekspresi = "kaget"; }
       if (nama === "fuad" && li === 20) { glean = 0.34; ghead = [0.3, 0, 0]; gl = [0.34, 0.3, 0.44]; gr = [-0.34, 0.3, 0.44]; }
       if (nama === "kirana" && li === 35) Object.assign(extra, { ekspresi: "maluMerona", head: undefined });
       if (nama === "dina" && malam) Object.assign(extra, { emosi: "sedihDalam", tear: li === 19 });
@@ -377,7 +380,11 @@ export function createLamaranFuad() {
     const show = (p: THREE.Object3D, x: number, y: number, z: number, rx = 0, rz = 0) => { p.visible = true; p.position.set(x, y, z); p.rotation.set(rx, 0, rz); };
     if (!malam) {
       // tas cewek DIHAPUS: mengganggu sekali (nine 2027-01-02)
-      show(sapu, 3.85, li === 0 ? 0.3 : 0.72, 0.65, 0, li === 0 ? 1.3 : 0.55); // samping, tidak menghadang pembicara // sapu jatuh hook
+      if (li <= 2) show(sapu, 3.85, 0.72, 0.65, 0, 0.55); // di tangan Ibu Kos, samping tidak menghadang
+      else if (li === 3) { // Ibu Kos MELEMPAR sapu ke Fuad, sapu berputar melayang lewat
+        const uS = clamp((t - line.start - 0.55) / 0.75);
+        show(sapu, 3.4 + (-2.6 - 3.4) * uS, 1.55 + Math.sin(uS * Math.PI) * 0.75 - uS * 1.25, 0.3 + (-0.5 - 0.3) * uS, uS * 9, 0.6 + uS * 7);
+      } else if (li === 4) show(sapu, -2.75, 0.28, -0.55, 0, 1.35); // sapu jatuh di teras sesudah Fuad menghindar // sapu jatuh hook
       if (li >= 15 && li <= 36) show(koper, 2.35, 0.02, 1.15); // di lantai samping, tidak menghadang
       if (li >= 5) show(hp, 4.95, 1.35, -0.25, -0.35); // HP Bu RT di tangannya, samping wajah // Bu RT memotret grup WA
       if (li >= 40) show(amplop, -2.05, 1.02, 0.12); // amplop rendah di pinggang Fuad, wajah bebas
