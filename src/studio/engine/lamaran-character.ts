@@ -512,7 +512,7 @@ export class Character {
         h.add(mesh(new THREE.TorusGeometry(0.11, tebal, 6, 24, Math.PI), garis,
           [0, -0.21, surf(0, -0.21, 0.008)], [1, 0.8, 1], [0.42, 0, Math.PI]));
     }
-    if (s.mustache)
+    if (s.mustache && !s.female) // cewek dilarang berkumis (nine 2027-01-02)
       for (const sx of [-1, 1])
         h.add(ball(0.055, std("#2a1c18", 0.8), [sx * 0.052, -0.18, surf(0.05, -0.18, 0.008)], [1.4, 0.45, 0.6], [0, 0, -sx * 0.3]));
     if (s.glasses) {
@@ -759,7 +759,7 @@ export class Character {
     }
     for (const l of this.legs) {
       l.thigh.material = o.bottom;
-      l.shin.material = bare ? this.skinMat : o.shin;
+      l.shin.material = bare && this.spec.female ? this.skinMat : o.shin; // cowok celana panjang semua
       (l.k.children[0] as THREE.Mesh).material = bare ? this.skinMat : o.shin;
       (l.shoe.children[0] as THREE.Mesh).material = bare ? this.skinMat : o.shoe;
       l.shoe.children[1].visible = !bare;
@@ -770,7 +770,7 @@ export class Character {
       l.shoe.visible = true;
     }
     if (this.skirt) {
-      this.skirt.visible = !!o.skirt;
+      this.skirt.visible = !!o.skirt && !!this.spec.female; // cowok celana, bukan rok (nine)
       if (o.skirt) {
         o.skirt.side = THREE.DoubleSide; // hem rok tidak tembus pandang dari bawah/samping
         this.skirt.material = o.skirt;

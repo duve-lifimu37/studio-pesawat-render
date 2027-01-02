@@ -167,15 +167,18 @@ export function createLamaranFuad() {
     { nama: "butini", id: 103, motif: 48, outfit: "kebayaM" },
     { nama: "kirana", id: 47, motif: 13, outfit: "kebayaC" },
     { nama: "roy", id: 21, motif: 38, outfit: "navy" },
-    { nama: "dina", id: 85, motif: 52, outfit: "mustard" },
-    { nama: "maya", id: 116, motif: 44, outfit: "kebayaC" },
+    { nama: "dina", id: 38, motif: 52, outfit: "mustard" },
+    { nama: "maya", id: 52, motif: 44, outfit: "kebayaC" },
     { nama: "putri", id: 175, motif: 27, outfit: "kebayaC" },
-    { nama: "rina", id: 196, motif: 57, outfit: "kebayaM" },
-    { nama: "zahra", id: 153, motif: 14, outfit: "mustard" },
+    { nama: "rina", id: 108, motif: 57, outfit: "kebayaM" },
+    { nama: "zahra", id: 141, motif: 14, outfit: "mustard" },
     { nama: "calo", id: 91, motif: 18, outfit: "brown" },
   ]);
   const hairFix: Record<string, string> = { ibukos: "hijab", burt: "hijabSegi", butini: "sanggul", kirana: "long", roy: "fringe", dina: "waves", maya: "bob", putri: "ponytail", rina: "bun", zahra: "hijabPashmina", calo: "buzz" };
   castAnti.forEach((ca) => { (ca.spec as any).hairStyle = hairFix[ca.nama]; });
+  // Cewek dilarang berkumis/berpeci; cowok celana bukan rok (nine 2027-01-02)
+  const CEWEK = new Set(["ibukos","burt","butini","kirana","dina","maya","putri","rina","zahra"]);
+  castAnti.forEach((ca) => { if (CEWEK.has(ca.nama)) { ca.spec.female = true; ca.spec.mustache = false; ca.spec.peci = false; } });
   castAnti[3].spec.hair = "#3a2418"; castAnti[5].spec.hair = "#6a3a22";
   validasiCastAntiKembar(castAnti);
   interface Aktor { c: Character; motif: number; nama: string }
@@ -263,19 +266,93 @@ export function createLamaranFuad() {
     for (const [nama, [x, z, ry, pose]] of Object.entries(place)) {
       const a = aktor[nama];
       const speaking = line.speaker === nama || (line.speaker === "ibuibu" && (nama === "ibukos" || nama === "burt" || nama === "butini"));
-      const extra: Partial<Pose> = { talk: speaking ? 1 : 0, mouth: speaking ? "open" : "smile", head: [0.04, Math.sin(t * 1.1 + x) * 0.12, 0] };
-      if (pose === "bisik") {
-        // bisik-bisik: kepala condong ke tetangga, tangan kanan di mulut, bob kecil bergantian
-        const bob = Math.sin(t * 3.2 + x * 2.1) * 0.05;
-        Object.assign(extra, { lean: 0.16 + bob, head: [0.22, -0.42 + bob, 0.1], r: [-0.16, 0.52, 0.4], l: [0.42, 0.05, 0.3], ekspresi: speaking ? "galak" : "curiga" });
-        if (nama === "ibukos" && speaking) Object.assign(extra, { lean: 0.1, head: [0.05, -0.2, 0], r: [-0.62, 0.42, 0.42], ekspresi: "galak" });
+      // ===== AKTING SINETRON/DRACIN (nine: jangan kaku) =====
+      // Pembicara: gestur tangan per kata, angguk/geleng, condong,
+      // melangkah maju/mundur. Pendengar: menoleh ke pembicara,
+      // kaget mundur, tangan ke mulut/dada, bisik-bisik, menahan tawa.
+      const u = clamp((t - line.start) / Math.max(0.3, line.dur));
+      const masuk = clamp((t - line.start) / 0.35);           // antisipasi awal baris
+      const ease = masuk * masuk * (3 - 2 * masuk);
+      const denyut = Math.sin(t * 7.5 + x * 1.7);              // denyut gestur bicara
+      const denyut2 = Math.sin(t * 7.5 + x * 1.7 + Math.PI);
+      const napas = Math.sin(t * 1.9 + x * 2.3 + z);
+      const goyang = Math.sin(t * 0.9 + x * 1.3) * 0.05;       // pindah berat badan
+      const spkNama = line.speaker === "ibuibu" ? "ibukos" : line.speaker;
+      const spPos = place[spkNama] ?? [x, z, ry, pose];
+      const kePembicara = Math.atan2(spPos[0] - x, spPos[1] - z) - ry;
+      const yawDengar = Math.max(-0.65, Math.min(0.65, kePembicara));
+      const teriak = [0, 2, 3, 7, 12, 13, 15, 27, 28, 39, 40].includes(li);
+      const kagetBaris = [0, 3, 7, 12, 15, 27, 28, 40].includes(li);
+      let gx = x + goyang, gz = z, gry = ry, glean = 0.03 + napas * 0.02;
+      let ghead: [number, number, number] = [0.03 + napas * 0.03, yawDengar * 0.75 + Math.sin(t * 0.8 + x) * 0.06, Math.sin(t * 1.1 + z) * 0.05];
+      let gl: [number, number, number] = [0.44, -0.02 + napas * 0.04, 0.1];
+      let gr: [number, number, number] = [-0.44, -0.02 - napas * 0.04, 0.1];
+      let ghip = 0.9 + Math.abs(Math.sin(t * 1.9 + x)) * 0.012;
+      const extra: Partial<Pose> = { talk: speaking ? 1 : 0, mouth: speaking ? "open" : "smile" };
+      if (speaking) {
+        // melangkah maju ke lawan bicara/kamera, condong, tangan bicara
+        const maju = (teriak ? 0.34 : 0.24) * ease;
+        gx += Math.sin(ry) * maju; gz += Math.cos(ry) * maju;
+        glean = (teriak ? 0.2 : 0.13) + denyut * 0.045;
+        ghead = [0.06 + Math.sin(t * 7.5 + x) * 0.07, Math.sin(t * 2.2 + x) * 0.16, Math.sin(t * 3.1 + z) * 0.07];
+        const angkat = teriak ? 0.62 : 0.42;
+        gl = [0.4, angkat * (0.55 + 0.45 * Math.max(0, denyut)), 0.42];
+        gr = [-0.4, angkat * (0.55 + 0.45 * Math.max(0, denyut2)), 0.42];
+        ghip = 0.9 + Math.abs(Math.sin(t * 7.5 + x)) * 0.02;
+        if (nama === "ibukos" || nama === "wira") { // menunjuk menuduh
+          gr = [-0.18, 0.66 + denyut * 0.08, 0.62]; gl = [0.46, 0.05, 0.18];
+          extra.ekspresi = "galak"; extra.alis = "marah"; extra.hidung = "kembang";
+        }
+        if (nama === "fuad") { // tangan terbuka menjelaskan, lalu ke dada "gue korbannya"
+          if (u > 0.55) { gl = [0.16, 0.42, 0.4]; gr = [-0.16, 0.42, 0.4]; }
+          extra.ekspresi = li === 4 || li === 41 ? "kaget" : "tekad";
+        }
+        if (line.speaker === "ibuibu") { // PLAYBOY/NAH serentak: dua tangan naik, lompat kecil
+          gl = [0.48, 0.78, 0.3]; gr = [-0.48, 0.78, 0.3];
+          ghip = 0.9 + Math.abs(Math.sin(t * 10 + x)) * 0.07; glean = 0.12;
+          extra.ekspresi = "kaget";
+        }
+        if (malam && (nama === "dina" || nama === "maya")) { // gemetar takut
+          gx += Math.sin(t * 26 + x * 9) * 0.012; glean = 0.22; ghead = [0.3, yawDengar * 0.4, 0.06];
+          gl = [0.2, 0.34, 0.38]; gr = [-0.2, 0.34, 0.38];
+        }
+      } else {
+        // reaksi pendengar: kaget mundur di awal baris teriakan
+        if (kagetBaris) { const mundur = Math.sin(Math.min(1, masuk) * Math.PI) * 0.22;
+          gx -= Math.sin(ry) * mundur; gz -= Math.cos(ry) * mundur; glean = -0.1 * Math.sin(Math.min(1, masuk) * Math.PI);
+          ghead = [-0.12, yawDengar * 0.8, 0]; extra.ekspresi = "kaget"; }
+        if (nama === "kirana") { gl = [0.18, 0.48, 0.4]; gr = [-0.42, 0.02, 0.14]; } // tangan ke dada cemas
+        if (nama === "roy" && [2, 3, 7, 12, 15, 16, 27, 28, 33].includes(li)) {
+          // menahan tawa: bahu berguncang, kepala menunduk, tangan menutup mulut
+          ghip = 0.9 + Math.abs(Math.sin(t * 11)) * 0.035; ghead = [0.34, yawDengar * 0.5, Math.sin(t * 11) * 0.05];
+          gr = [-0.14, 0.52, 0.42]; extra.ekspresi = "tertawa";
+        }
+        if (malam && ["dina","maya","putri","rina","zahra"].includes(nama)) {
+          gx += Math.sin(t * 24 + x * 7) * 0.01; glean = 0.2; ghead = [0.32, yawDengar * 0.4, 0.05];
+          gl = [0.2, 0.32, 0.36]; gr = [-0.2, 0.32, 0.36];
+        }
+        if (!malam && ["dina","maya","putri","rina","zahra"].includes(nama) && li >= 29) {
+          // membela Fuad: angguk tegas ke ibu-ibu
+          ghead = [0.08 + Math.sin(t * 5 + x) * 0.09, yawDengar * 0.7, 0]; glean = 0.1;
+        }
       }
-      if (nama === "fuad" && (li === 4 || li === 25 || li === 41)) extra.ekspresi = "kaget";
-      if (nama === "fuad" && li === 20) Object.assign(extra, { lean: 0.3, head: [0.28, 0, 0] });
-      if (nama === "kirana" && li === 35) Object.assign(extra, { ekspresi: "maluMerona", head: [0.3, 0, 0] });
-      if (nama === "dina" && malam) Object.assign(extra, { emosi: "sedihDalam", tear: li === 19, head: [0.3, 0, 0] });
-      if (nama === "dina" && !malam) Object.assign(extra, { l: [0.52, 0.28, 0.35] }); // pegang lengan Fuad, kaki terkilir
+      if (pose === "bisik" && !speaking) {
+        // ibu-ibu kumpul bisik-bisik hal jahat: condong saling dekat,
+        // tangan di mulut, kepala bergantian menoleh ke Fuad lalu tetangga
+        const bob = Math.sin(t * 3.4 + x * 2.1);
+        glean = 0.18 + bob * 0.05;
+        ghead = [0.24, -0.45 + bob * 0.28, 0.12];
+        gr = [-0.15, 0.54 + bob * 0.04, 0.42]; gl = [0.42, 0.08, 0.3];
+        gx += bob * 0.04;  extra.alis = "curiga";
+      }
+      if (nama === "fuad" && li === 20) { glean = 0.34; ghead = [0.3, 0, 0]; gl = [0.34, 0.3, 0.44]; gr = [-0.34, 0.3, 0.44]; }
+      if (nama === "kirana" && li === 35) Object.assign(extra, { ekspresi: "maluMerona", head: undefined });
+      if (nama === "dina" && malam) Object.assign(extra, { emosi: "sedihDalam", tear: li === 19 });
+      if (nama === "dina" && !malam) gl = [0.54, 0.3 + napas * 0.03, 0.36]; // pegang lengan Fuad
       if (nama === "roy" && (li === 16 || li === 33)) extra.ekspresi = "tertawa";
+      Object.assign(extra, { head: ghead, l: gl, r: gr, lean: glean, hipY: pose === "jongkok" ? 0.56 : ghip });
+      // posisi akting dipakai pose di bawah
+      place[nama] = [gx, gz, gry, pose];
       if (fuadTidur && nama === "fuad") {
         // tidur miring di bangku pos jaga, jaket selimut (badan rebah)
         a.c.root.visible = true;
@@ -284,13 +361,16 @@ export function createLamaranFuad() {
         continue;
       }
       if (nama === "fuad") { a.c.root.rotation.set(0, 0, 0); }
-      if (pose === "jongkok") P0(a, x, z, ry, { hipY: 0.56, lf: [0.2, 0.075, 0.42], rf: [-0.2, 0.075, 0.42], lean: 0.24, ...extra }, t);
-      else if (pose === "jalan") jalan(a, x, z, ry, t, extra);
-      else P0(a, x, z, ry, extra, t);
+      const [ax2, az2] = place[nama];
+      // kaki melangkah kecil saat badan bergeser maju/mundur (tidak meluncur)
+      const langkah = speaking ? Math.sin(t * 7.5 + x) * 0.1 * (1 - u) : 0;
+      if (pose === "jongkok") P0(a, ax2, az2, ry, { lf: [0.2, 0.075, 0.42], rf: [-0.2, 0.075, 0.42], ...extra }, t);
+      else if (pose === "jalan") jalan(a, ax2, az2, ry, t, extra);
+      else P0(a, ax2, az2, ry, { lf: [0.17, 0.075 + Math.max(0, langkah) * 0.4, langkah], rf: [-0.17, 0.075 + Math.max(0, -langkah) * 0.4, -langkah], ...extra }, t);
     }
     const show = (p: THREE.Object3D, x: number, y: number, z: number, rx = 0, rz = 0) => { p.visible = true; p.position.set(x, y, z); p.rotation.set(rx, 0, rz); };
     if (!malam) {
-      show(tasCewek, -1.95, 1.28, -0.05); // tas cewek di tangan Fuad
+      // tas cewek DIHAPUS: mengganggu sekali (nine 2027-01-02)
       show(sapu, li === 0 ? 2.45 : 2.6, li === 0 ? 0.35 : 0.75, -0.15, 0, li === 0 ? 1.25 : 0.5); // sapu jatuh hook
       if (li >= 15 && li <= 36) show(koper, 1.9, 0.02, 0.55);
       if (li >= 5) show(hp, 4.35, 1.32, -0.35, -0.35); // Bu RT memotret grup WA
@@ -305,8 +385,9 @@ export function createLamaranFuad() {
     const firstOfScene = li === 0 || FU_LINES[li - 1].scene !== s;
     const sp = fuadTidur && spk === "fuad" ? [7.6, -0.6] : (place[spk] ?? place.fuad);
     const wide = firstOfScene || li === 41;
-    const vh = wide ? 4.6 : 3.35;
-    const yaw = sp[0] < -3 ? 0.3 : sp[0] > 3 ? -0.3 : sp[0] < 0 ? 0.2 : -0.2;
+    const uKam = clamp((t - line.start) / Math.max(0.3, line.dur));
+    const vh = wide ? 4.9 - uKam * 0.55 : 3.65 - uKam * 0.6; // push-in dracin ke wajah pembicara
+    const yaw = (sp[0] < -3 ? 0.3 : sp[0] > 3 ? -0.3 : sp[0] < 0 ? 0.2 : -0.2) + (uKam - 0.5) * 0.22; // arc pelan
     const lookT = new THREE.Vector3(sp[0], (fuadTidur ? 1.15 : 2.05) - 0.16 * vh, sp[1]);
     const jarak = vh / (2 * Math.tan((23 / 2) * Math.PI / 180));
     const posT = new THREE.Vector3(lookT.x + Math.sin(yaw) * jarak, lookT.y + 0.12, lookT.z + Math.cos(yaw) * jarak);
@@ -317,7 +398,7 @@ export function createLamaranFuad() {
         const ax = a.c.root.position.x, az = a.c.root.position.z;
         const u = ((ax - posT.x) * dx + (az - posT.z) * dz) / (len * len);
         const tegak = Math.abs((ax - posT.x) * dz - (az - posT.z) * dx) / len;
-        if ((u > 0.03 && u < 1.55 && tegak < 2.2) || Math.hypot(ax - posT.x, az - posT.z) < 1.2) a.c.root.visible = false;
+        if ((u > 0.03 && u < 0.92 && tegak < 1.08) || Math.hypot(ax - posT.x, az - posT.z) < 1.2) a.c.root.visible = false;
       }
     }
     if (camShot !== li || t - camLastT > 0.5 || t < camLastT) {
@@ -382,7 +463,7 @@ export function createLamaranFuad() {
     const sp = aktor[spk].c.root.position;
     const firstOfScene = i === 0 || FU_LINES[i - 1].scene !== l.scene;
     return {
-      t, shot: `line-${i}`, vh: firstOfScene || i === 41 ? 4.6 : 3.35,
+      t, shot: `line-${i}`, vh: firstOfScene || i === 41 ? 4.6 : 3.35, // tengah push-in
       kamera: [camera.position.x, camera.position.y, camera.position.z] as [number, number, number],
       target: [sp.x, 1.6, sp.z] as [number, number, number],
       subjek: [spk],
