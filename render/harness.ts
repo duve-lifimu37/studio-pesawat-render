@@ -18,6 +18,7 @@ import { createLamaranAnakKaya, AK_BEATS } from "../src/studio/engine/lamaran-an
 import { createLamaranDikira, DK_BEATS } from "../src/studio/engine/lamaran-dikira-anak-kaya";
 import { createLamaranFuad, FU_BEATS, fuadFotoSiap } from "../src/studio/engine/lamaran-fuad";
 import { createLamaranFuad2, FU2_BEATS } from "../src/studio/engine/lamaran-fuad2";
+import { createLamaranFuad3, FU3_BEATS } from "../src/studio/engine/lamaran-fuad3";
 // Pustaka efek lamaran: sumber utama di skill adegan_lamaran/assets/efek-pustaka.ts.
 import { createEfekParadeTest } from "../src/studio/engine/efek-parade-test";
 // Pustaka aset bangunan+50 profesi: sumber utama di skill adegan_lamaran/assets/, disalin ke engine untuk render.
@@ -492,6 +493,15 @@ if (MODE === "pejabat" || MODE === "jasbiru" || MODE === "bertiga") {
   const ui = document.createElement("canvas"); ui.width = W; ui.height = H;
   const overlay = ui.getContext("2d")!;
   (window as any).__film = { idea: { number: 0 }, title: "FUAD Ep.2 Itu Pacarku — Komedi Kafe", beats: FU2_BEATS, duration: film.duration,
+    frame(t: number): string { film.update(t); gl.renderer.render(film.scene, film.camera); film.overlay(overlay, t);
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.drawImage(gl.canvas, 0, 0, W, H); ctx.drawImage(ui, 0, 0, W, H);
+      return out.toDataURL("image/jpeg", 0.87).split(",")[1]; },
+    async makeScore() { return { rate: 48000, length: 0, channels: 2, duration: 0 }; }, scoreChunk(): string { return ""; } };
+} else if (MODE === "lamaran-fuad3") {
+  const film = createLamaranFuad3();
+  const ui = document.createElement("canvas"); ui.width = W; ui.height = H;
+  const overlay = ui.getContext("2d")!;
+  (window as any).__film = { idea: { number: 0 }, title: "FUAD Ep.3 Sopir Pengantin Salah Jemput", beats: FU3_BEATS, duration: film.duration,
     frame(t: number): string { film.update(t); gl.renderer.render(film.scene, film.camera); film.overlay(overlay, t);
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.drawImage(gl.canvas, 0, 0, W, H); ctx.drawImage(ui, 0, 0, W, H);
       return out.toDataURL("image/jpeg", 0.87).split(",")[1]; },
