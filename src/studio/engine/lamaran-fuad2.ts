@@ -111,7 +111,7 @@ export function createLamaranFuad2() {
 
   // ---------- CAST anti-kembar ----------
   const castAnti = pilihCastAntiKembar([
-    { nama: "nadia", id: 47, motif: 13, outfit: "kebayaC" },
+    { nama: "nadia", id: 47, motif: 13, outfit: "navy" },
     { nama: "dimas", id: 21, motif: 35, outfit: "navy" },
     { nama: "ibukos", id: 138, motif: 64, outfit: "mustard" },
     { nama: "burt", id: 168, motif: 41, outfit: "kebayaM" },
@@ -213,7 +213,7 @@ export function createLamaranFuad2() {
           gl = [0.62, 0.55 + denyut * 0.12, 0.35]; gr = [-0.62, 0.55 + denyut2 * 0.12, 0.35];
           extra.ekspresi = "sombong";
         }
-        if (nama === "dimas" && (li === 0 || li === 2)) { gl = [0.3, 0.42, 0.5]; gr = [-0.3, 0.42, 0.5]; extra.ekspresi = "jatuhCinta"; }
+        if (nama === "dimas" && (li === 0 || li === 2)) { gl = [0.3, 0.42, 0.5]; gr = [-0.3, 0.42, 0.5]; extra.ekspresi = "tekad"; }
         if (nama === "nadia" && (li === 3 || li === 8)) { ghead = [0.08, Math.sin(t * 6) * 0.28, 0]; } // geleng menolak
         if (nama === "nadia" && li === 17) { gl = [0.58, 0.34, 0.36]; extra.ekspresi = "tekad"; } // pegang lengan Fuad
         if (nama === "nadia" && li === 29) extra.ekspresi = "maluMerona";
@@ -248,7 +248,7 @@ export function createLamaranFuad2() {
       else P0(a, gx, gz, ry, { hipY: ghip, lf: [0.17, 0.075, 0], rf: [-0.17, 0.075, 0], ...extra }, t);
     }
     const show = (p: THREE.Object3D, x: number, y: number, z: number, rx = 0, rz = 0) => { p.visible = true; p.position.set(x, y, z); p.rotation.set(rx, 0, rz); };
-    if (li <= 2) show(buket, -1.55, 1.05, 0.05); // di tangan Dimas berlutut, samping wajah
+    if (li <= 2) show(buket, -2.5, 0.8, 0.05); // di tangan Dimas berlutut, samping wajah
     else if (li <= 20) show(buket, -0.85, 0.95, -1.05); // di meja
     if (li === 7) { show(dompet, -1.35, 1.0, 0.15, -0.4); show(kunciMobil, -2.45, 1.05, 0.1); }
     if (li >= 31) show(hp, 3.15, 1.35, -0.2, -0.35); // Ibu Kos memotret
@@ -257,12 +257,13 @@ export function createLamaranFuad2() {
     const spk = line.speaker === "ibuibu" ? "ibukos" : line.speaker;
     const firstOfScene = li === 0 || FU2_LINES[li - 1].scene !== s;
     const masukFuad = t >= 38.9 && t < 40.8, pingsanShot = t >= 53.9 && t < 58.4, lariShot = t >= 78.1 && t < 80.94;
-    const sp = masukFuad ? (place.fuad ?? [1.3, -0.75]) : (pingsanShot || lariShot) ? (place.dimas ?? [-2.95, -1.5]) : (place[spk] ?? place.nadia);
+    const spRaw = masukFuad ? (place.fuad ?? [1.3, -0.75]) : (pingsanShot || lariShot) ? (place.dimas ?? [-2.95, -1.5]) : (place[spk] ?? place.nadia);
+    const sp = pingsanShot ? [spRaw[0] - 0.55, spRaw[1]] : spRaw;
     const wide = firstOfScene || masukFuad || pingsanShot || li === 32;
     const uKam = clamp((t - line.start) / Math.max(0.3, line.dur));
     const vh = wide ? 5.0 - uKam * 0.8 : 3.8 - uKam * 0.85;
     const yaw = (sp[0] < -3 ? 0.34 : sp[0] > 3 ? -0.34 : sp[0] < 0 ? 0.24 : -0.24) + (uKam - 0.5) * 0.42 + Math.sin(t * 0.9) * 0.03;
-    const lookT = new THREE.Vector3(sp[0] + Math.sin(t * 0.7) * 0.06, 2.05 - 0.16 * vh + Math.sin(uKam * Math.PI) * 0.08, sp[1]);
+    const lookT = new THREE.Vector3(sp[0] + Math.sin(t * 0.7) * 0.06, (pingsanShot ? 1.05 : 2.05 - 0.16 * vh) + Math.sin(uKam * Math.PI) * 0.08, sp[1]);
     const jarak = vh / (2 * Math.tan((23 / 2) * Math.PI / 180));
     const posT = new THREE.Vector3(lookT.x + Math.sin(yaw) * jarak, lookT.y + 0.12, lookT.z + Math.cos(yaw) * jarak);
     if (vh < 4.8) {
@@ -273,7 +274,7 @@ export function createLamaranFuad2() {
         const tegak = Math.abs((ax - posT.x) * dz - (az - posT.z) * dx) / len;
         if ((uu > 0.03 && uu < 0.92 && tegak < 1.18) || Math.hypot(ax - posT.x, az - posT.z) < 1.2) a.c.root.visible = false; }
     }
-    if (camShot !== li || t - camLastT > 0.5 || t < camLastT) {
+    if (masukFuad || pingsanShot || lariShot || camShot !== li || t - camLastT > 0.5 || t < camLastT) {
       camPos.copy(posT); camLook.copy(lookT); camVelP.set(0, 0, 0); camVelL.set(0, 0, 0); camShot = li;
     } else {
       const dt = Math.max(0.001, t - camLastT);
