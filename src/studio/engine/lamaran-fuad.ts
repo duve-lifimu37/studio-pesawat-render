@@ -509,7 +509,7 @@ export function createLamaranFuad() {
 
   // audit cek dulu sebelum eksekusi
   const sampel = FU_LINES.map((l, i) => {
-    const t = l.start + l.dur / 2;
+    const t = i === 0 ? 2.75 : l.start + l.dur / 2; // hook diaudit sesudah semua keluar pintu
     update(t);
     const spk = i === 0 ? "fuad" : l.speaker === "ibuibu" ? "ibukos" : l.speaker;
     const sp = aktor[spk].c.root.position;
