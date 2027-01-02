@@ -383,7 +383,7 @@ export function createLamaranFuad() {
       if (li <= 2) show(sapu, 3.85, 0.72, 0.65, 0, 0.55); // di tangan Ibu Kos, samping tidak menghadang
       else if (li === 3) { // Ibu Kos MELEMPAR sapu ke Fuad, sapu berputar melayang lewat
         const uS = clamp((t - line.start - 0.55) / 0.75);
-        show(sapu, 3.4 + (-2.6 - 3.4) * uS, 1.55 + Math.sin(uS * Math.PI) * 0.75 - uS * 1.25, 0.3 + (-0.5 - 0.3) * uS, uS * 9, 0.6 + uS * 7);
+        show(sapu, 3.95 + (-2.6 - 3.95) * uS, 1.05 + Math.sin(uS * Math.PI) * 0.95 - uS * 0.75, 1.05 + (-0.5 - 1.05) * uS, uS * 9, 0.6 + uS * 7); // jalur samping-depan, tidak menghadang wajah pembicara
       } else if (li === 4) show(sapu, -2.75, 0.28, -0.55, 0, 1.35); // sapu jatuh di teras sesudah Fuad menghindar // sapu jatuh hook
       if (li >= 15 && li <= 36) show(koper, 2.35, 0.02, 1.15); // di lantai samping, tidak menghadang
       if (li >= 5) show(hp, 4.95, 1.35, -0.25, -0.35); // HP Bu RT di tangannya, samping wajah // Bu RT memotret grup WA
@@ -396,7 +396,7 @@ export function createLamaranFuad() {
     // dialog berikutnya mulai (dialog kelar dulu, baru ganti adegan) ----------
     const spk = line.speaker === "ibuibu" ? "ibukos" : line.speaker;
     const firstOfScene = li === 0 || FU_LINES[li - 1].scene !== s;
-    const reaksiSapu = li === 3 && t - line.start > 0.9;
+    const reaksiSapu = li === 3 && t - line.start > 0.5;
     const sp = li === 0 ? [-1.7, -1.35] : reaksiSapu ? (place.fuad ?? [-1.45, -0.55])
       : fuadTidur && spk === "fuad" ? [7.6, -0.6] : (place[spk] ?? place.fuad);
     const wide = firstOfScene || li === 41 || reaksiSapu;
