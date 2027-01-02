@@ -141,6 +141,11 @@ function outfits(skin: THREE.Material): Record<string, Outfit> {
       kebayaM: m(std("#ffffff", 0.38, flowers("#7a1c41", "#f0c8a0", "#f2b84b")), dark, std("#a9542f", 0.4), { skirt }),
       kebayaC: m(std("#ffffff", 0.45, flowers("#d9715a", "#fbe6c8", "#ffd36b")), dark, gold, { skirt }),
       mustard: m(std("#ffffff", 0.5, flowers("#c99330", "#fbeec2", "#fff")), dark, gold, { skirt }),
+      // Karakter pejabat/perwira fiktif (nine 2027-01-02, gaya gambar
+      // referensi, BUKAN orang asli): kemeja krem lengan panjang +
+      // celana krem; seragam hijau lengan pendek (lengan bawah kulit).
+      kemejaKrem: m(std("#efe6d2", 0.62), std("#e3d7bd", 0.68), std("#241a14", 0.4)),
+      seragamHijau: { top: std("#2e4a34", 0.62), fore: skin, bottom: std("#2a4430", 0.68), shin: std("#2a4430", 0.68), shoe: std("#17130f", 0.4) },
       casual: {
         top: std("#f1efe8", 0.6),
         fore: skin,
@@ -745,11 +750,12 @@ export class Character {
     this.outfit = name;
     const o = outfits(this.skinMat)[name];
     const bare = name === "casual";
+    const lenganPendek = name === "seragamHijau";
     this.torsoMesh.material = o.top;
     for (const a of this.arms) {
       a.upper.material = o.top;
-      a.fore.material = bare ? this.skinMat : o.top;
-      a.cuff.visible = !bare;
+      a.fore.material = bare || lenganPendek ? this.skinMat : o.top;
+      a.cuff.visible = !bare && !lenganPendek;
     }
     for (const l of this.legs) {
       l.thigh.material = o.bottom;
