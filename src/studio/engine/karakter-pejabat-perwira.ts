@@ -22,7 +22,7 @@ import { box, cyl, mat, sph, textPlane } from "../original/util";
 import { Character, type Pose, type Spec } from "./lamaran-character";
 
 export const SPEC_PAK_WIRA: Spec = {
-  skin: "#c98a5e", hair: "#4a4245", hairStyle: "grayTipis",
+  skin: "#c98a5e", hair: "#4a4245", hairStyle: "none",
   hairVariant: 7, smileVariant: 11, mimicVariant: 5,
   browVariant: 9, noseVariant: 13, keriput: 2,
   outfit: "kemejaKrem", peci: true, scale: 1.05,
@@ -40,9 +40,11 @@ const emas = () => mat("#c8a85a", 0.3, "#c8a85a", 0.25, 0.7);
 /** Cari grup kepala (y=1.09 di torso) / torso (y=0.9) agar
  *  aksesoris mengikuti gerak kepala/badan, tidak melayang. */
 function grupDiY(c: Character, y: number): THREE.Object3D {
-  let found: THREE.Object3D = c.root;
-  c.root.traverse((o) => { if (Math.abs(o.position.y - y) < 0.001 && o !== c.root) found = o; });
-  return found;
+  // Kepala y=1.09 anak torso; torso = parent kepala (grup kaki
+  // juga y=0.9, jangan sampai aksesoris menempel di kaki).
+  let kepala: THREE.Object3D = c.root;
+  c.root.traverse((o) => { if (Math.abs(o.position.y - 1.09) < 0.001 && o !== c.root) kepala = o; });
+  return y === 1.09 ? kepala : (kepala.parent ?? c.root);
 }
 
 /** Kacamata hitam gaya gambar: lensa gelap lebar + gagang ke telinga. */
@@ -64,8 +66,8 @@ export function makePakWira(): Character {
   kacamataHitam(kepala); // peci hitam dari spec.peci
   // Dua saku dada kemeja krem + kancing + kerah (menempel dada)
   for (const sx of [-1, 1]) {
-    box(0.17, 0.19, 0.025, mat("#e7dbc2", 0.65), sx * 0.155, 0.38, 0.245, torso).rotation.x = -0.1;
-    box(0.17, 0.05, 0.03, mat("#ded0b2", 0.65), sx * 0.155, 0.49, 0.24, torso).rotation.x = -0.1;
+    box(0.17, 0.19, 0.025, mat("#e7dbc2", 0.65), sx * 0.155, 0.38, 0.27, torso).rotation.x = -0.1;
+    box(0.17, 0.05, 0.03, mat("#ded0b2", 0.65), sx * 0.155, 0.49, 0.265, torso).rotation.x = -0.1;
     sph(0.016, mat("#8a7a5c", 0.4), sx * 0.155, 0.44, 0.262, torso);
   }
   for (let i = 0; i < 4; i++) sph(0.018, mat("#d8c9a8", 0.4), 0, 0.52 - i * 0.15, 0.252 + (i > 1 ? 0.012 : 0), torso);
@@ -92,7 +94,7 @@ export function makePerwiraBrama(): Character {
   kepala.add(baret);
   // Papan nama fiktif + wing + medali + saku dada
   const nama = textPlane("BRAMA", 0.24, 0.07, "#f2ead2", "#1c2a20", "bold 72px Arial, sans-serif");
-  nama.position.set(-0.16, 0.44, 0.258); nama.rotation.x = -0.1; torso.add(nama);
+  nama.position.set(-0.16, 0.44, 0.285); nama.rotation.x = -0.1; torso.add(nama);
   for (const sx of [-1, 1]) {
     box(0.16, 0.18, 0.025, mat("#2a4430", 0.65), sx * 0.155, 0.26, 0.25, torso).rotation.x = -0.08;
     // Bintang bahu di epaulet (fiktif)

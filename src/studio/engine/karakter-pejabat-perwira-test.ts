@@ -24,18 +24,18 @@ export function createPejabatPerwiraTest(): PejabatTest {
   scene.add(sky("#3a8ad8", "#8ac8f2", "#e8f4fc", "#ffffffcc", 46, 0, 7));
 
   // Lapangan/apron terang + gedung jauh + pohon di sisi, koridor tengah bebas.
-  const tanah = mesh(new THREE.CylinderGeometry(16, 16, 0.12, 48), mat("#cfd6d8", 0.95), 0, -0.06, -3);
+  const tanah = mesh(new THREE.CylinderGeometry(16, 16, 0.12, 48), mat("#aebfc6", 0.95), 0, -0.06, -3);
   tanah.receiveShadow = true; scene.add(tanah);
   box(3.4, 0.04, 22, mat("#e8e2d2", 0.9), 0, 0.02, -3, scene).receiveShadow = true;
   for (const sx of [-1, 1]) {
     box(0.14, 0.05, 22, mat("#7fb2d9", 0.8), sx * 1.85, 0.03, -3, scene);
-    const gedung = new THREE.Group(); gedung.position.set(sx * 7.5, 0, -11); scene.add(gedung);
+    const gedung = new THREE.Group(); gedung.position.set(sx * 4.4, 0, -9); scene.add(gedung);
     box(5.5, 4.6, 1.2, mat("#e9eef2", 0.85), 0, 2.3, 0, gedung);
     box(5.9, 0.35, 1.5, mat("#8fb8d8", 0.8), 0, 4.75, 0, gedung);
     for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++)
       box(0.85, 1.0, 0.08, mat("#9fd0ee", 0.35), -1.9 + i * 1.27, 1.5 + j * 1.7, 0.64, gedung);
     for (const [z, s] of [[-6, 1.15], [-1.5, 0.95], [3, 1.05]] as const) {
-      const pohon = bubbleTree(s, sx * 10 + z); pohon.position.set(sx * 4.6, 0, z); scene.add(pohon);
+      const pohon = bubbleTree(s, sx * 10 + z); pohon.position.set(sx * 3.1, 0, z); scene.add(pohon);
     }
   }
 
@@ -49,8 +49,8 @@ export function createPejabatPerwiraTest(): PejabatTest {
       const z = -2.6 + u * 3.1; // jalan mendekat, tetap utuh dalam frame
       poseJalanPejabatPerwira(wira, brama, t, [0, 0, z], 0);
       const push = t < 6 ? t / 6 : 1;
-      camera.position.set(Math.sin(t * 0.45) * 0.35, 2.05 - push * 0.12, 8.6 - push * 1.5);
-      camera.lookAt(0, 1.28, z * 0.55);
+      camera.position.set(Math.sin(t * 0.45) * 0.3, 1.95 - push * 0.1, 7.9 - push * 1.3);
+      camera.lookAt(0, 1.18, z * 0.55);
     },
     overlay(c: CanvasRenderingContext2D) {
       c.save();
