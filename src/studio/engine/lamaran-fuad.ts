@@ -1,7 +1,7 @@
 
 // FUAD Ep.1 "Lima Cewek Keluar dari Kamar Fuad" 95 detik komedi.
 // Orang baik dikira jahat, korban playing victim, ibu-ibu kumpul
-// bisik-bisik, kacamata di atas kepala dibilang PLAYBOY, foto bukti
+// bisik-bisik, kacamata di atas kepala dibilang PLEIBOI, foto bukti
 // pos jaga generate AI masuk render. Adegan TIDAK ganti sebelum
 // dialog kelar: kamera pindah hanya di awal baris dialog berikutnya.
 import * as THREE from "three";
@@ -22,7 +22,7 @@ export const FU_LINES: FuLine[] = [
   { start: 11.752, dur: 2.259, speaker: "fuad", scene: 0, text: "Kok gue yang diusir? Gue yang nolong!" },
   { start: 14.631, dur: 2.339, speaker: "burt", scene: 1, text: "Masuk grup WA! Kami yang jadi korban!" },
   { start: 17.19, dur: 2.218, speaker: "kirana", scene: 1, text: "Mas Fuad, semalam mereka tidur di mana?" },
-  { start: 19.628, dur: 0.708, speaker: "ibuibu", scene: 1, text: "PLAYBOY!" },
+  { start: 19.628, dur: 0.88, speaker: "ibuibu", scene: 1, text: "PLEIBOI!" },
   { start: 20.556, dur: 1.588, speaker: "fuad", scene: 1, text: "Mereka tidur di kamar saya." },
   { start: 22.364, dur: 1.52, speaker: "ibukos", scene: 1, text: "Kamu juga tidur di situ?!" },
   { start: 24.104, dur: 1.82, speaker: "fuad", scene: 1, text: "Tidak, Bu. Saya tidur di luar." },
@@ -189,7 +189,7 @@ export function createLamaranFuad() {
   const all = Object.values(aktor);
   const FEMALE = new Set(["ibukos", "burt", "butini", "kirana", "dina", "maya", "putri", "rina", "zahra"]);
   const LAYER: Record<string, Pose["layer"]> = { kirana: "cardigan", roy: "jaketDenim", dina: "cardigan", maya: "hoodie", putri: "cardigan" };
-  // kacamata Fuad: grup anak kepala; simpan di atas kepala = PLAYBOY
+  // kacamata Fuad: grup anak kepala; simpan di atas kepala = PLEIBOI
   let kacamata: THREE.Object3D | null = null;
   fuadC.root.traverse((o) => { if (o.name === "kacamata-fuad") kacamata = o; });
   const setKacamataAtas = (atas: boolean) => {
@@ -215,11 +215,11 @@ export function createLamaranFuad() {
   // Ibu-ibu KUMPUL bisik-bisik hal jahat tentang Fuad: cluster rapat
   // di kanan teras, kepala condong saling mendekat, tangan di mulut.
   const IBU: Record<string, Place> = {
-    ibukos: [2.9, -0.7, -0.5, "bisik"], burt: [4.35, -0.95, -0.62, "bisik"], butini: [5.75, -0.7, -0.72, "bisik"],
+    ibukos: [3.0, -0.6, -0.5, "bisik"], burt: [4.6, -0.95, -0.62, "bisik"], butini: [6.2, -0.6, -0.72, "bisik"],
   };
   const CEWEK5: Record<string, Place> = {
-    dina: [-0.15, -1.15, 0.3, "diri"], maya: [-2.75, -1.3, 0.42, "diri"], putri: [-4.4, -0.6, 0.5, "diri"],
-    rina: [1.35, -1.95, 0.18, "diri"], zahra: [-5.6, -2.0, 0.45, "diri"],
+    dina: [-0.1, -1.2, 0.3, "diri"], maya: [-2.9, -1.5, 0.42, "diri"], putri: [-4.7, -0.7, 0.5, "diri"],
+    rina: [1.5, -2.1, 0.18, "diri"], zahra: [-6.3, -2.0, 0.45, "diri"],
   };
   const PLACE: Record<number, Record<string, Place>> = {
     0: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, kirana: [7.3, 0.4, -0.75, "diri"], roy: [-6.2, 0.2, 0.62, "diri"] },
@@ -228,7 +228,7 @@ export function createLamaranFuad() {
     3: { roy: [-4.6, 0.7, 0.55, "diri"], fuad: [-2.4, -0.3, 0.4, "diri"], dina: [-0.7, -1.5, 0.25, "jongkok"], maya: [-2.2, -2.0, 0.35, "jongkok"], putri: [0.55, -2.05, 0.1, "jongkok"], rina: [-3.7, -1.9, 0.45, "jongkok"], zahra: [1.9, -1.35, -0.05, "jongkok"], calo: [3.4, -2.4, -0.9, "jalan"] },
     4: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, wira: [-6.1, -0.3, 0.58, "diri"], kirana: [1.55, 0.55, -0.35, "diri"], roy: [-7.2, 0.6, 0.68, "diri"] },
     5: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, wira: [-6.1, -0.3, 0.58, "diri"], kirana: [1.55, 0.55, -0.35, "diri"], roy: [-4.3, 0.75, 0.5, "diri"] },
-    6: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, wira: [-6.1, -0.3, 0.58, "diri"], kirana: [0.75, -0.35, -0.2, "diri"], roy: [-4.3, 0.75, 0.5, "diri"] },
+    6: { fuad: [-1.45, -0.55, 0.32, "diri"], ...CEWEK5, ...IBU, wira: [-6.1, -0.3, 0.58, "diri"], kirana: [1.1, 0.2, -0.2, "diri"], roy: [-4.3, 0.75, 0.5, "diri"] },
     7: { fuad: [-1.45, -0.55, 0.32, "diri"], ...IBU, kirana: [1.55, 0.55, -0.35, "diri"], roy: [-4.3, 0.75, 0.5, "diri"], dina: [-3.6, -0.9, 0.5, "diri"], maya: [-5.0, -1.4, 0.55, "diri"] },
   };
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
@@ -249,18 +249,24 @@ export function createLamaranFuad() {
     sun.intensity = malam ? 0.85 : 1.8;
     all.forEach((a) => { a.c.root.visible = false; });
     props.forEach((p) => { p.visible = false; });
-    // Kacamata di atas kepala saat Fuad melembut/menjelaskan (PLAYBOY),
+    // Kacamata di atas kepala saat Fuad melembut/menjelaskan (PLEIBOI),
     // turun lagi sesudah twist. Flashback: di atas kepala.
     setKacamataAtas((li >= 7 && li <= 16) || (li >= 20 && li <= 36));
     const place = { ...PLACE[s] };
     // Hook: lima cewek keluar satu-satu dari pintu kamar (0-2,7 dtk)
     // sambil Ibu Kos menjerit; Fuad terakhir bawa tas.
     const keluar = ["dina", "rina", "maya", "putri", "zahra"];
-    if (li === 0) keluar.forEach((n, i) => {
-      const u = clamp((t - i * 0.42) / 0.55);
-      const [fx, fz, fry] = CEWEK5[n];
-      place[n] = [fx, -2.75 + (fz + 2.75) * u, fry, u < 1 ? "jalan" : "diri"];
-    });
+    if (li === 0) {
+      // HOOK: lima gadis keluar kamar satu-satu, FUAD terakhir keluar
+      // dari pintu kamarnya bersama mereka, jalan ke depan teras.
+      keluar.forEach((n, i) => {
+        const u = clamp((t - i * 0.3) / 0.5);
+        const [fx, fz, fry] = CEWEK5[n];
+        place[n] = [-1.5 + (fx + 1.5) * u, -2.75 + (fz + 2.75) * u, fry, u < 1 ? "jalan" : "diri"];
+      });
+      const uf = clamp((t - 1.15) / 0.8);
+      place.fuad = [-1.5 + 0.05 * uf, -2.75 + 2.2 * uf, 0.32, uf < 1 ? "jalan" : "diri"];
+    }
     // Pos jaga: Fuad tidur di bangku (baris narasi 25)
     const fuadTidur = li === 25;
     for (const [nama, [x, z, ry, pose]] of Object.entries(place)) {
@@ -307,7 +313,7 @@ export function createLamaranFuad() {
           if (u > 0.55) { gl = [0.16, 0.42, 0.4]; gr = [-0.16, 0.42, 0.4]; }
           extra.ekspresi = li === 4 || li === 41 ? "kaget" : "tekad";
         }
-        if (line.speaker === "ibuibu") { // PLAYBOY/NAH serentak: dua tangan naik, lompat kecil
+        if (line.speaker === "ibuibu") { // PLEIBOI/NAH serentak: dua tangan naik, lompat kecil
           gl = [0.48, 0.78, 0.3]; gr = [-0.48, 0.78, 0.3];
           ghip = 0.9 + Math.abs(Math.sin(t * 10 + x)) * 0.07; glean = 0.12;
           extra.ekspresi = "kaget";
@@ -371,10 +377,10 @@ export function createLamaranFuad() {
     const show = (p: THREE.Object3D, x: number, y: number, z: number, rx = 0, rz = 0) => { p.visible = true; p.position.set(x, y, z); p.rotation.set(rx, 0, rz); };
     if (!malam) {
       // tas cewek DIHAPUS: mengganggu sekali (nine 2027-01-02)
-      show(sapu, li === 0 ? 2.45 : 2.6, li === 0 ? 0.35 : 0.75, -0.15, 0, li === 0 ? 1.25 : 0.5); // sapu jatuh hook
-      if (li >= 15 && li <= 36) show(koper, 1.9, 0.02, 0.55);
-      if (li >= 5) show(hp, 4.35, 1.32, -0.35, -0.35); // Bu RT memotret grup WA
-      if (li >= 40) show(amplop, -1.9, 1.3, -0.02);
+      show(sapu, 3.85, li === 0 ? 0.3 : 0.72, 0.65, 0, li === 0 ? 1.3 : 0.55); // samping, tidak menghadang pembicara // sapu jatuh hook
+      if (li >= 15 && li <= 36) show(koper, 2.35, 0.02, 1.15); // di lantai samping, tidak menghadang
+      if (li >= 5) show(hp, 4.95, 1.35, -0.25, -0.35); // HP Bu RT di tangannya, samping wajah // Bu RT memotret grup WA
+      if (li >= 40) show(amplop, -2.05, 1.02, 0.12); // amplop rendah di pinggang Fuad, wajah bebas
     } else {
       if (li >= 24 && li <= 25) show(kunci, li === 24 ? -1.55 : -0.7, 1.22, -1.05);
       if (li === 25) show(hp, -4.6, 1.32, 1.3, -0.35); // Roy memotret pos jaga
@@ -386,9 +392,9 @@ export function createLamaranFuad() {
     const sp = fuadTidur && spk === "fuad" ? [7.6, -0.6] : (place[spk] ?? place.fuad);
     const wide = firstOfScene || li === 41;
     const uKam = clamp((t - line.start) / Math.max(0.3, line.dur));
-    const vh = wide ? 4.9 - uKam * 0.55 : 3.65 - uKam * 0.6; // push-in dracin ke wajah pembicara
-    const yaw = (sp[0] < -3 ? 0.3 : sp[0] > 3 ? -0.3 : sp[0] < 0 ? 0.2 : -0.2) + (uKam - 0.5) * 0.22; // arc pelan
-    const lookT = new THREE.Vector3(sp[0], (fuadTidur ? 1.15 : 2.05) - 0.16 * vh, sp[1]);
+    const vh = wide ? 5.1 - uKam * 0.85 : 3.85 - uKam * 0.9; // push-in dalam dracin ke wajah pembicara
+    const yaw = (sp[0] < -3 ? 0.34 : sp[0] > 3 ? -0.34 : sp[0] < 0 ? 0.24 : -0.24) + (uKam - 0.5) * 0.42 + Math.sin(t * 0.9) * 0.03; // arc aktif mengelilingi pembicara
+    const lookT = new THREE.Vector3(sp[0] + Math.sin(t * 0.7) * 0.06, (fuadTidur ? 1.15 : 2.08) - 0.16 * vh + Math.sin(uKam * Math.PI) * 0.08, sp[1]);
     const jarak = vh / (2 * Math.tan((23 / 2) * Math.PI / 180));
     const posT = new THREE.Vector3(lookT.x + Math.sin(yaw) * jarak, lookT.y + 0.12, lookT.z + Math.cos(yaw) * jarak);
     if (vh < 4.8) {
@@ -398,7 +404,7 @@ export function createLamaranFuad() {
         const ax = a.c.root.position.x, az = a.c.root.position.z;
         const u = ((ax - posT.x) * dx + (az - posT.z) * dz) / (len * len);
         const tegak = Math.abs((ax - posT.x) * dz - (az - posT.z) * dx) / len;
-        if ((u > 0.03 && u < 0.92 && tegak < 1.08) || Math.hypot(ax - posT.x, az - posT.z) < 1.2) a.c.root.visible = false;
+        if ((u > 0.03 && u < 0.92 && tegak < 1.18) || Math.hypot(ax - posT.x, az - posT.z) < 1.2) a.c.root.visible = false;
       }
     }
     if (camShot !== li || t - camLastT > 0.5 || t < camLastT) {
